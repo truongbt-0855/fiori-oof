@@ -102,6 +102,7 @@
             valueState="{/incotermsState}"
             valueStateText="{/incotermsStateText}"
             loadItems="onIncotermsComboBoxOpen"
+            selectionChange="onIncotermsComboBoxSelectionChange"
             showSecondaryValues="true"
             required="true"
           >
@@ -356,6 +357,7 @@
           text="{i18n>saveButtonText}"
           type="Emphasized"
           press="onButtonSavePress"
+          enabled="{/formValid}"
         />
       </OverflowToolbar>
     </footer>

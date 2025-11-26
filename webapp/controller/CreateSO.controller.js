@@ -18,12 +18,13 @@ sap.ui.define([
       this.MATERIAL_API_URL = Config.getMaterialApiUrl();
       this.UOM_API_URL = "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/uom/loadUom";
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
+
+      // Load master data
+      this._loadPlants();
       
       // Initialize form data model
       this._initializeModel();
       
-      // Initialize customer data (mock data for demo)
-      this._loadCustomers();
       // Set minimum delivery date to today
       this._setMinimumDeliveryDate();
     },
@@ -58,7 +59,7 @@ sap.ui.define([
         plantsList: [],
         
         // Form Validation
-        formValid: true,
+        formValid: false,
         minDeliveryDate: new Date(),
         
         // Value states for validation
@@ -77,40 +78,6 @@ sap.ui.define([
       this.getView().setModel(oModel);
     },
 
-    _loadCustomers: function() {
-      // Mock customer data - in real app, this would come from S/4HANA
-      const aCustomers = [
-        { customerID: "CUST001", customerName: "ABC Corporation" },
-        { customerID: "CUST002", customerName: "XYZ Industries" },
-        { customerID: "CUST003", customerName: "Global Solutions Ltd" },
-        { customerID: "CUST004", customerName: "Tech Innovations Inc" }
-      ];
-      
-      const oModel = this.getView().getModel();
-      oModel.setProperty("/customers", aCustomers);
-      
-      // Auto-select first customer for sold-to
-      oModel.setProperty("/soldToParty", aCustomers[0].customerID);
-      oModel.setProperty("/shipToParty", aCustomers[0].customerID);
-      
-      // Load other master data
-      this._loadUoM();
-      this._loadPlants();
-    },
-
-    _loadUoM: function() {
-      const aUoM = [
-        { code: "EA", description: "Each" },
-        { code: "PC", description: "Piece" },
-        { code: "SET", description: "Set" },
-        { code: "KG", description: "Kilogram" },
-        { code: "LB", description: "Pound" }
-      ];
-      
-      const oModel = this.getView().getModel();
-      oModel.setProperty("/uomList", aUoM);
-    },
-
     _loadPlants: function() {
       const aPlants = [
         { plantCode: "1000", plantName: "Plant Hamburg" },
@@ -120,7 +87,7 @@ sap.ui.define([
       ];
       
       const oModel = this.getView().getModel();
-      oModel.setProperty("/plantsList", aPlants);
+      // oModel.setProperty("/plantsList", aPlants);
     },
 
     _setMinimumDeliveryDate: function() {
@@ -158,15 +125,7 @@ sap.ui.define([
       
       oModel.setProperty("/soldToParty", sSelectedKey);
       oModel.setProperty("/soldToState", ValueState.None);
-      oModel.setProperty("/soldToStateText", "");
-      
-      // Auto-populate ship-to with sold-to if empty
-      if (!oModel.getProperty("/shipToParty")) {
-        oModel.setProperty("/shipToParty", sSelectedKey);
-      }
-      
-      // Load default Incoterms for this customer
-      this._loadCustomerDefaultIncoterms(sSelectedKey);
+      oModel.setProperty("/soldToStateText", ""); 
       
       this._validateForm();
       MessageToast.show("Sold-to customer selected: " + sSelectedKey);
@@ -334,7 +293,7 @@ sap.ui.define([
         this._lookupLineItemMaterial(oContext, sMaterialID);
       }
       
-      this._validateLineItem(oContext);
+      this._validateForm();
     },
 
     onLineItemQuantityChange: function(oEvent) {
@@ -342,7 +301,7 @@ sap.ui.define([
       const oContext = oSource.getBindingContext();
       
       this._calculateLineItemTotal(oContext);
-      this._validateLineItem(oContext);
+      this._validateForm();
       this._calculateTotals();
     },
 
@@ -369,7 +328,7 @@ sap.ui.define([
         });
       }
       
-      this._validateLineItem(oContext);
+      this._validateForm();
     },
 
     onLineItemPriceChange: function(oEvent) {
@@ -377,7 +336,7 @@ sap.ui.define([
       const oContext = oSource.getBindingContext();
       
       this._calculateLineItemTotal(oContext);
-      this._validateLineItem(oContext);
+      this._validateForm();
       this._calculateTotals();
     },
 
@@ -389,14 +348,14 @@ sap.ui.define([
       // Load storage locations for selected plant
       this._loadStorageLocationsForPlant(oContext, sSelectedPlant);
       
-      this._validateLineItem(oContext);
+      this._validateForm();
     },
 
     onLineItemStorageLocationChange: function(oEvent) {
       const oSource = oEvent.getSource();
       const oContext = oSource.getBindingContext();
       
-      this._validateLineItem(oContext);
+      this._validateForm();
     },
 
     _lookupLineItemMaterial: function(oContext, sMaterialID) {
@@ -1099,7 +1058,7 @@ sap.ui.define([
       const oData = oModel.getData();
       
       // Convert attachments to _Files format with base64
-      const aFiles = await this.convertAttachmentsToFiles(oData.attachedFiles);
+      const aFiles = await this._convertAttachmentsToFiles(oData.attachedFiles);
 
       // Prepare sales order data for S/4HANA
       const oSalesOrderData = {
@@ -1173,7 +1132,7 @@ sap.ui.define([
       });
     },
 
-    convertAttachmentsToFiles: async function(attachments) {
+    _convertAttachmentsToFiles: async function(attachments) {
       const aFiles = [];
 
       if (!attachments || attachments.length === 0) {
@@ -1181,7 +1140,7 @@ sap.ui.define([
       }
 
       for (const attachment of attachments) {
-        const base64Content = await this.convertFileToBase64(attachment.file);
+        const base64Content = await this._convertFileToBase64(attachment.file);
         aFiles.push({
           fileName: attachment.fileName,
           file: base64Content
@@ -1191,7 +1150,7 @@ sap.ui.define([
       return aFiles;
     },
 
-    convertFileToBase64: function(fileObject) {
+    _convertFileToBase64: function(fileObject) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = function() {
@@ -1239,12 +1198,6 @@ sap.ui.define([
           // Set sold-to party data to model
           if (data && data.soldToParty) {
             oModel.setProperty("/soldToPartyList", data.soldToParty);
-            
-            // Auto-select first item if available and none selected
-            const currentSelection = oModel.getProperty("/soldToParty");
-            if (!currentSelection && data.soldToParty.length > 0) {
-              oModel.setProperty("/soldToParty", data.soldToParty[0].name);
-            }
           } else {
             oModel.setProperty("/soldToPartyList", []);
           }
@@ -1301,12 +1254,6 @@ sap.ui.define([
           // Set ship-to party data to model
           if (data && data.shipToParty) {
             oModel.setProperty("/shipToPartyList", data.shipToParty);
-            
-            // Auto-select first item if available and none selected
-            const currentSelection = oModel.getProperty("/shipToParty");
-            if (!currentSelection && data.shipToParty.length > 0) {
-              oModel.setProperty("/shipToParty", data.shipToParty[0].name);
-            }
           } else {
             oModel.setProperty("/shipToPartyList", []);
           }
@@ -1362,12 +1309,6 @@ sap.ui.define([
           // Set incoterms data to model
           if (data && data.incoterms) {
             oModel.setProperty("/incotermsList", data.incoterms);
-            
-            // Auto-select first item if available and none selected
-            const currentSelection = oModel.getProperty("/incoterms");
-            if (!currentSelection && data.incoterms.length > 0) {
-              oModel.setProperty("/incoterms", data.incoterms[0].name);
-            }
           } else {
             oModel.setProperty("/incotermsList", []);
           }
