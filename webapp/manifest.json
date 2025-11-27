@@ -74,11 +74,6 @@
       "compact": true,
       "cozy": true
     },
-    "sap.cloud": {
-      "public": true,
-      "service": "fiori_oof"
-    },
-
     "routing": {
       "config": {
         "routerClass": "sap.m.routing.Router",
@@ -120,5 +115,9 @@
         }
       }
     }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "fiori_oof"
   }
 }

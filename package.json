@@ -12,7 +12,7 @@
     "build:cf": "ui5 build preload --clean-dest --config ui5-deploy.yaml --include-task=generateCachebusterInfo",
     "build:mta": "rimraf resources mta_archives && mbt build",
     "deploy1": "fiori cfDeploy --version-rule ALL",
-    "deploy": "cf deploy mta_archives/fiori-oof_1.0.0.mtar"
+    "deploy": "cf deploy mta_archives/fiori_oof_1.1.0.mtar"
   },
   "description": "",
   "devDependencies": {
