@@ -217,13 +217,14 @@
               <!-- Plant -->
               <ComboBox
                 selectedKey="{plant}"
-                items="{/plantsList}"
+                items="{plantsList}"
                 placeholder="{i18n>plantPlaceholder}"
                 selectionChange="onLineItemPlantChange"
                 valueState="{plantState}"
                 valueStateText="{plantStateText}"
+                busy="{plantLoading}"
               >
-                <core:Item key="{plantCode}" text="{plantCode} - {plantName}" />
+                <core:Item key="{name}" text="{name} - {description}" />
               </ComboBox>
               
               <!-- Storage Location -->
@@ -234,8 +235,9 @@
                 selectionChange="onLineItemStorageLocationChange"
                 valueState="{storageLocationState}"
                 valueStateText="{storageLocationStateText}"
+                busy="{storageLocationLoading}"
               >
-                <core:Item key="{locationCode}" text="{locationCode} - {locationName}" />
+                <core:Item key="{name}" text="{name} - {description}" />
               </ComboBox>
               
               <!-- Total -->

@@ -18,9 +18,6 @@ sap.ui.define([
       this.MATERIAL_API_URL = Config.getMaterialApiUrl();
       this.UOM_API_URL = "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/uom/loadUom";
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
-
-      // Load master data
-      this._loadPlants();
       
       // Initialize form data model
       this._initializeModel();
@@ -47,7 +44,7 @@ sap.ui.define([
         totalItems: 0,
         netAmount: 0,
         totalAmount: 0,
-        currency: "USD",
+        currency: "",
         
         // Attachments
         attachedFiles: [],
@@ -76,18 +73,6 @@ sap.ui.define([
       });
       
       this.getView().setModel(oModel);
-    },
-
-    _loadPlants: function() {
-      const aPlants = [
-        { plantCode: "1000", plantName: "Plant Hamburg" },
-        { plantCode: "1200", plantName: "Plant Berlin" },
-        { plantCode: "1400", plantName: "Plant Munich" },
-        { plantCode: "2000", plantName: "Plant New York" }
-      ];
-      
-      const oModel = this.getView().getModel();
-      // oModel.setProperty("/plantsList", aPlants);
     },
 
     _setMinimumDeliveryDate: function() {
@@ -119,7 +104,7 @@ sap.ui.define([
       MessageToast.show("Customer selected: " + sSelectedKey);
     },
 
-    onSoldToComboBoxSelectionChange: function(oEvent) {
+    onSoldToComboBoxSelectionChange: async function(oEvent) {
       const sSelectedKey = oEvent.getParameter("selectedItem").getKey();
       const oModel = this.getView().getModel();
       
@@ -129,6 +114,58 @@ sap.ui.define([
       
       this._validateForm();
       MessageToast.show("Sold-to customer selected: " + sSelectedKey);
+
+      // Set Currency based on Sold-to Party
+      await this._setCurrencyBasedOnSoldTo(sSelectedKey);
+    },
+
+    _setCurrencyBasedOnSoldTo: async function(sSoldToParty) {
+      try {
+        const aCurrencies = await this._loadCurrenciesBasedOnSoldTo(sSoldToParty);
+        
+        const oModel = this.getView().getModel();
+        
+        // Set currency from API response
+        if (aCurrencies && aCurrencies.length) {
+          // Use first currency from the list
+          const sCurrency = aCurrencies[0].name;
+          oModel.setProperty("/currency", sCurrency);
+
+          return;
+        }
+
+        // Fallback to empty currency
+        oModel.setProperty("/currency", "");
+      } catch (error) {
+        // Fallback to empty currency on error
+        const oModel = this.getView().getModel();
+        oModel.setProperty("/currency", "");
+      }
+    },
+
+    _loadCurrenciesBasedOnSoldTo: function(sSoldToParty) {
+      const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/transaction-currency/loadTransactionCurrency`;
+      
+      return new Promise((resolve, reject) => {
+        jQuery.ajax({
+          url: sUrl,
+          type: 'GET',
+          contentType: 'application/json',
+          data: {
+            SoldToParty: `'${sSoldToParty}'`
+          },
+          success: (oData) => {
+            if (oData && oData.transCurrencies) {
+              resolve(oData.transCurrencies);
+            } else {
+              resolve([]);
+            }
+          },
+          error: (xhr, status, error) => {
+            reject(error);
+          }
+        });
+      });
     },
 
     onShipToComboBoxSelectionChange: function(oEvent) {
@@ -165,20 +202,6 @@ sap.ui.define([
       MessageToast.show("Incoterms selected: " + sSelectedKey);
     },
 
-    _loadCustomerDefaultIncoterms: function(sCustomerID) {
-      // Mock customer-specific default Incoterms from S/4HANA Customer Master
-      const mCustomerIncoterms = {
-        "CUST001": "FOB",
-        "CUST002": "CIF", 
-        "CUST003": "DDP",
-        "CUST004": "EXW"
-      };
-      
-      const sDefaultIncoterms = mCustomerIncoterms[sCustomerID] || "FOB";
-      const oModel = this.getView().getModel();
-      oModel.setProperty("/incoterms", sDefaultIncoterms);
-    },
-
     // Line Items Management
     onButtonAddLineItemPress: function() {
       const oModel = this.getView().getModel();
@@ -193,12 +216,12 @@ sap.ui.define([
         uomDisplayValue: "EA",
         uomBaseValue: "EA",
         uomList: [],
-        uomLoading: true,
+        uomLoading: false,
         unitPrice: 0,
         totalPrice: 0,
         plant: "",
         storageLocation: "",
-        currency: "USD",
+        currency: "",
         
         // Storage locations for selected plant
         storageLocations: [],
@@ -429,12 +452,6 @@ sap.ui.define([
               
               // Set selected UoM with AlternativeISOUnit
               oModel.setProperty(sPath + "/uom", oUomData.AlternativeISOUnit);
-              
-              console.log(`UoM loaded for material ${sMaterialID}:`, {
-                  list: oData.uom,
-                  selected: oUomData.AlternativeISOUnit,
-                  base: oUomData.BaseISOUnit
-              });
             } else {
               // Fallback to default
               const aDefaultUom = [{ AlternativeISOUnit: "EA", BaseISOUnit: "EA" }];
@@ -448,8 +465,6 @@ sap.ui.define([
             oModel.setProperty(sPath + "/uomLoading", false);
           },
           error: (xhr, status, error) => {
-            console.error("Error loading UoM:", error);
-            
             // Fallback to default
             const aDefaultUom = [{ AlternativeISOUnit: "EA", BaseISOUnit: "EA" }];
             oModel.setProperty(sPath + "/uomList", aDefaultUom);
@@ -465,28 +480,106 @@ sap.ui.define([
         });
     },
 
-    _loadStorageLocationsForPlant: function(oContext, sPlantCode) {
-      // Mock storage locations for plant
-      const mPlantStorageLocations = {
-        "1000": [
-          { locationCode: "0001", locationName: "Raw Materials" },
-          { locationCode: "0002", locationName: "Finished Goods" }
-        ],
-        "1200": [
-          { locationCode: "0001", locationName: "Main Storage" },
-          { locationCode: "0003", locationName: "Quality Control" }
-        ]
-      };
-      
-      const aStorageLocations = mPlantStorageLocations[sPlantCode] || [];
+    _loadPlantForMaterial: function(oContext, sMaterialID) {
+      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/plant/loadPlant';
       const oModel = this.getView().getModel();
+      const sPath = oContext.getPath();
       
-      oModel.setProperty(oContext.getPath() + "/storageLocations", aStorageLocations);
+      // Set loading state
+      oModel.setProperty(sPath + "/plantLoading", true);
       
-      // Auto-select first storage location
-      if (aStorageLocations.length > 0) {
-        oModel.setProperty(oContext.getPath() + "/storageLocation", aStorageLocations[0].locationCode);
-      }
+      jQuery.ajax({
+        url: sUrl,
+        type: "GET",
+        contentType: "application/json",
+        data: {
+          Material: `'${sMaterialID}'`
+        },
+        success: (oData) => {
+          if (oData && oData.plants && oData.plants.length > 0) {
+            // Set plants list to line item
+            oModel.setProperty(sPath + "/plantsList", oData.plants);
+            
+            // Auto-select first plant
+            const oFirstPlant = oData.plants[0];
+            oModel.setProperty(sPath + "/plant", oFirstPlant.name);
+
+            // Clear validation state
+            oModel.setProperty(sPath + "/plantState", ValueState.None);
+            oModel.setProperty(sPath + "/plantStateText", "");
+            
+            // Load storage locations for the first plant
+            this._loadStorageLocationsForPlant(oContext, oFirstPlant.name);
+            
+          } else {
+            // Fallback to empty
+            oModel.setProperty(sPath + "/plantsList", []);
+            oModel.setProperty(sPath + "/plant", "");
+          }
+          
+          // Clear loading state
+          oModel.setProperty(sPath + "/plantLoading", false);
+        },
+        error: (xhr, status, error) => {
+          // Fallback to empty
+          oModel.setProperty(sPath + "/plantsList", []);
+          oModel.setProperty(sPath + "/plant", "");
+          
+          // Clear loading state
+          oModel.setProperty(sPath + "/plantLoading", false);
+          
+          MessageToast.show("Failed to load plants");
+        }
+      });
+    },
+
+    _loadStorageLocationsForPlant: function(oContext, sPlantCode) {
+      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/storage-locations/loadStorageLocations';
+      const oModel = this.getView().getModel();
+      const sPath = oContext.getPath();
+      
+      // Set loading state
+      oModel.setProperty(sPath + "/storageLocationLoading", true);
+      
+      jQuery.ajax({
+        url: sUrl,
+        type: "GET",
+        contentType: "application/json",
+        data: {
+          Plant: `'${sPlantCode}'`
+        },
+        success: (oData) => {
+          if (oData && oData.storageLocations && oData.storageLocations.length) {
+            // Set plants list to line item
+            oModel.setProperty(sPath + "/storageLocations", oData.storageLocations);
+            
+            // Auto-select first plant
+            const oFirstPlant = oData.storageLocations[0];
+            oModel.setProperty(sPath + "/storageLocation", oFirstPlant.name);
+
+            // Clear validation state
+            oModel.setProperty(sPath + "/storageLocationState", ValueState.None);
+            oModel.setProperty(sPath + "/storageLocationStateText", "");            
+          } else {
+            // Fallback to empty
+            oModel.setProperty(sPath + "/storageLocations", []);
+            oModel.setProperty(sPath + "/storageLocation", "");
+          }
+          
+          // Clear loading state
+          oModel.setProperty(sPath + "/storageLocationLoading", false);
+        },
+        error: (xhr, status, error) => {
+          // Fallback to empty
+          oModel.setProperty(sPath + "/storageLocations", []);
+          oModel.setProperty(sPath + "/storageLocation", "");
+          
+          // Clear loading state
+          oModel.setProperty(sPath + "/storageLocationLoading", false);
+          
+          MessageToast.show("Failed to load storage locations");
+        }
+      });
     },
 
     _calculateTotals: function() {
@@ -636,6 +729,7 @@ sap.ui.define([
         const oInputContext = this._oCurrentMaterialInput.getBindingContext();
         if (oInputContext) {
           this._loadUoMForMaterial(oInputContext, oSelectedMaterial.materialID);
+          this._loadPlantForMaterial(oInputContext, oSelectedMaterial.materialID);
         }
         
         // Recalculate price
