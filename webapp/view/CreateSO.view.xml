@@ -200,6 +200,7 @@
                 valueState="{uomState}"
                 valueStateText="{uomStateText}"
                 busy="{uomLoading}"
+                enabled="{= !!${materialID} }"
               >
                 <core:Item key="{AlternativeISOUnit}" text="{AlternativeISOUnit}" />
               </ComboBox>
@@ -223,6 +224,7 @@
                 valueState="{plantState}"
                 valueStateText="{plantStateText}"
                 busy="{plantLoading}"
+                enabled="{= !!${materialID} }"
               >
                 <core:Item key="{name}" text="{name} - {description}" />
               </ComboBox>
@@ -236,6 +238,7 @@
                 valueState="{storageLocationState}"
                 valueStateText="{storageLocationStateText}"
                 busy="{storageLocationLoading}"
+                enabled="{= !!${plant} }"
               >
                 <core:Item key="{name}" text="{name} - {description}" />
               </ComboBox>
