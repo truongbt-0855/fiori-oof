@@ -229,12 +229,28 @@ sap.ui.define(
 
       formatStatus: function (iStatus) {
         switch (iStatus) {
-          case 1:
+          case '1':
             return 'Draft';
-          case 2:
+          case '2':
             return 'Submitted';
+          case '3':
+            return 'Submit Failed';
+          case '4':
+            return 'In Approval';
+          case '5':
+            return 'Rejected';
+          case '6':
+            return 'Approved';
+          case '7':
+            return 'Creating in S4';
           case '8':
-            return 'Error';
+            return 'Created in S4';
+          case '9':
+            return 'Sync Failed';
+          case '11':
+            return 'Updated in S4';
+          case '12':
+            return 'Deleted in S4';
           default:
             return 'Unknown';
         }

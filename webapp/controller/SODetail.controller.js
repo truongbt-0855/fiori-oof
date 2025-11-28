@@ -17,8 +17,17 @@ sap.ui.define([
       const statusMap = {
         1: 'Draft',
         2: 'Submitted',
-        8: 'Error'
+        3: 'Submit Failed',
+        4: 'In Approval',
+        5: 'Rejected',
+        6: 'Approved',
+        7: 'Creating in S4',
+        8: 'Created in S4',
+        9: 'Sync Failed',
+        11: 'Updated in S4',
+        12: 'Deleted in S4'
       };
+
       return statusMap[+iStatus] || 'Unknown';
     },
 
