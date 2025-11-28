@@ -12,13 +12,17 @@
     "build:cf": "ui5 build preload --clean-dest --config ui5-deploy.yaml --include-task=generateCachebusterInfo",
     "build:mta": "rimraf resources mta_archives && mbt build",
     "deploy1": "fiori cfDeploy --version-rule ALL",
-    "deploy": "cf deploy mta_archives/fiori_oof_1.1.0.mtar"
+    "deploy": "cf deploy mta_archives/fiori_oof_1.1.0.mtar",
+    "lint": "eslint \"webapp/**/*.js\"",
+    "lint:fix": "eslint --fix \"webapp/**/*.js\""
   },
   "description": "",
   "devDependencies": {
     "@sap/ux-ui5-tooling": "^1.19.1",
     "@sapui5/ts-types": "^1.134.0",
     "@ui5/cli": "^4.0.14",
+    "eslint": "^9.39.1",
+    "eslint-plugin-openui5": "^0.1.0",
     "rimraf": "^5.0.0"
   },
   "dependencies": {

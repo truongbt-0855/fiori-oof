@@ -5,16 +5,16 @@ sap.ui.define([], function() {
     // Environment-specific URLs
     ENDPOINTS: {
       DEVELOPMENT: {
-        MATERIAL_API: "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial",
-        BASE_URL: "https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com"
+        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       },
       STAGING: {
-        MATERIAL_API: "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial",
-        BASE_URL: "https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com"
+        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       },
       PRODUCTION: {
-        MATERIAL_API: "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial",
-        BASE_URL: "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com"
+        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       }
     },
     
@@ -22,12 +22,12 @@ sap.ui.define([], function() {
     getCurrentEnvironment: function() {
       const sHostname = window.location.hostname;
       
-      if (sHostname === "localhost" || sHostname === "127.0.0.1") {
-        return "DEVELOPMENT";
-      } else if (sHostname.includes("staging")) {
-        return "STAGING";
+      if (sHostname === 'localhost' || sHostname === '127.0.0.1') {
+        return 'DEVELOPMENT';
+      } else if (sHostname.includes('staging')) {
+        return 'STAGING';
       } else {
-        return "PRODUCTION";
+        return 'PRODUCTION';
       }
     },
     

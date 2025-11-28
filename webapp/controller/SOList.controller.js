@@ -18,8 +18,8 @@ sap.ui.define(
         
         // Subscribe to detail events
         const oEventBus = sap.ui.getCore().getEventBus();
-        oEventBus.subscribe("SODetail", "close", this.onDetailClose, this);
-        oEventBus.subscribe("SODetail", "delete", this.onDetailDelete, this);
+        oEventBus.subscribe('SODetail', 'close', this.onDetailClose, this);
+        oEventBus.subscribe('SODetail', 'delete', this.onDetailDelete, this);
       },
 
       // ...existing code...
@@ -346,13 +346,13 @@ sap.ui.define(
         const sMessage = `Submit ${aSelectedIds.length} sales order(s) for approval?\n\nThis action cannot be undone.`;
 
         MessageBox.confirm(sMessage, {
-          title: "Confirm Submission",
+          title: 'Confirm Submission',
           onClose: (oAction) => {
             if (oAction === MessageBox.Action.OK) {
               this._submitSalesOrders(aSelectedIds);
             }
           },
-          styleClass: "sapUiSizeCompact"
+          styleClass: 'sapUiSizeCompact'
         });
       },
 
@@ -367,13 +367,13 @@ sap.ui.define(
         };
         
         // API URL
-        const sUrl = "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval";
+        const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
         
         // Call API
         jQuery.ajax({
             url: sUrl,
-            type: "POST",
-            contentType: "application/json",
+            type: 'POST',
+            contentType: 'application/json',
             data: JSON.stringify(oPayload),
             success: (oData) => {
                 oTable.setBusy(false);
@@ -390,17 +390,17 @@ sap.ui.define(
                     // Refresh table to reflect updated status
                     this._refreshTable();
                     
-                    console.log("Submit success:", oData);
+                    console.log('Submit success:', oData);
                 } else {
                     // Unexpected response format
-                    MessageBox.warning("Unexpected response from server: " + JSON.stringify(oData));
+                    MessageBox.warning('Unexpected response from server: ' + JSON.stringify(oData));
                 }
             },
             error: (xhr, status, error) => {
                 oTable.setBusy(false);
                 
                 // Parse error response
-                let sErrorMessage = "Failed to submit sales orders";
+                let sErrorMessage = 'Failed to submit sales orders';
                 let aErrorDetails = [];
                 
                 try {
@@ -419,7 +419,7 @@ sap.ui.define(
                             
                         } else {
                             // Single error scenario
-                            sErrorMessage = oError.message || "Failed to submit sales orders";
+                            sErrorMessage = oError.message || 'Failed to submit sales orders';
                             
                             MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
                         }
@@ -435,7 +435,7 @@ sap.ui.define(
                     MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
                 }
                 
-                console.error("Submit error:", {
+                console.error('Submit error:', {
                     status: xhr.status,
                     statusText: xhr.statusText,
                     responseText: xhr.responseText,
@@ -448,16 +448,16 @@ sap.ui.define(
 
       _showMultipleErrorsDialog: function(sMainMessage, aErrorDetails) {
         // Create detailed error message
-        let sDetailedMessage = sMainMessage + "\n\n";
+        let sDetailedMessage = sMainMessage + '\n\n';
         aErrorDetails.forEach((sError, index) => {
             sDetailedMessage += `${index + 1}. ${sError}\n`;
         });
         
         // Show error dialog with details
         MessageBox.error(sDetailedMessage, {
-            title: "Submission Errors",
+            title: 'Submission Errors',
             // details: aErrorDetails.join("\n"),
-            styleClass: "sapUiSizeCompact"
+            styleClass: 'sapUiSizeCompact'
         });
       },
 
@@ -468,7 +468,7 @@ sap.ui.define(
         
         if (oBinding) {
             oBinding.refresh();
-            MessageToast.show("Table refreshed");
+            MessageToast.show('Table refreshed');
         }
       },
 

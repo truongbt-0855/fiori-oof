@@ -1,6 +1,7 @@
 node_modules
 .idea
 .history
+.vscode
 
 dist
 mta_archives

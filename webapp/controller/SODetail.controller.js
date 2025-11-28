@@ -10,7 +10,7 @@ sap.ui.define([
     onInit: function () {
       // Initialize detail model
       const oDetailModel = new sap.ui.model.json.JSONModel();
-      this.getView().setModel(oDetailModel, "detailModel");
+      this.getView().setModel(oDetailModel, 'detailModel');
     },
 
     formatStatus: function (iStatus) {
@@ -34,19 +34,19 @@ sap.ui.define([
     onCloseDetailPress: function () {
       // Communicate back to parent controller
       const oEventBus = sap.ui.getCore().getEventBus();
-      oEventBus.publish("SODetail", "close", {});
+      oEventBus.publish('SODetail', 'close', {});
     },
 
     onEditDetailPress: function () {
-      const oDetailModel = this.getView().getModel("detailModel");
-      const sSalesOrder = oDetailModel.getProperty("/SalesOrder");
-      MessageToast.show("Edit functionality for SO " + sSalesOrder);
+      const oDetailModel = this.getView().getModel('detailModel');
+      const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
+      MessageToast.show('Edit functionality for SO ' + sSalesOrder);
     },
 
     onDeleteDetailPress: function () {
-      const oDetailModel = this.getView().getModel("detailModel");
-      const sSalesOrder = oDetailModel.getProperty("/SalesOrder");
-      const sId = oDetailModel.getProperty("/ID");
+      const oDetailModel = this.getView().getModel('detailModel');
+      const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
+      const sId = oDetailModel.getProperty('/ID');
       
       // Store reference to this controller
       const that = this;
@@ -63,7 +63,7 @@ sap.ui.define([
 
           MessageToast.show('Delete action cancelled');
         },
-        "Confirm Delete"
+        'Confirm Delete'
       );
     },
 
@@ -86,7 +86,7 @@ sap.ui.define([
 
         // Communicate back to parent controller
         const oEventBus = sap.ui.getCore().getEventBus();
-        oEventBus.publish("SODetail", "delete", { id: sId });
+        oEventBus.publish('SODetail', 'delete', { id: sId });
         MessageToast.show('Sales Order ' + sId + ' deleted successfully!');
       })
       .catch(error => {
@@ -98,7 +98,7 @@ sap.ui.define([
       const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
 
       // Show loading
-      this.byId("detailPanel").setBusy(true);
+      this.byId('detailPanel').setBusy(true);
 
       fetch(sUrl)
         .then(response => {
@@ -109,36 +109,36 @@ sap.ui.define([
         })
         .then(data => {
           // Set detail data to model
-          const oDetailModel = this.getView().getModel("detailModel");
+          const oDetailModel = this.getView().getModel('detailModel');
           oDetailModel.setData(data);
 
-          this.byId("detailPanel").setBusy(false);
-          MessageToast.show("Sales Order details loaded");
+          this.byId('detailPanel').setBusy(false);
+          MessageToast.show('Sales Order details loaded');
         })
         .catch(error => {
-          this.byId("detailPanel").setBusy(false);
-          MessageBox.error("Failed to load sales order details: " + error.message);
+          this.byId('detailPanel').setBusy(false);
+          MessageBox.error('Failed to load sales order details: ' + error.message);
           console.error('Error:', error);
         });
     },
 
     showPanel: function () {
-      const oDetailPanel = this.byId("detailPanel");
+      const oDetailPanel = this.byId('detailPanel');
       oDetailPanel.setVisible(true);
 
       // Add animation class
       setTimeout(() => {
-        oDetailPanel.addStyleClass("show");
-        oDetailPanel.removeStyleClass("hide");
+        oDetailPanel.addStyleClass('show');
+        oDetailPanel.removeStyleClass('hide');
       }, 50);
     },
 
     hidePanel: function () {
-      const oDetailPanel = this.byId("detailPanel");
+      const oDetailPanel = this.byId('detailPanel');
 
       // Add hide animation
-      oDetailPanel.addStyleClass("hide");
-      oDetailPanel.removeStyleClass("show");
+      oDetailPanel.addStyleClass('hide');
+      oDetailPanel.removeStyleClass('show');
 
       // Hide panel completely after animation
       setTimeout(() => {
