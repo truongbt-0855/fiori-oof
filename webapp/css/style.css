@@ -74,42 +74,42 @@ html[dir="rtl"] .myAppDemoWT .myCustomButton.sapMBtn {
 
 /* Detail Panel Animation */
 .detailPanel {
-    transition: all 0.3s ease-in-out;
-    transform: translateX(100%);
-    opacity: 0;
+  transition: all 0.3s ease-in-out;
+  transform: translateX(100%);
+  opacity: 0;
 }
 
 .detailPanel.show {
-    transform: translateX(0);
-    opacity: 1;
+  transform: translateX(0);
+  opacity: 1;
 }
 
 .detailPanel.hide {
-    transform: translateX(100%);
-    opacity: 0;
+  transform: translateX(100%);
+  opacity: 0;
 }
 
 /* Smooth splitter transition */
 .sapUiLayoutSplitter {
-    transition: all 0.3s ease-in-out;
+  transition: all 0.3s ease-in-out;
 }
 
 /* Improved detail panel styling */
 .detailPanel .sapMPanel {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-radius: 8px;
 }
 
 /* Form styling improvements */
 .detailPanel .sapUiFormTitle {
-    font-weight: bold;
-    color: #0073e6;
-    margin-top: 1rem;
+  font-weight: bold;
+  color: #0073e6;
+  margin-top: 1rem;
 }
 
 /* Status styling */
 .detailPanel .sapMObjectStatus {
-    font-weight: bold;
+  font-weight: bold;
 }
 
 /* Button styling */
@@ -119,4 +119,9 @@ html[dir="rtl"] .myAppDemoWT .myCustomButton.sapMBtn {
 
 #__panel2 {
   width: auto !important;
+}
+
+/* Nowrap for ObjectNumber component */
+.noWrapNumber.sapMObjectNumber {
+  white-space: nowrap !important;
 }

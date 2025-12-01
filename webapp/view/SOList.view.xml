@@ -109,8 +109,11 @@
                         </headerToolbar>
                         
                         <columns>
+                            <Column><Text text="ID" /></Column>
+                            <Column><Text text="Title" /></Column>
                             <Column><Text text="Sales Order" /></Column>
                             <Column><Text text="Sold-to Party" /></Column>
+                            <Column><Text text="Ship-to Party" /></Column>
                             <Column><Text text="Customer PO" /></Column>
                             <Column><Text text="Status" /></Column>
                             <Column><Text text="Total Amount" /></Column>
@@ -119,14 +122,24 @@
                         <items>
                             <ColumnListItem press="onItemPress" type="Navigation">
                                 <cells>
+                                    <Text text="{ID}" />
+                                    <Text text="{Title}" />
                                     <Text text="{SalesOrder}" />
                                     <Text text="{SoldToParty}" />
+                                    <Text text="{PurchaseOrderByShipToParty}" />
                                     <Text text="{PurchaseOrderByCustomer}" />
-                                    <ObjectStatus text="{path: 'Status', formatter: '.formatStatus'}" 
-                                                state="{path: 'Status', formatter: '.formatStatusState'}" />
-                                    <ObjectNumber number="{TotalNetAmount}" 
-                                                unit="{TransactionCurrency}"
-                                                emphasized="false" />
+                                    <ObjectStatus
+                                        text="{path: 'Status', formatter: '.formatStatus'}" 
+                                        state="{path: 'Status', formatter: '.formatStatusState'}"
+                                    />
+                                    <HBox justifyContent="End" width="100%">
+                                        <ObjectNumber
+                                            number="{TotalNetAmount}" 
+                                            unit="{TransactionCurrency}"
+                                            emphasized="false"
+                                            class="noWrapNumber"
+                                        />
+                                    </HBox>
                                 </cells>
                             </ColumnListItem>
                         </items>
