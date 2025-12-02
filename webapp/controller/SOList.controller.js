@@ -1,16 +1,16 @@
 // filepath: webapp/controller/SOList.controller.js
 sap.ui.define(
   [
-    'sap/ui/core/mvc/Controller',
+    'com/internal/oof/controller/base/SalesOrderBase.controller',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
     'sap/m/MessageToast',
     'sap/m/MessageBox',
   ],
-  function (Controller, Filter, FilterOperator, MessageToast, MessageBox) {
+  function (SalesOrderBase, Filter, FilterOperator, MessageToast, MessageBox) {
     'use strict';
 
-    return Controller.extend('com.internal.oof.controller.SOList', {
+    return SalesOrderBase.extend('com.internal.oof.controller.SOList', {
       onInit: function () {
         const oComponent = this.getOwnerComponent();
         const oModel = oComponent.getModel();
@@ -44,8 +44,8 @@ sap.ui.define(
 
         // Adjust layout
         setTimeout(() => {
-          aContentAreas[0].getLayoutData().setSize('60%');
-          aContentAreas[1].getLayoutData().setSize('40%');
+          aContentAreas[0].getLayoutData().setSize('70%');
+          aContentAreas[1].getLayoutData().setSize('30%');
 
           // Show detail panel
           oDetailController.showPanel();
@@ -109,9 +109,15 @@ sap.ui.define(
             return response.json();
           })
           .then((data) => {
-            // Set detail data to model
-            const oDetailModel = this.getView().getModel('detailModel');
+            // Set detail data to model (Component level để share across views)
+            let oDetailModel = this.getOwnerComponent().getModel('detailModel');
+            if (!oDetailModel) {
+              const JSONModel = sap.ui.require('sap/ui/model/json/JSONModel');
+              oDetailModel = new JSONModel();
+              this.getOwnerComponent().setModel(oDetailModel, 'detailModel');
+            }
             oDetailModel.setData(data);
+            console.log('Detail Model after loading:', oDetailModel.getData());
 
             this.byId('detailPanel').setBusy(false);
             MessageToast.show('Sales Order details loaded');
@@ -131,10 +137,9 @@ sap.ui.define(
 
       onDeleteDetailPress: function () {
         const oDetailModel = this.getView().getModel('detailModel');
-        const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
         const sId = oDetailModel.getProperty('/ID');
 
-        MessageBox.confirm(`Are you sure you want to delete Sales Order ${sSalesOrder}?`, {
+        MessageBox.confirm(`Are you sure you want to delete Sales Order ${sId}?`, {
           onOK: function () {
             this._deleteSalesOrderById(sId);
           }.bind(this),
@@ -225,48 +230,6 @@ sap.ui.define(
         }
 
         MessageToast.show('Filters cleared');
-      },
-
-      formatStatus: function (iStatus) {
-        switch (iStatus) {
-          case '1':
-            return 'Draft';
-          case '2':
-            return 'Submitted';
-          case '3':
-            return 'Submit Failed';
-          case '4':
-            return 'In Approval';
-          case '5':
-            return 'Rejected';
-          case '6':
-            return 'Approved';
-          case '7':
-            return 'Creating in S4';
-          case '8':
-            return 'Created in S4';
-          case '9':
-            return 'Sync Failed';
-          case '11':
-            return 'Updated in S4';
-          case '12':
-            return 'Deleted in S4';
-          default:
-            return 'Unknown';
-        }
-      },
-
-      formatStatusState: function (iStatus) {
-        switch (iStatus) {
-          case 1:
-            return 'Warning';
-          case 2:
-            return 'Success';
-          case 8:
-            return 'Error';
-          default:
-            return 'None';
-        }
       },
 
       onSoldToValueHelp: function () {

@@ -109,9 +109,6 @@
             <core:Item key="{name}" text="{name} - {description}" />
           </ComboBox>
 
-          <!-- Line Items Section -->
-          <core:Title text="{i18n>lineItemsSectionTitle}" />
-          
         </f:content>
       </f:SimpleForm>
       <!-- Line Items Table -->

@@ -98,6 +98,11 @@
           "pattern": "sales-orders",
           "name": "list_so",
           "target": "salesOrderList"
+        },
+        {
+          "pattern": "sales-orders/{salesOrderId}",
+          "name": "so_detail",
+          "target": "so_detail"
         }
       ],
       "targets": {
@@ -112,6 +117,10 @@
         "salesOrderList": {
           "id": "list_so",
           "name": "SOList"
+        },
+        "so_detail": {
+          "id": "so_detail",
+          "name": "SODetailPage"
         }
       }
     }

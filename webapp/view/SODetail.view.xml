@@ -56,40 +56,45 @@
                         class="sapUiMediumMarginBottom">
                         <form:content>
                             
-                            <Title text="Order Information" />
+                            <Title text="{i18n>orderInformationTitle}" />
                             
-                            <Label text="Sales Order" />
-                            <Text text="{detailModel>/SalesOrder}" class="" />
+                            <Label text="{i18n>titleLabel}" />
+                            <Text text="{detailModel>/Title}" />
                             
-                            <Label text="Sales Organization" />
-                            <Text text="{detailModel>/SalesOrganization}" class="" />
+                            <Label text="{i18n>descriptionLabel}" />
+                            <Text text="{detailModel>/Description}" />
+
+                            <Label text="{i18n>salesOrderLabel}" />
+                            <Text text="{detailModel>/SalesOrder}"/>
+
+                            <Label text="{i18n>salesOrganizationLabel}" />
+                            <Text text="{detailModel>/SalesOrganization}"/>
+
+                            <Label text="{i18n>orderDateLabel}" />
+                            <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}"/>
                             
-                            <Label text="Order Date" />
-                            <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}" 
-                                  class="" />
+                            <Title text="{i18n>customerInformationTitle}" />
                             
-                            <Title text="Customer Information" />
+                            <Label text="{i18n>soldToLabel}" />
+                            <Text text="{detailModel>/SoldToParty}"/>
                             
-                            <Label text="Sold-to Party" />
-                            <Text text="{detailModel>/SoldToParty}" class="" />
+                            <Label text="{i18n>shipToLabel}" />
+                            <Text text="{detailModel>/PurchaseOrderByShipToParty}"/>
                             
-                            <Label text="Customer PO" />
-                            <Text text="{detailModel>/PurchaseOrderByCustomer}" class="" />
+                            <Label text="{i18n>poNumberLabel}" />
+                            <Text text="{detailModel>/PurchaseOrderByCustomer}"/>
                             
-                            <Label text="Ship-to PO" />
-                            <Text text="{detailModel>/PurchaseOrderByShipToParty}" class="" />
+                            <Title text="{i18n>deliveryInformationTitle}" />
                             
-                            <Title text="Delivery Information" />
-                            
-                            <Label text="Requested Delivery Date" />
+                            <Label text="{i18n>requestDeliveryDateLabel}" />
                             <Text text="{path: 'detailModel>/RequestedDeliveryDate', type: 'sap.ui.model.odata.type.Date'}" 
-                                  class="" />
+                                 />
                             
-                            <Label text="Incoterms" />
-                            <Text text="{detailModel>/IncotermsClassification}" class="" />
+                            <Label text="{i18n>incotermsLabel}" />
+                            <Text text="{detailModel>/IncotermsClassification}"/>
                             
-                            <Label text="Payment Method" />
-                            <Text text="{detailModel>/PaymentMethod}" class="" />
+                            <Label text="{i18n>paymentTermsLabel}" />
+                            <Text text="{detailModel>/PaymentMethod}"/>
                             
                         </form:content>
                     </form:SimpleForm>
@@ -107,6 +112,11 @@
                     
                     <!-- Action Buttons -->
                     <HBox class="sapUiMediumMarginTop" justifyContent="End">
+                        <Button text="Detail" 
+                               press="onDetailPress" 
+                               type="Emphasized"
+                               icon="sap-icon://detail-view"
+                               class="sapUiMediumMarginEnd" />
                         <Button text="Edit" 
                                press="onEditDetailPress" 
                                type="Emphasized"

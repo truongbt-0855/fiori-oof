@@ -1,49 +1,49 @@
 sap.ui.define([
-  'sap/ui/core/mvc/Controller',
+  'com/internal/oof/controller/base/SalesOrderBase.controller',
   'sap/m/MessageToast',
   'sap/m/MessageBox'
-], function (Controller, MessageToast, MessageBox) {
+], function (SalesOrderBase, MessageToast, MessageBox) {
   'use strict';
 
-  return Controller.extend('com.internal.oof.controller.SODetail', {
+  return SalesOrderBase.extend('com.internal.oof.controller.SODetail', {
 
     onInit: function () {
       // Initialize detail model
       const oDetailModel = new sap.ui.model.json.JSONModel();
       this.getView().setModel(oDetailModel, 'detailModel');
     },
-
-    formatStatus: function (iStatus) {
-      const statusMap = {
-        1: 'Draft',
-        2: 'Submitted',
-        3: 'Submit Failed',
-        4: 'In Approval',
-        5: 'Rejected',
-        6: 'Approved',
-        7: 'Creating in S4',
-        8: 'Created in S4',
-        9: 'Sync Failed',
-        11: 'Updated in S4',
-        12: 'Deleted in S4'
-      };
-
-      return statusMap[+iStatus] || 'Unknown';
-    },
-
-    formatStatusState: function (iStatus) {
-      const stateMap = {
-        1: 'Warning',
-        2: 'Success',
-        8: 'Error'
-      };
-      return stateMap[+iStatus] || 'None';
-    },
-
+    
     onCloseDetailPress: function () {
       // Communicate back to parent controller
       const oEventBus = sap.ui.getCore().getEventBus();
       oEventBus.publish('SODetail', 'close', {});
+    },
+
+    onDetailPress: function () {
+      // Navigate to full detail page
+      const oDetailModel = this.getView().getModel('detailModel');
+      const nSalesOrderId = oDetailModel.getProperty('/ID');
+      
+      if (!nSalesOrderId) {
+          MessageBox.error('Sales Order ID not found');
+          return;
+      }
+      
+      // Store data in Component-level model for sharing across views
+      const oData = oDetailModel.getData();
+      let oComponentModel = this.getOwnerComponent().getModel('detailModel');
+      if (!oComponentModel) {
+        const JSONModel = sap.ui.require('sap/ui/model/json/JSONModel');
+        oComponentModel = new JSONModel();
+        this.getOwnerComponent().setModel(oComponentModel, 'detailModel');
+      }
+      oComponentModel.setData(oData);
+      
+      // Get router from owner component
+      const oRouter = this.getOwnerComponent().getRouter();
+      oRouter.navTo('so_detail', {
+          salesOrderId: nSalesOrderId
+      });
     },
 
     onEditDetailPress: function () {
@@ -54,14 +54,13 @@ sap.ui.define([
 
     onDeleteDetailPress: function () {
       const oDetailModel = this.getView().getModel('detailModel');
-      const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
       const sId = oDetailModel.getProperty('/ID');
       
       // Store reference to this controller
       const that = this;
 
       MessageBox.confirm(
-        `Are you sure you want to delete Sales Order ${sSalesOrder}?`,
+        `Are you sure you want to delete Sales Order ${sId}?`,
         function(oAction) {
           if (oAction === MessageBox.Action.OK) {
             // Call delete API function
@@ -117,9 +116,18 @@ sap.ui.define([
           return response.json();
         })
         .then(data => {
-          // Set detail data to model
+          // Set detail data to view-level model
           const oDetailModel = this.getView().getModel('detailModel');
           oDetailModel.setData(data);
+
+          // Also set to Component-level model for sharing across views
+          let oComponentModel = this.getOwnerComponent().getModel('detailModel');
+          if (!oComponentModel) {
+            const JSONModel = sap.ui.require('sap/ui/model/json/JSONModel');
+            oComponentModel = new JSONModel();
+            this.getOwnerComponent().setModel(oComponentModel, 'detailModel');
+          }
+          oComponentModel.setData(data);
 
           this.byId('detailPanel').setBusy(false);
           MessageToast.show('Sales Order details loaded');
