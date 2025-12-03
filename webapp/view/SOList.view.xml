@@ -31,34 +31,34 @@
                                     labelSpanL="3"
                                     labelSpanM="3"
                                     labelSpanS="12"
-                                    columnsL="2"
+                                    columnsL="2" 
                                     columnsM="2">
                                     <form:content>
                                         
-                                        <Label text="Sales Order" />
+                                        <Label text="{i18n>salesOrderLabel}" />
                                         <Input id="salesOrderFilter" 
-                                              placeholder="Enter sales order number" />
+                                              placeholder="{i18n>salesOrderPlaceholder}" />
                                         
-                                        <Label text="Customer PO" />
-                                        <Input id="customerPOFilter" 
-                                              placeholder="Enter customer PO number" />
-                                        
-                                        <Label text="Ship-to PO" />
+                                        <Label text="{i18n>shipToLabel}" />
                                         <Input id="shipToPOFilter" 
-                                              placeholder="Enter ship-to PO number" />
+                                               placeholder="{i18n>shipToPlaceholder}" />
                                         
-                                        <Label text="Delivery Date" />
+                                        <Label text="{i18n>poNumberLabel}" />
+                                        <Input id="customerPOFilter" 
+                                              placeholder="{i18n>poNumberPlaceholder}" />
+                                        
+                                        <Label text="{i18n>requestDeliveryDateLabel}" />
                                         <DatePicker id="deliveryDateFilter" 
-                                                   placeholder="Select delivery date"
+                                                   placeholder="{i18n>requestDeliveryDatePlaceholder}"
                                                    displayFormat="dd/MM/yyyy" />
                                         
-                                        <Label text="Status" />
+                                        <Label text="{i18n>statusLabel}" />
                                         <ComboBox id="statusFilter" 
-                                                 placeholder="Select status">
-                                            <core:Item key="" text="All"/>
-                                            <core:Item key="1" text="Draft"/>
-                                            <core:Item key="2" text="Submitted"/>
-                                            <core:Item key="8" text="Error"/>
+                                                 placeholder="{i18n>statusPlaceholder}">
+                                            <core:Item key="" text="{i18n>statusAll}"/>
+                                            <core:Item key="1" text="{i18n>statusDraft}"/>
+                                            <core:Item key="2" text="{i18n>statusSubmitted}"/>
+                                            <core:Item key="8" text="{i18n>statusError}"/>
                                         </ComboBox>
                                         
                                     </form:content>
@@ -90,21 +90,36 @@
                             <Toolbar>
                                 <Title text="Sales Orders" level="H2"/>
                                 <ToolbarSpacer />
-                                <Button id="submitButton"
-                                       text="Submit" 
-                                       press="onSubmitPress" 
-                                       type="Emphasized"
-                                       icon="sap-icon://accept"
-                                       enabled="false"
-                                       class="sapUiMediumMarginEnd" />
-                                <Button text="Create SO" 
-                                       press="onCreateSOPress" 
-                                       type="Default"
-                                       icon="sap-icon://add" 
-                                       class="sapUiMediumMarginEnd" />
-                                <Button text="Export" 
-                                       press="onExportPress"
-                                       icon="sap-icon://excel-attachment" />
+                                <Button
+                                    id="submitButton"
+                                    text="{i18n>submitButtonText}" 
+                                    press="onSubmitPress" 
+                                    type="Emphasized"
+                                    icon="sap-icon://accept"
+                                    enabled="false"
+                                    class="sapUiMediumMarginEnd"
+                                />
+                                <Button
+                                    text="{i18n>createSalesOrderTitle}" 
+                                    press="onCreateSOPress" 
+                                    type="Default"
+                                    icon="sap-icon://add" 
+                                    class="sapUiMediumMarginEnd"
+                                />
+                                <Button
+                                    id="deleteButton"
+                                    text="{i18n>deleteSalesOrderButtonText}" 
+                                    press="onDeleteSOPress" 
+                                    type="Default"
+                                    icon="sap-icon://delete" 
+                                    class="sapUiMediumMarginEnd"
+                                    enabled="false"
+                                />
+                                <Button
+                                    text="{i18n>exportButtonText}" 
+                                    press="onExportPress"
+                                    icon="sap-icon://excel-attachment"
+                                />
                             </Toolbar>
                         </headerToolbar>
                         

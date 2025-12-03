@@ -304,27 +304,17 @@ sap.ui.define(
 
         // Enable/disable submit button based on selection
         oSubmitButton.setEnabled(aSelectedItems.length > 0);
+
+        const oDeleteButton = this.byId('deleteButton');
+        oDeleteButton.setEnabled(aSelectedItems.length > 0);
       },
 
       onSubmitPress: function () {
-        const oTable = this.byId('soTable');
-        const aSelectedItems = oTable.getSelectedItems();
-
-        if (aSelectedItems.length === 0) {
-          MessageToast.show('Please select at least one sales order');
-
-          return;
-        }
-
         // Get IDs of selected sales orders
-        const aSelectedIds = aSelectedItems.map(function (oItem) {
-          const oContext = oItem.getBindingContext();
-
-          return oContext.getProperty('ID');
-        });
+        const aSelectedIds = this._getSelectedSalesOrderIds();
 
         // Show detailed confirmation
-        const sMessage = `Submit ${aSelectedIds.length} sales order(s) for approval?\n\nThis action cannot be undone.`;
+        const sMessage = `Submit ${aSelectedIds.length} sales order(s) for approval?\n\nThis action cannot be undo.`;
 
         MessageBox.confirm(sMessage, {
           title: 'Confirm Submission',
@@ -370,8 +360,6 @@ sap.ui.define(
 
               // Refresh table to reflect updated status
               this._refreshTable();
-
-              console.log('Submit success:', oData);
             } else {
               // Unexpected response format
               MessageBox.warning(`Unexpected response from server: ${ JSON.stringify(oData)}`);
@@ -439,6 +427,83 @@ sap.ui.define(
           title: 'Submission Errors',
           // details: aErrorDetails.join("\n"),
           styleClass: 'sapUiSizeCompact'
+        });
+      },
+
+      onDeleteSOPress: function () {
+        // Get IDs of selected sales orders
+        const aSelectedIds = this._getSelectedSalesOrderIds();
+
+        // Show detailed confirmation
+        const sMessage = `Delete ${aSelectedIds.length} sales order(s)?\n\nThis action cannot be undo.`;
+
+        MessageBox.confirm(sMessage, {
+          title: 'Confirm Deletion',
+          onClose: (oAction) => {
+            if (oAction === MessageBox.Action.OK) {
+              this._deleteSalesOrders(aSelectedIds);
+            }
+          },
+          styleClass: 'sapUiSizeCompact'
+        });
+      },
+
+      _deleteSalesOrders: function (aIds) {
+        // Show loading
+        const oTable = this.byId('soTable');
+        oTable.setBusy(true);
+
+        // Prepare payload
+        const oPayload = {
+          order_ids: aIds
+        };
+
+        // API URL
+        const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/deleteMultiple';
+
+        // Call API
+        jQuery.ajax({
+          url: sUrl,
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(oPayload),
+          success: (oData) => {
+            oTable.setBusy(false);
+
+            // Handle success response
+            if (oData.success) {
+              // All orders submitted successfully
+              MessageToast.show(`Successfully deleted ${aIds.length} sales order(s)`);
+
+              // Clear selection
+              oTable.removeSelections();
+              this.byId('deleteButton').setEnabled(false);
+
+              // Refresh table to reflect updated status
+              this._refreshTable();
+
+              return;
+            }
+
+            // Unexpected response format
+            MessageBox.warning(`Unexpected response from server: ${ JSON.stringify(oData)}`);
+          },
+          error: (_xhr, _status, _error) => {
+            oTable.setBusy(false);
+
+            MessageBox.error('Failed to delete sales order(s). Please try again later.');
+          }
+        });
+      },
+
+      _getSelectedSalesOrderIds: function () {
+        const oTable = this.byId('soTable');
+        const aSelectedItems = oTable.getSelectedItems();
+
+        return aSelectedItems.map(function (oItem) {
+          const oContext = oItem.getBindingContext();
+
+          return oContext.getProperty('ID');
         });
       },
 

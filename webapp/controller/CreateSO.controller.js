@@ -267,12 +267,9 @@ sap.ui.define([
 
         // Set selected index to model
         oModel.setProperty('/selectedLineItemIndex', iSelectedIndex);
-
-        console.log('Selected line item index:', iSelectedIndex);
       } else {
         // No selection - QUAN TRỌNG
         oModel.setProperty('/selectedLineItemIndex', -1);
-        console.log('No selection - index set to -1');
       }
     },
 
@@ -312,8 +309,6 @@ sap.ui.define([
 
     // Line Item Field Changes
     onLineItemMaterialChange: function(oEvent) {
-      console.log('onLineItemMaterialChange');
-
       const oSource = oEvent.getSource();
       const oContext = oSource.getBindingContext();
       const sMaterialID = oEvent.getParameter('value');
@@ -350,11 +345,6 @@ sap.ui.define([
         // Update base value for submit
         oModel.setProperty(`${oContext.getPath() }/uomBaseValue`, oSelectedUomData.BaseISOUnit);
         oModel.setProperty(`${oContext.getPath() }/uomDisplayValue`, oSelectedUomData.AlternativeISOUnit);
-
-        console.log(`UoM changed to:`, {
-          display: oSelectedUomData.AlternativeISOUnit,
-          base: oSelectedUomData.BaseISOUnit
-        });
       }
 
       this._validateForm();
@@ -695,15 +685,9 @@ sap.ui.define([
           type: 'GET',
           contentType: 'application/json',
           success: function(data) {
-            console.log('API Response:', data);
             resolve(data);
           },
-          error: function(xhr, status, error) {
-            console.error('API Error:', {
-              status: xhr.status,
-              statusText: xhr.statusText,
-              responseText: xhr.responseText
-            });
+          error: function(_xhr, _status, error) {
             reject(error);
           }
         });
@@ -716,7 +700,6 @@ sap.ui.define([
         const oSelectedItem = aSelectedItems[0];
         const oContext = oSelectedItem.getBindingContext('materials');
         const oSelectedMaterial = oContext.getObject();
-        console.log(oSelectedMaterial);
 
         // Set value directly into input field
         this._oCurrentMaterialInput.setValue(oSelectedMaterial.materialID);
