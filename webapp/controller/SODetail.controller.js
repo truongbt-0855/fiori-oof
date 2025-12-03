@@ -12,7 +12,7 @@ sap.ui.define([
       const oDetailModel = new sap.ui.model.json.JSONModel();
       this.getView().setModel(oDetailModel, 'detailModel');
     },
-    
+
     onCloseDetailPress: function () {
       // Communicate back to parent controller
       const oEventBus = sap.ui.getCore().getEventBus();
@@ -23,12 +23,13 @@ sap.ui.define([
       // Navigate to full detail page
       const oDetailModel = this.getView().getModel('detailModel');
       const nSalesOrderId = oDetailModel.getProperty('/ID');
-      
+
       if (!nSalesOrderId) {
-          MessageBox.error('Sales Order ID not found');
-          return;
+        MessageBox.error('Sales Order ID not found');
+
+        return;
       }
-      
+
       // Store data in Component-level model for sharing across views
       const oData = oDetailModel.getData();
       let oComponentModel = this.getOwnerComponent().getModel('detailModel');
@@ -38,24 +39,24 @@ sap.ui.define([
         this.getOwnerComponent().setModel(oComponentModel, 'detailModel');
       }
       oComponentModel.setData(oData);
-      
+
       // Get router from owner component
       const oRouter = this.getOwnerComponent().getRouter();
       oRouter.navTo('so_detail', {
-          salesOrderId: nSalesOrderId
+        salesOrderId: nSalesOrderId
       });
     },
 
     onEditDetailPress: function () {
       const oDetailModel = this.getView().getModel('detailModel');
       const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
-      MessageToast.show('Edit functionality for SO ' + sSalesOrder);
+      MessageToast.show(`Edit functionality for SO ${ sSalesOrder}`);
     },
 
     onDeleteDetailPress: function () {
       const oDetailModel = this.getView().getModel('detailModel');
       const sId = oDetailModel.getProperty('/ID');
-      
+
       // Store reference to this controller
       const that = this;
 
@@ -65,7 +66,7 @@ sap.ui.define([
           if (oAction === MessageBox.Action.OK) {
             // Call delete API function
             that._deleteSalesOrder(sId);
-            
+
             return;
           }
 
@@ -77,29 +78,29 @@ sap.ui.define([
 
     _deleteSalesOrder: function (sId) {
       const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
-      
+
       // Show loading
-      MessageToast.show('Deleting Sales Order ' + sId + '...');
-      
+      MessageToast.show(`Deleting Sales Order ${ sId }...`);
+
       fetch(sUrl, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json'
         }
       })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to delete sales order');
-        }
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to delete sales order');
+          }
 
-        // Communicate back to parent controller
-        const oEventBus = sap.ui.getCore().getEventBus();
-        oEventBus.publish('SODetail', 'delete', { id: sId });
-        MessageToast.show('Sales Order ' + sId + ' deleted successfully!');
-      })
-      .catch(error => {
-        MessageBox.error('Failed to delete sales order: ' + error.message);
-      });
+          // Communicate back to parent controller
+          const oEventBus = sap.ui.getCore().getEventBus();
+          oEventBus.publish('SODetail', 'delete', { id: sId });
+          MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+        })
+        .catch(error => {
+          MessageBox.error(`Failed to delete sales order: ${ error.message}`);
+        });
     },
 
     loadDetail: function (sSalesOrderId) {
@@ -113,6 +114,7 @@ sap.ui.define([
           if (!response.ok) {
             throw new Error('Network response was not ok');
           }
+
           return response.json();
         })
         .then(data => {
@@ -134,7 +136,7 @@ sap.ui.define([
         })
         .catch(error => {
           this.byId('detailPanel').setBusy(false);
-          MessageBox.error('Failed to load sales order details: ' + error.message);
+          MessageBox.error(`Failed to load sales order details: ${ error.message}`);
           console.error('Error:', error);
         });
     },

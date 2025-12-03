@@ -4,7 +4,7 @@ sap.ui.define([
   'use strict';
 
   return Controller.extend('com.internal.oof.controller.Overview', {
-    
+
     onCreateSOPress: function () {
       this.getOwnerComponent().getRouter().navTo('create_so');
     },

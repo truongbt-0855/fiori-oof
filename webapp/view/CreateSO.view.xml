@@ -32,6 +32,32 @@
           <!-- Header Information Section -->
           <core:Title text="{i18n>headerSectionTitle}" />
           
+          <!-- Title -->
+          <Label text="{i18n>titleLabel}" required="true" />
+          <Input
+            id="idTitleInput"
+            value="{/title}"
+            placeholder="{i18n>titlePlaceholder}"
+            valueState="{/titleState}"
+            valueStateText="{/titleStateText}"
+            change="onTitleInputChange"
+            required="true"
+            maxLength="100"
+          />
+          
+          <!-- Description -->
+          <Label text="{i18n>descriptionLabel}"/>
+          <TextArea
+            id="idDescriptionTextArea"
+            value="{/description}"
+            placeholder="{i18n>descriptionPlaceholder}"
+            valueState="{/descriptionState}"
+            valueStateText="{/descriptionStateText}"
+            rows="4"
+            maxLength="1000"
+            showExceededText="true"
+          />
+          
            <!-- Sold-to Customer -->
           <Label text="{i18n>soldToLabel}" required="true" />
           <ComboBox

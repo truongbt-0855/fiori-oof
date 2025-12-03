@@ -56,7 +56,25 @@ module.exports = [
       // BẮT BUỘC dùng dấu nháy đơn '
       // CHO PHÉP dùng template string `
       // KHÔNG CHO PHÉP dùng dấu '
-      'quotes': ['error', 'single', { 'allowTemplateLiterals': true }]
+      'quotes': ['error', 'single', { 'allowTemplateLiterals': true }],
+      'no-multi-spaces': 'warn',
+      'no-trailing-spaces': 'warn',
+      'semi': ['error', 'always'],
+      'no-empty': 'warn',
+      'no-irregular-whitespace': 'warn',
+      'curly': 'error',
+      'indent': ['error', 2],
+      'complexity': ['warn', 10],
+      'max-nested-callbacks': ['warn', 3],
+      'no-alert': 'error',
+      'no-async-promise-executor': 'error',
+      'no-shadow': 'warn',
+      'no-unused-expressions': 'warn',
+      'prefer-template': 'warn',
+      'padding-line-between-statements': [
+        'error',
+        { 'blankLine': 'always', 'prev': '*', 'next': 'return' }
+      ]
     }
   }
 ];

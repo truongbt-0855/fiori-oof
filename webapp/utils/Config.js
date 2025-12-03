@@ -1,6 +1,6 @@
 sap.ui.define([], function() {
   'use strict';
-  
+
   return {
     // Environment-specific URLs
     ENDPOINTS: {
@@ -17,11 +17,11 @@ sap.ui.define([], function() {
         BASE_URL: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       }
     },
-    
+
     // Get current environment
     getCurrentEnvironment: function() {
       const sHostname = window.location.hostname;
-      
+
       if (sHostname === 'localhost' || sHostname === '127.0.0.1') {
         return 'DEVELOPMENT';
       } else if (sHostname.includes('staging')) {
@@ -30,10 +30,11 @@ sap.ui.define([], function() {
         return 'PRODUCTION';
       }
     },
-    
+
     // Get API URL for current environment
     getMaterialApiUrl: function() {
       const sEnv = this.getCurrentEnvironment();
+
       return this.ENDPOINTS[sEnv].MATERIAL_API;
     }
   };

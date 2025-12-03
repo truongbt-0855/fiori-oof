@@ -15,7 +15,7 @@ sap.ui.define(
         const oComponent = this.getOwnerComponent();
         const oModel = oComponent.getModel();
         this.getView().setModel(oModel);
-        
+
         // Subscribe to detail events
         const oEventBus = sap.ui.getCore().getEventBus();
         oEventBus.subscribe('SODetail', 'close', this.onDetailClose, this);
@@ -31,7 +31,7 @@ sap.ui.define(
         // Get detail controller and load data
         const oDetailView = this.byId('detailView');
         const oDetailController = oDetailView.getController();
-        
+
         oDetailController.loadDetail(sSalesOrderId);
         this._showDetailPanel();
       },
@@ -72,7 +72,7 @@ sap.ui.define(
 
         // Hide detail panel
         oDetailController.hidePanel();
-        
+
         // Reset layout after animation
         setTimeout(() => {
           aContentAreas[0].getLayoutData().setSize('100%');
@@ -80,7 +80,7 @@ sap.ui.define(
         }, 300);
       },
 
-      _deleteSalesOrderById: function (sId) {
+      _deleteSalesOrderById: function () {
         // Delete logic here
         MessageToast.show('Delete functionality will be implemented');
 
@@ -106,6 +106,7 @@ sap.ui.define(
             if (!response.ok) {
               throw new Error('Network response was not ok');
             }
+
             return response.json();
           })
           .then((data) => {
@@ -117,14 +118,13 @@ sap.ui.define(
               this.getOwnerComponent().setModel(oDetailModel, 'detailModel');
             }
             oDetailModel.setData(data);
-            console.log('Detail Model after loading:', oDetailModel.getData());
 
             this.byId('detailPanel').setBusy(false);
             MessageToast.show('Sales Order details loaded');
           })
           .catch((error) => {
             this.byId('detailPanel').setBusy(false);
-            MessageBox.error('Failed to load sales order details: ' + error.message);
+            MessageBox.error(`Failed to load sales order details: ${ error.message}`);
             console.error('Error:', error);
           });
       },
@@ -132,7 +132,7 @@ sap.ui.define(
       onEditDetailPress: function () {
         const oDetailModel = this.getView().getModel('detailModel');
         const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
-        MessageToast.show('Edit functionality for SO ' + sSalesOrder);
+        MessageToast.show(`Edit functionality for SO ${ sSalesOrder}`);
       },
 
       onDeleteDetailPress: function () {
@@ -146,7 +146,7 @@ sap.ui.define(
         });
       },
 
-      _deleteSalesOrderById: function (sId) {
+      _deleteSalesOrderById: function () {
         // Delete logic here
         MessageToast.show('Delete functionality will be implemented');
 
@@ -240,8 +240,8 @@ sap.ui.define(
         this._openValueHelpDialog('ShipToParty', 'shipToFilter');
       },
 
-      _openValueHelpDialog: function (sProperty, sInputId) {
-        MessageToast.show('Value help for ' + sProperty);
+      _openValueHelpDialog: function (sProperty, _sInputId) {
+        MessageToast.show(`Value help for ${ sProperty}`);
       },
 
       onCreateSOPress: function () {
@@ -252,14 +252,14 @@ sap.ui.define(
         const oContext = oEvent.getSource().getBindingContext();
         const sSalesOrder = oContext.getProperty('SalesOrder');
 
-        MessageToast.show('Edit SO: ' + sSalesOrder);
+        MessageToast.show(`Edit SO: ${ sSalesOrder}`);
       },
 
       onDeletePress: function (oEvent) {
         const oContext = oEvent.getSource().getBindingContext();
         const sSalesOrder = oContext.getProperty('SalesOrder');
 
-        MessageBox.confirm('Are you sure you want to delete SO ' + sSalesOrder + '?', {
+        MessageBox.confirm(`Are you sure you want to delete SO ${ sSalesOrder }?`, {
           onClose: function (sAction) {
             if (sAction === MessageBox.Action.OK) {
               this._deleteSalesOrder(oContext);
@@ -276,7 +276,7 @@ sap.ui.define(
             MessageToast.show('Sales Order deleted successfully');
           },
           error: function (oError) {
-            MessageBox.error('Error deleting Sales Order: ' + oError.message);
+            MessageBox.error(`Error deleting Sales Order: ${ oError.message}`);
           },
         });
       },
@@ -312,12 +312,14 @@ sap.ui.define(
 
         if (aSelectedItems.length === 0) {
           MessageToast.show('Please select at least one sales order');
+
           return;
         }
 
         // Get IDs of selected sales orders
         const aSelectedIds = aSelectedItems.map(function (oItem) {
           const oContext = oItem.getBindingContext();
+
           return oContext.getProperty('ID');
         });
 
@@ -339,104 +341,104 @@ sap.ui.define(
         // Show loading
         const oTable = this.byId('soTable');
         oTable.setBusy(true);
-        
+
         // Prepare payload
         const oPayload = {
-            order_ids: aIds
+          order_ids: aIds
         };
-        
+
         // API URL
         const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
-        
+
         // Call API
         jQuery.ajax({
-            url: sUrl,
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify(oPayload),
-            success: (oData) => {
-                oTable.setBusy(false);
-                
-                // Handle success response
-                if (oData.success) {
-                    // All orders submitted successfully
-                    MessageToast.show(`Successfully submitted ${aIds.length} sales order(s) for approval`);
-                    
-                    // Clear selection
-                    oTable.removeSelections();
-                    this.byId('submitButton').setEnabled(false);
-                    
-                    // Refresh table to reflect updated status
-                    this._refreshTable();
-                    
-                    console.log('Submit success:', oData);
-                } else {
-                    // Unexpected response format
-                    MessageBox.warning('Unexpected response from server: ' + JSON.stringify(oData));
-                }
-            },
-            error: (xhr, status, error) => {
-                oTable.setBusy(false);
-                
-                // Parse error response
-                let sErrorMessage = 'Failed to submit sales orders';
-                let aErrorDetails = [];
-                
-                try {
-                    const oErrorResponse = JSON.parse(xhr.responseText);
-                    
-                    if (oErrorResponse.error) {
-                        const oError = oErrorResponse.error;
-                        
-                        // Check for multiple errors
-                        if (oError.details && Array.isArray(oError.details)) {
-                            // Multiple errors scenario
-                            sErrorMessage = `Multiple errors occurred while submitting sales orders:`;
-                            aErrorDetails = oError.details.map(detail => detail.message);
-                            
-                            this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
-                            
-                        } else {
-                            // Single error scenario
-                            sErrorMessage = oError.message || 'Failed to submit sales orders';
-                            
-                            MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
-                        }
-                    } else {
-                        // Generic error
-                        sErrorMessage = `Error ${xhr.status}: ${error}`;
-                        MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
-                    }
-                    
-                } catch (e) {
-                    // JSON parsing failed
-                    sErrorMessage = `Error ${xhr.status}: ${error}`;
-                    MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
-                }
-                
-                console.error('Submit error:', {
-                    status: xhr.status,
-                    statusText: xhr.statusText,
-                    responseText: xhr.responseText,
-                    error: error,
-                    parsedErrors: aErrorDetails
-                });
+          url: sUrl,
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(oPayload),
+          success: (oData) => {
+            oTable.setBusy(false);
+
+            // Handle success response
+            if (oData.success) {
+              // All orders submitted successfully
+              MessageToast.show(`Successfully submitted ${aIds.length} sales order(s) for approval`);
+
+              // Clear selection
+              oTable.removeSelections();
+              this.byId('submitButton').setEnabled(false);
+
+              // Refresh table to reflect updated status
+              this._refreshTable();
+
+              console.log('Submit success:', oData);
+            } else {
+              // Unexpected response format
+              MessageBox.warning(`Unexpected response from server: ${ JSON.stringify(oData)}`);
             }
+          },
+          error: (xhr, status, error) => {
+            oTable.setBusy(false);
+
+            // Parse error response
+            let sErrorMessage = 'Failed to submit sales orders';
+            let aErrorDetails = [];
+
+            try {
+              const oErrorResponse = JSON.parse(xhr.responseText);
+
+              if (oErrorResponse.error) {
+                const oError = oErrorResponse.error;
+
+                // Check for multiple errors
+                if (oError.details && Array.isArray(oError.details)) {
+                  // Multiple errors scenario
+                  sErrorMessage = `Multiple errors occurred while submitting sales orders:`;
+                  aErrorDetails = oError.details.map(detail => detail.message);
+
+                  this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
+
+                } else {
+                  // Single error scenario
+                  sErrorMessage = oError.message || 'Failed to submit sales orders';
+
+                  MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
+                }
+              } else {
+                // Generic error
+                sErrorMessage = `Error ${xhr.status}: ${error}`;
+                MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
+              }
+
+            } catch (e) {
+              // JSON parsing failed
+              sErrorMessage = `Error ${xhr.status}: ${error}`;
+              MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
+            }
+
+            console.error('Submit error:', {
+              status: xhr.status,
+              statusText: xhr.statusText,
+              responseText: xhr.responseText,
+              error: error,
+              parsedErrors: aErrorDetails
+            });
+          }
         });
       },
 
       _showMultipleErrorsDialog: function(sMainMessage, aErrorDetails) {
         // Create detailed error message
-        let sDetailedMessage = sMainMessage + '\n\n';
+        let sDetailedMessage = `${sMainMessage }\n\n`;
         aErrorDetails.forEach((sError, index) => {
-            sDetailedMessage += `${index + 1}. ${sError}\n`;
+          sDetailedMessage += `${index + 1}. ${sError}\n`;
         });
-        
+
         // Show error dialog with details
         MessageBox.error(sDetailedMessage, {
-            title: 'Submission Errors',
-            // details: aErrorDetails.join("\n"),
-            styleClass: 'sapUiSizeCompact'
+          title: 'Submission Errors',
+          // details: aErrorDetails.join("\n"),
+          styleClass: 'sapUiSizeCompact'
         });
       },
 
@@ -444,58 +446,58 @@ sap.ui.define(
         // Refresh table data
         const oTable = this.byId('soTable');
         const oBinding = oTable.getBinding('items');
-        
+
         if (oBinding) {
-            oBinding.refresh();
-            MessageToast.show('Table refreshed');
+          oBinding.refresh();
+          MessageToast.show('Table refreshed');
         }
       },
 
       _analyzeSubmissionResults: function(oResponse, aOriginalIds) {
         // If success response, all IDs were successful
         if (oResponse.success) {
-            return {
-                successCount: aOriginalIds.length,
-                failedCount: 0,
-                successIds: aOriginalIds,
-                failedIds: []
-            };
+          return {
+            successCount: aOriginalIds.length,
+            failedCount: 0,
+            successIds: aOriginalIds,
+            failedIds: []
+          };
         }
-        
+
         // For error responses, extract failed IDs from error messages
         const aFailedIds = [];
         const aSuccessIds = [];
-        
+
         if (oResponse.error && oResponse.error.details) {
-            // Multiple errors - extract IDs from error messages
-            oResponse.error.details.forEach(detail => {
-                const sMessage = detail.message;
-                // Extract ID from message like "Can't found Sales Order with ID 1231231"
-                const sMatch = sMessage.match(/ID\s+([a-zA-Z0-9\-]+)/);
-                if (sMatch && sMatch[1]) {
-                    aFailedIds.push(sMatch[1]);
-                }
-            });
-        } else if (oResponse.error && oResponse.error.message) {
-            // Single error - extract ID
-            const sMatch = oResponse.error.message.match(/ID\s+([a-zA-Z0-9\-]+)/);
+          // Multiple errors - extract IDs from error messages
+          oResponse.error.details.forEach(detail => {
+            const sMessage = detail.message;
+            // Extract ID from message like "Can't found Sales Order with ID 1231231"
+            const sMatch = sMessage.match(/ID\s+([a-zA-Z0-9\-]+)/);
             if (sMatch && sMatch[1]) {
-                aFailedIds.push(sMatch[1]);
+              aFailedIds.push(sMatch[1]);
             }
+          });
+        } else if (oResponse.error && oResponse.error.message) {
+          // Single error - extract ID
+          const sMatch = oResponse.error.message.match(/ID\s+([a-zA-Z0-9\-]+)/);
+          if (sMatch && sMatch[1]) {
+            aFailedIds.push(sMatch[1]);
+          }
         }
-        
+
         // Determine successful IDs (those not in failed list)
         aOriginalIds.forEach(sId => {
-            if (!aFailedIds.includes(sId)) {
-                aSuccessIds.push(sId);
-            }
+          if (!aFailedIds.includes(sId)) {
+            aSuccessIds.push(sId);
+          }
         });
-        
+
         return {
-            successCount: aSuccessIds.length,
-            failedCount: aFailedIds.length,
-            successIds: aSuccessIds,
-            failedIds: aFailedIds
+          successCount: aSuccessIds.length,
+          failedCount: aFailedIds.length,
+          successIds: aSuccessIds,
+          failedIds: aFailedIds
         };
       }
     });

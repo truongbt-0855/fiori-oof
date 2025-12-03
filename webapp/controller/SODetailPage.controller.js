@@ -22,12 +22,12 @@ sap.ui.define([
     _loadSalesOrderData: function (sSalesOrderId) {
       // Try to get detailModel from Component first (shared model)
       let oDetailModel = this.getOwnerComponent().getModel('detailModel');
-      
+
       // If not found, try to get from view
       if (!oDetailModel) {
         oDetailModel = this.getView().getModel('detailModel');
       }
-      
+
       // Check if model exists and has data with matching ID
       if (oDetailModel && oDetailModel.getData() && oDetailModel.getData().ID === sSalesOrderId) {
         // Set model to view if not already set
@@ -47,7 +47,7 @@ sap.ui.define([
           this.getView().setModel(oDetailModel, 'detailModel');
         }
       }
-      
+
       // Fetch from backend
       this._fetchFromBackend(sSalesOrderId);
     },
@@ -70,6 +70,7 @@ sap.ui.define([
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
+
           return response.json();
         })
         .then(oData => {
@@ -81,7 +82,7 @@ sap.ui.define([
         })
         .catch(oError => {
           this.getView().setBusy(false);
-          MessageBox.error('Failed to load Sales Order: ' + oError.message);
+          MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
           this.onNavBack();
         });
     },
@@ -95,7 +96,7 @@ sap.ui.define([
       const oContext = this.getView().getBindingContext();
       const sSalesOrderId = oContext.getProperty('ID');
 
-      MessageToast.show('Edit functionality coming soon for SO: ' + sSalesOrderId);
+      MessageToast.show(`Edit functionality coming soon for SO: ${ sSalesOrderId}`);
 
       // TODO: Navigate to edit page
       // this.getOwnerComponent().getRouter().navTo('edit_so', {
@@ -130,7 +131,7 @@ sap.ui.define([
       const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
 
       // Show loading
-      MessageToast.show('Deleting Sales Order ' + sId + '...');
+      MessageToast.show(`Deleting Sales Order ${ sId }...`);
 
       fetch(sUrl, {
         method: 'DELETE',
@@ -138,20 +139,20 @@ sap.ui.define([
           'Content-Type': 'application/json'
         }
       })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to delete sales order');
-        }
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to delete sales order');
+          }
 
-        // Communicate back to parent controller
-        const oEventBus = sap.ui.getCore().getEventBus();
-        oEventBus.publish('SODetail', 'delete', { id: sId });
-        MessageToast.show('Sales Order ' + sId + ' deleted successfully!');
-        this.onNavBack();
-      })
-      .catch(error => {
-        MessageBox.error('Failed to delete sales order: ' + error.message);
-      });
+          // Communicate back to parent controller
+          const oEventBus = sap.ui.getCore().getEventBus();
+          oEventBus.publish('SODetail', 'delete', { id: sId });
+          MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+          this.onNavBack();
+        })
+        .catch(error => {
+          MessageBox.error(`Failed to delete sales order: ${ error.message}`);
+        });
     }
   });
 });

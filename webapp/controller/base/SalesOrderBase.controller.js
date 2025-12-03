@@ -1,7 +1,6 @@
 sap.ui.define([
-  'sap/ui/core/mvc/Controller',
-  'sap/m/MessageBox'
-], function (Controller, MessageBox) {
+  'sap/ui/core/mvc/Controller'
+], function (Controller) {
   'use strict';
 
   return Controller.extend('com.internal.oof.controller.base.SalesOrderBase', {
@@ -39,7 +38,7 @@ sap.ui.define([
         '11': 'Success',
         '12': 'None'
       };
-      
+
       return stateMap[sStatus] || 'None';
     }
   });
