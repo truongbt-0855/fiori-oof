@@ -387,6 +387,13 @@
           press="onButtonSavePress"
           enabled="{/formValid}"
         />
+        <Button
+          id="idSubmitButton"
+          text="{i18n>submitButtonText}"
+          type="Emphasized"
+          press="onButtonSubmitPress"
+          enabled="{/formValid}"
+        />
       </OverflowToolbar>
     </footer>
   </Page>

@@ -667,8 +667,7 @@ sap.ui.define([
       }
     },
 
-    _handleMaterialError: function(error) {
-      console.error('Material API error:', error);
+    _handleMaterialError: function() {
       MessageToast.show('Failed to load materials from server');
 
       // Fallback to empty array
@@ -1110,7 +1109,7 @@ sap.ui.define([
       MessageToast.show('Please correct all validation errors before saving');
     },
 
-    _saveSalesOrder: async function() {
+    _saveSalesOrder: async function(bSubmit = false) {
       const oModel = this.getView().getModel();
       const oData = oModel.getData();
 
@@ -1133,7 +1132,7 @@ sap.ui.define([
         _Items: oData.lineItems.map(item => ({
           Product: item.materialID,
           RequestedQuantity: item.quantity,
-          RequestedQuantityUnit: item.uomBaseValue || item.uom, // Use BaseISOUnit for submit
+          RequestedQuantityUnit: item.uomBaseValue || item.uom,
           UnitPrice: item.unitPrice,
           Plant: item.plant,
           StorageLocation: item.storageLocation,
@@ -1143,39 +1142,169 @@ sap.ui.define([
         _Files: aFiles
       };
 
-      // Call API to save sales order to Hana DB Cloud would go here
       const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders';
 
       // Show loading
       MessageToast.show('Creating Sales Order...');
 
-      fetch(sUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(oSalesOrderData)
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+      try {
+        const response = await fetch(sUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(oSalesOrderData)
+        });
 
-          return response.json();
-        })
-        .then(_data => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // If not submitting (Save only), show success and navigate
+        if (!bSubmit) {
           MessageBox.success('Sales Order created successfully!');
           // Reset form
-          this.resetForm();
+          this._resetForm();
           // Navigate back to Sales Order list
           this.navigateToSalesOrderList();
-        })
-        .catch(error => {
-          MessageBox.error(`Failed to create Sales Order: ${ error.message}`);
-        });
+        }
+
+        return data;
+      } catch (error) {
+        throw new Error(`Failed to create Sales Order: ${error.message}`);
+      }
     },
 
-    resetForm: function() {
+    onButtonSubmitPress: async function() {
+      if (!this._validateForm()) {
+        MessageToast.show('Please correct all validation errors before saving');
+
+        return;
+      }
+
+      try {
+        // Show loading
+        this.getView().setBusyIndicatorDelay(0);
+        this.getView().setBusy(true);
+
+        // Step 1: Save sales order first
+        const oSavedSalesOrder = await this._saveSalesOrder(true);
+
+        if (!oSavedSalesOrder || !oSavedSalesOrder.ID) {
+          throw new Error('Failed to create sales order');
+        }
+
+        // Step 2: Submit sales order after save successful
+        await this._submitSalesOrder(oSavedSalesOrder);
+
+        // Hide loading
+        this.getView().setBusy(false);
+
+        // Navigate back to list
+        this.navigateToSalesOrderList();
+
+      } catch (error) {
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageBox.error(`Failed to submit sales order: ${error.message}`);
+      }
+    },
+
+    _submitSalesOrder: async function(oSalesOrder) {
+      const oPayload = {
+        order_ids: [oSalesOrder.ID]
+      };
+
+      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
+
+      try {
+        const response = await fetch(sUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(oPayload)
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+        }
+
+        const data = await response.json();
+
+        // Handle success response
+        if (data.success) {
+          MessageBox.success('Successfully submitted sales order for approval');
+          // Reset form and navigate
+          this._resetForm();
+          this.navigateToSalesOrderList();
+
+          return data;
+        }
+
+        // Unexpected response format
+        MessageBox.warning(`Unexpected response from server: ${JSON.stringify(data)}`);
+
+        return data;
+
+      } catch (error) {
+        // Parse error response
+        let sErrorMessage = 'Failed to submit sales order';
+        let aErrorDetails = [];
+
+        try {
+          const oErrorResponse = JSON.parse(error.message);
+
+          if (oErrorResponse.error) {
+            const oError = oErrorResponse.error;
+
+            // Check for multiple errors
+            if (oError.details && Array.isArray(oError.details)) {
+              sErrorMessage = 'Multiple errors occurred while submitting sales order:';
+              aErrorDetails = oError.details.map(detail => detail.message);
+              this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
+              throw error;
+            }
+
+            // Single error scenario
+            sErrorMessage = oError.message || 'Failed to submit sales order';
+            MessageBox.error(`Failed to submit sales order: ${sErrorMessage}`);
+            throw error;
+          }
+
+          // Generic error
+          MessageBox.error(`Failed to submit sales order: ${error.message}`);
+          throw error;
+        } catch (e) {
+          // JSON parsing failed or rethrow
+          if (e === error) {
+            throw e;
+          }
+          MessageBox.error(`Failed to submit sales order: ${error.message}`);
+          throw error;
+        }
+      }
+    },
+
+    _showMultipleErrorsDialog: function(sMainMessage, aErrorDetails) {
+      // Create detailed error message
+      let sDetailedMessage = `${sMainMessage }\n\n`;
+      aErrorDetails.forEach((sError, index) => {
+        sDetailedMessage += `${index + 1}. ${sError}\n`;
+      });
+
+      // Show error dialog with details
+      MessageBox.error(sDetailedMessage, {
+        title: 'Submission Errors',
+        // details: aErrorDetails.join("\n"),
+        styleClass: 'sapUiSizeCompact'
+      });
+    },
+
+    _resetForm: function() {
       const oModel = this.getView().getModel();
       oModel.setData({
         title: '',
@@ -1281,7 +1410,6 @@ sap.ui.define([
           // Hide loading
           this.getView().setBusy(false);
           MessageBox.error(`Failed to load Sold-to Party data: ${ error.message}`);
-          console.error('Error loading sold-to party data:', error);
 
           // Set empty array as fallback
           oModel.setProperty('/soldToPartyList', []);
@@ -1338,7 +1466,6 @@ sap.ui.define([
           // Hide loading
           this.getView().setBusy(false);
           MessageBox.error(`Failed to load Ship-to Party data: ${ error.message}`);
-          console.error('Error loading ship-to party data:', error);
 
           // Set empty array as fallback
           oModel.setProperty('/shipToPartyList', []);
@@ -1394,7 +1521,6 @@ sap.ui.define([
           // Hide loading
           this.getView().setBusy(false);
           MessageBox.error(`Failed to load Incoterms data: ${ error.message}`);
-          console.error('Error loading incoterms data:', error);
 
           // Set empty array as fallback
           oModel.setProperty('/incotermsList', []);
