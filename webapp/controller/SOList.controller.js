@@ -567,7 +567,7 @@ sap.ui.define(
       },
 
       onUserInfoPress: function () {
-        fetch('https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/getUserInfo')
+        fetch('/odata/v4/admin/getUserInfo')
           .then((response) => {
             if (!response.ok) {
               throw new Error('Network response was not ok');
