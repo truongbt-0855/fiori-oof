@@ -19,6 +19,13 @@
                     <layoutData>
                         <layout:SplitterLayoutData size="100%" resizable="true" />
                     </layoutData>
+
+                    <!-- Button check User info -->
+                    <Button id="userInfoButton" 
+                        text="User Info" 
+                        press="onUserInfoPress" 
+                        type="Transparent" 
+                        class="sapUiSmallMarginBottom" />
                     
                     <!-- Filter Panel -->
                     <Panel headerText="Search Filters" expandable="true" expanded="true">
