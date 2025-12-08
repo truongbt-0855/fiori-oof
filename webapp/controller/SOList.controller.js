@@ -569,18 +569,10 @@ sap.ui.define(
       onUserInfoPress: function () {
         fetch('/odata/v4/admin/getUserInfo')
           .then((response) => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-
             return response.json();
           })
           .then((data) => {
-            const sUserInfo = `User Info:\n\nName: ${data.name}\nEmail: ${data.email}\nRole: ${data.role}`;
-            MessageBox.information(sUserInfo, {
-              title: 'Current User Information',
-              styleClass: 'sapUiSizeCompact'
-            });
+            console.log('User Info Data:', data);
           })
           .catch((error) => {
             MessageBox.error(`Failed to load user information: ${ error.message}`);
