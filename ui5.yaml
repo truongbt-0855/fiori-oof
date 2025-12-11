@@ -13,6 +13,10 @@ server:
             - /resources
             - /test-resources
           url: https://ui5.sap.com
+        backend:
+          - path: /odata/v4/admin
+            url: https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com
+            destination: oof-backend
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

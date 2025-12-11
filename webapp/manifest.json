@@ -9,7 +9,15 @@
     "applicationVersion": {
       "version": "1.0.2"
     },
-    "dataSources": {},
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/admin/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
     "crossNavigation": {
       "inbounds": {
         "oof-display": {
@@ -40,12 +48,13 @@
     },
     "models": {
       "": {
-        "type": "sap.ui.model.odata.v4.ODataModel",
+        "dataSource": "mainService",
+        "preload": true,
         "settings": {
           "synchronizationMode": "None",
           "operationMode": "Server",
           "autoExpandSelect": true,
-          "serviceUrl": "https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/"
+          "earlyRequests": true
         }
       },
       "i18n": {

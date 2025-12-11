@@ -367,7 +367,7 @@ sap.ui.define(
       },
 
       _loadSalesOrderDetail: function (sSalesOrderId) {
-        const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
+        const sUrl = `/SalesOrders/${sSalesOrderId}`;
 
         // Show loading
         this.byId('detailPanel').setBusy(true);
@@ -1246,18 +1246,22 @@ sap.ui.define(
         };
       },
 
-      onUserInfoPress: function () {
-        fetch('/odata/v4/admin/getUserInfo')
-          .then((response) => {
-            return response.json();
-          })
-          .then((data) => {
-            console.log('User Info Data:', data);
-          })
-          .catch((error) => {
-            MessageBox.error(`Failed to load user information: ${ error.message}`);
-            console.error('Error:', error);
-          });
+      onUserInfoPress: async function () {
+        try {
+          const response = await fetch('/odata/v4/admin/getUserInfo');
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          console.log('User Info Data:', data);
+          MessageToast.show('User information loaded successfully');
+
+        } catch (error) {
+          MessageBox.error(`Failed to load user information: ${error.message}`);
+          console.error('Error:', error);
+        }
       }
     });
   }

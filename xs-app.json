@@ -10,7 +10,8 @@
       "source": "^/odata/v4/(.*)$",
       "target": "/odata/v4/$1",
       "destination": "oof-backend",
-      "authenticationType": "xsuaa"
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
     },
     {
       "source": "^/resources/(.*)$",

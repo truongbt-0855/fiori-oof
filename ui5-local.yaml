@@ -16,6 +16,12 @@ server:
       afterMiddleware: compression
       configuration:
         backend:
+          - path: /odata/v4
+            url: https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com
+            headers:
+              "Access-Control-Allow-Origin": "*"
+              "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
+              "Access-Control-Allow-Headers": "Content-Type, Authorization"
           - path: /api
             url: https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com
             headers:
