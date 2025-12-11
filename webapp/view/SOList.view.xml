@@ -5,6 +5,8 @@
     xmlns:form="sap.ui.layout.form"
     xmlns:core="sap.ui.core"
     xmlns:layout="sap.ui.layout"
+    xmlns:mdc="sap.ui.mdc"
+    xmlns:mdcValueHelpContent="sap.ui.mdc.valuehelp.content"
 >
     
     <Page title="Sales Orders" showNavButton="true" navButtonPress="onNavBack">
@@ -28,7 +30,7 @@
                         class="sapUiSmallMarginBottom" />
                     
                     <!-- Filter Panel -->
-                    <Panel headerText="Search Filters" expandable="true" expanded="true">
+                    <Panel headerText="{i18n>searchFiltersHeader}" expandable="true" expanded="true">
                         <content>
                             <VBox class="">
                                 <form:SimpleForm 
@@ -41,44 +43,196 @@
                                     columnsL="2" 
                                     columnsM="2">
                                     <form:content>
+                                        <!-- ID Filter -->
+                                        <Label text="{i18n>IDLabel}" />
+                                        <MultiInput
+                                            id="idFilter"
+                                            showSuggestion="true"
+                                            showValueHelp="true"
+                                            enableSuggestionsHighlighting="true"
+                                            placeholder="{i18n>IDPlaceholder}"
+                                            valueHelpRequest=".onIDValueHelp"
+                                            suggest=".onIDVHSuggest"
+                                            suggestionItemSelected=".onIDVHSuggestionSelected"
+                                            suggestionRows="{idValueHelp>/}">
+                                            <suggestionColumns>
+                                                <Column>
+                                                    <Label text="ID" />
+                                                </Column>
+                                                <Column>
+                                                    <Label text="Title" />
+                                                </Column>
+                                            </suggestionColumns>
+                                            <suggestionRows>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{idValueHelp>ID}" />
+                                                        <Text text="{idValueHelp>Title}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </suggestionRows>
+                                        </MultiInput>
                                         
+                                        <!-- Sales Order Filter -->
                                         <Label text="{i18n>salesOrderLabel}" />
-                                        <Input id="salesOrderFilter" 
-                                              placeholder="{i18n>salesOrderPlaceholder}" />
+                                        <MultiInput
+                                            id="salesOrderFilter"
+                                            showSuggestion="true"
+                                            showValueHelp="true"
+                                            enableSuggestionsHighlighting="true"
+                                            placeholder="{i18n>salesOrderPlaceholder}"
+                                            valueHelpRequest=".onSOValueHelp"
+                                            suggest=".onSOVHSuggest"
+                                            suggestionItemSelected=".onSOVHSuggestionSelected"
+                                            suggestionRows="{soValueHelp>/}">
+                                            <suggestionColumns>
+                                                <Column>
+                                                    <Label text="Sales Order" />
+                                                </Column>
+                                                <Column>
+                                                    <Label text="Title" />
+                                                </Column>
+                                            </suggestionColumns>
+                                            <suggestionRows>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{soValueHelp>SalesOrder}" />
+                                                        <Text text="{soValueHelp>Title}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </suggestionRows>
+                                        </MultiInput>
                                         
+                                        <!-- Sold-to Party Filter -->
+                                        <Label text="{i18n>soldToLabel}" />
+                                        <MultiInput
+                                            id="soldToFilter"
+                                            showSuggestion="true"
+                                            showValueHelp="true"
+                                            enableSuggestionsHighlighting="true"
+                                            placeholder="{i18n>soldToPlaceholder}"
+                                            valueHelpRequest=".onSoldToValueHelp"
+                                            suggest=".onSoldToSuggest"
+                                            suggestionItemSelected=".onSoldToSuggestionSelected"
+                                            suggestionRows="{soldToParty>/}">
+                                            <suggestionColumns>
+                                                <Column>
+                                                    <Label text="Code" />
+                                                </Column>
+                                                <Column>
+                                                    <Label text="Name" />
+                                                </Column>
+                                            </suggestionColumns>
+                                            <suggestionRows>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{soldToParty>name}" />
+                                                        <Text text="{soldToParty>description}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </suggestionRows>
+                                        </MultiInput>
+                                        
+                                        <!-- Ship-to Party Filter -->
                                         <Label text="{i18n>shipToLabel}" />
-                                        <Input id="shipToPOFilter" 
-                                               placeholder="{i18n>shipToPlaceholder}" />
+                                        <MultiInput
+                                            id="shipToFilter"
+                                            showSuggestion="true"
+                                            showValueHelp="true"
+                                            enableSuggestionsHighlighting="true"
+                                            placeholder="{i18n>shipToPlaceholder}"
+                                            valueHelpRequest=".onShipToValueHelp"
+                                            suggest=".onShipToSuggest"
+                                            suggestionItemSelected=".onShipToSuggestionSelected"
+                                            suggestionRows="{shipToParty>/}">
+                                            <suggestionColumns>
+                                                <Column>
+                                                    <Label text="Code" />
+                                                </Column>
+                                                <Column>
+                                                    <Label text="Name" />
+                                                </Column>
+                                            </suggestionColumns>
+                                            <suggestionRows>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{shipToParty>name}" />
+                                                        <Text text="{shipToParty>description}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </suggestionRows>
+                                        </MultiInput>
                                         
                                         <Label text="{i18n>poNumberLabel}" />
-                                        <Input id="customerPOFilter" 
-                                              placeholder="{i18n>poNumberPlaceholder}" />
+                                        <MultiInput
+                                            id="customerPOFilter"
+                                            showSuggestion="true"
+                                            showValueHelp="true"
+                                            enableSuggestionsHighlighting="true"
+                                            placeholder="{i18n>poNumberPlaceholder}"
+                                            valueHelpRequest=".onPOValueHelp"
+                                            suggest=".onPOVHSuggest"
+                                            suggestionItemSelected=".onPOVHSuggestionSelected"
+                                            suggestionRows="{poValueHelp>/}">
+                                            <suggestionColumns>
+                                                <Column>
+                                                    <Label text="Purchase Order" />
+                                                </Column>
+                                                <Column>
+                                                    <Label text="Title" />
+                                                </Column>
+                                            </suggestionColumns>
+                                            <suggestionRows>
+                                                <ColumnListItem>
+                                                    <cells>
+                                                        <Text text="{poValueHelp>PurchaseOrderByCustomer}" />
+                                                        <Text text="{poValueHelp>Title}" />
+                                                    </cells>
+                                                </ColumnListItem>
+                                            </suggestionRows>
+                                        </MultiInput>
                                         
                                         <Label text="{i18n>requestDeliveryDateLabel}" />
-                                        <DatePicker id="deliveryDateFilter" 
-                                                   placeholder="{i18n>requestDeliveryDatePlaceholder}"
-                                                   displayFormat="dd/MM/yyyy" />
+                                        <DateRangeSelection
+                                            id="deliveryDateFilter" 
+                                            placeholder="{i18n>requestDeliveryDatePlaceholder}"
+                                            delimiter="-"
+                                        />
+                                                                                
+                                        <Label text="{i18n>statusLabel}" />
                                         
                                         <Label text="{i18n>statusLabel}" />
-                                        <ComboBox id="statusFilter" 
-                                                 placeholder="{i18n>statusPlaceholder}">
+                                        <ComboBox
+                                            id="statusFilter" 
+                                            placeholder="{i18n>statusPlaceholder}"
+                                        >
                                             <core:Item key="" text="{i18n>statusAll}"/>
                                             <core:Item key="1" text="{i18n>statusDraft}"/>
                                             <core:Item key="2" text="{i18n>statusSubmitted}"/>
-                                            <core:Item key="8" text="{i18n>statusError}"/>
+                                            <core:Item key="3" text="{i18n>statusSubmitFailed}"/>
+                                            <core:Item key="5" text="{i18n>statusRejected}"/>
+                                            <core:Item key="6" text="{i18n>statusApproved}"/>
+                                            <core:Item key="7" text="{i18n>statusCreatingInS4}"/>
+                                            <core:Item key="8" text="{i18n>statusCreatedInS4}"/>
+                                            <core:Item key="9" text="{i18n>statusSyncFailed}" />
+                                            <core:Item key="11" text="{i18n>statusUpdatedInS4}" />
+                                            <core:Item key="12" text="{i18n>statusDeletedInS4}" />
                                         </ComboBox>
                                         
                                     </form:content>
                                 </form:SimpleForm>
                                 
                                 <HBox class="sapUiMediumMarginTop">
-                                    <Button text="Search" 
-                                           press="onSearchPress" 
-                                           type="Emphasized" 
-                                           class="sapUiMediumMarginEnd" />
-                                    <Button text="Clear" 
-                                           press="onClearPress" 
-                                           type="Transparent" />
+                                    <Button
+                                        text="{i18n>searchButtonText}" 
+                                        press="onSearchPress" 
+                                        type="Emphasized" 
+                                        class="sapUiMediumMarginEnd" />
+                                    <Button
+                                        text="{i18n>clearButtonText}" 
+                                        press="onClearPress" 
+                                        type="Transparent"
+                                    />
                                 </HBox>
                             </VBox>
                         </content>
@@ -95,7 +249,6 @@
                         
                         <headerToolbar>
                             <Toolbar>
-                                <Title text="Sales Orders" level="H2"/>
                                 <ToolbarSpacer />
                                 <Button
                                     id="submitButton"

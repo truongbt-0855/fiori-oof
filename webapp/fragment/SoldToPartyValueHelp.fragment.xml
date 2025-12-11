@@ -1,0 +1,27 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    
+    <SelectDialog
+        id="soldToPartyDialog"
+        title="Select Sold-to Party"
+        multiSelect="true"
+        growing="true"
+        growingThreshold="15"
+        search=".onSoldToPartySearch"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        updateFinished=".onSoldToDialogUpdateFinished"
+        items="{
+            path: 'soldToParty>/',
+            sorter: {
+                path: 'SoldToParty'
+            }
+        }">
+        <StandardListItem
+            title="{soldToParty>name}"
+            description="{soldToParty>description}"
+            type="Active" />
+    </SelectDialog>
+    
+</core:FragmentDefinition>

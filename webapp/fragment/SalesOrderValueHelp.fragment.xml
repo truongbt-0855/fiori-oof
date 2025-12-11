@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <SelectDialog
+        title="Select Sales Order"
+        items="{soValueHelp>/}"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        search=".onSOVHSearch"
+        liveChange=".onSOVHSearch"
+        updateFinished=".onSOVHUpdateFinished"
+        multiSelect="true"
+        growing="true"
+        growingThreshold="15">
+        <items>
+            <StandardListItem
+                title="{soValueHelp>SalesOrder}"
+                description="{soValueHelp>Title}"
+                type="Active"/>
+        </items>
+    </SelectDialog>
+</core:FragmentDefinition>

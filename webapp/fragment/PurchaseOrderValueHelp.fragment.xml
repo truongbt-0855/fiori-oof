@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <SelectDialog
+        title="Select Purchase Order"
+        items="{poValueHelp>/}"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        search=".onPOVHSearch"
+        liveChange=".onPOVHSearch"
+        updateFinished=".onPOVHUpdateFinished"
+        multiSelect="true"
+        growing="true"
+        growingThreshold="15">
+        <items>
+            <StandardListItem
+                title="{poValueHelp>PurchaseOrderByCustomer}"
+                description="{poValueHelp>Title}"
+                type="Active"/>
+        </items>
+    </SelectDialog>
+</core:FragmentDefinition>

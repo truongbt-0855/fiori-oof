@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <SelectDialog
+        title="Select ID"
+        items="{idValueHelp>/}"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        search=".onIDVHSearch"
+        liveChange=".onIDVHSearch"
+        updateFinished=".onIDVHUpdateFinished"
+        multiSelect="true"
+        growing="true"
+        growingThreshold="15">
+        <items>
+            <StandardListItem
+                title="{idValueHelp>ID}"
+                description="{idValueHelp>Title}"
+                type="Active"/>
+        </items>
+    </SelectDialog>
+</core:FragmentDefinition>

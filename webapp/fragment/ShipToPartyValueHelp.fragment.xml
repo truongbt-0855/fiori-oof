@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <SelectDialog
+        title="Select Ship-to Party"
+        items="{shipToParty>/}"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        search=".onShipToPartySearch"
+        liveChange=".onShipToPartySearch"
+        updateFinished=".onShipToDialogUpdateFinished"
+        multiSelect="true"
+        growing="true"
+        growingThreshold="15">
+        <items>
+            <StandardListItem
+                title="{shipToParty>name}"
+                description="{shipToParty>description}"
+                type="Active"/>
+        </items>
+    </SelectDialog>
+</core:FragmentDefinition>
