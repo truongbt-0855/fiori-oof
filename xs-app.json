@@ -8,10 +8,9 @@
   "routes": [
     {
       "source": "^/odata/v4/(.*)$",
-      "target": "/odata/v4/$1",
       "destination": "oof-backend",
       "authenticationType": "xsuaa",
-      "csrfProtection": false
+      "csrfProtection": true
     },
     {
       "source": "^/resources/(.*)$",
