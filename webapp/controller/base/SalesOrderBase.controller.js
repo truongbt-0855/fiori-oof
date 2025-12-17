@@ -40,6 +40,18 @@ sap.ui.define([
       };
 
       return stateMap[sStatus] || 'None';
+    },
+
+    /**
+     * Formatter to check if Delete button should be enabled
+     * Only allow delete for status 1, 3, 4, 5
+     * @param {number} nStatus - Status of the sales order
+     * @returns {boolean} - true if delete is allowed, false otherwise
+     */
+    isDeleteEnabled: function (nStatus) {
+      const aAllowedStatuses = [1, 3, 4, 5];
+
+      return aAllowedStatuses.includes(nStatus);
     }
   });
 });

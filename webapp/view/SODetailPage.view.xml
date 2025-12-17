@@ -247,6 +247,7 @@
                         press="onDeletePress" 
                         type="Reject"
                         icon="sap-icon://delete"
+                        enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}"
                     />
                 </HBox>
             </VBox>

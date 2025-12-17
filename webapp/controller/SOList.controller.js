@@ -367,7 +367,7 @@ sap.ui.define(
       },
 
       _loadSalesOrderDetail: function (sSalesOrderId) {
-        const sUrl = `/SalesOrders/${sSalesOrderId}`;
+        const sUrl = `/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
 
         // Show loading
         this.byId('detailPanel').setBusy(true);
@@ -980,13 +980,63 @@ sap.ui.define(
       onSelectionChange: function (oEvent) {
         const oTable = oEvent.getSource();
         const aSelectedItems = oTable.getSelectedItems();
+
+        // Check if any item was just selected
+        const oListItem = oEvent.getParameter('listItem');
+        const bSelected = oEvent.getParameter('selected');
+
+        // If item was selected, check if it can be deleted based on status
+        if (bSelected && oListItem) {
+          const oContext = oListItem.getBindingContext();
+          const nStatus = oContext.getProperty('Status');
+
+          // Check if status allows deletion (1, 3, 4, 5)
+          if (!this.isDeleteEnabled(nStatus)) {
+            // Deselect the item
+            oTable.setSelectedItem(oListItem, false);
+            MessageToast.show('This sales order cannot be selected due to its status');
+
+            // Re-get selected items after deselection
+            const aValidSelectedItems = oTable.getSelectedItems();
+            this._updateButtonStates(aValidSelectedItems);
+
+            return;
+          }
+        }
+
+        // Update button states based on selected items
+        this._updateButtonStates(aSelectedItems);
+      },
+
+      _updateButtonStates: function (aSelectedItems) {
         const oSubmitButton = this.byId('submitButton');
-
-        // Enable/disable submit button based on selection
-        oSubmitButton.setEnabled(aSelectedItems.length > 0);
-
         const oDeleteButton = this.byId('deleteButton');
-        oDeleteButton.setEnabled(aSelectedItems.length > 0);
+
+        if (aSelectedItems.length === 0) {
+          oSubmitButton.setEnabled(false);
+          oDeleteButton.setEnabled(false);
+
+          return;
+        }
+
+        // Check if all selected items are valid for submit (status = 1)
+        const bAllValidForSubmit = aSelectedItems.every(function (oItem) {
+          const oContext = oItem.getBindingContext();
+          const nStatus = oContext.getProperty('Status');
+
+          return nStatus === 1;
+        });
+
+        // Check if all selected items are valid for delete (status = 1, 3, 4, 5)
+        const bAllValidForDelete = aSelectedItems.every(function (oItem) {
+          const oContext = oItem.getBindingContext();
+          const nStatus = oContext.getProperty('Status');
+
+          return this.isDeleteEnabled(nStatus);
+        }.bind(this));
+
+        oSubmitButton.setEnabled(bAllValidForSubmit);
+        oDeleteButton.setEnabled(bAllValidForDelete);
       },
 
       onSubmitPress: function () {

@@ -34,6 +34,9 @@ sap.ui.define([
         if (!this.getView().getModel('detailModel')) {
           this.getView().setModel(oDetailModel, 'detailModel');
         }
+
+        // Data already exists, no need to fetch from backend
+        return;
       }
 
       // Initialize or get detail model
@@ -48,7 +51,7 @@ sap.ui.define([
         }
       }
 
-      // Fetch from backend
+      // Fetch from backend only if data doesn't exist
       this._fetchFromBackend(sSalesOrderId);
     },
 

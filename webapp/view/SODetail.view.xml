@@ -112,20 +112,23 @@
                     
                     <!-- Action Buttons -->
                     <HBox class="sapUiMediumMarginTop" justifyContent="End">
-                        <Button text="Detail" 
-                               press="onDetailPress" 
-                               type="Emphasized"
-                               icon="sap-icon://detail-view"
-                               class="sapUiMediumMarginEnd" />
-                        <Button text="Edit" 
-                               press="onEditDetailPress" 
-                               type="Emphasized"
-                               icon="sap-icon://edit"
-                               class="sapUiMediumMarginEnd" />
+                        <Button
+                            text="Detail" 
+                            press="onDetailPress" 
+                            type="Emphasized"
+                            icon="sap-icon://detail-view"
+                            class="sapUiMediumMarginEnd" />
+                        <Button
+                            text="Edit" 
+                            press="onEditDetailPress" 
+                            type="Emphasized"
+                            icon="sap-icon://edit"
+                            class="sapUiMediumMarginEnd" />
                         <Button text="Delete" 
-                               press="onDeleteDetailPress" 
-                               type="Reject"
-                               icon="sap-icon://delete" />
+                            press="onDeleteDetailPress" 
+                            type="Reject"
+                            icon="sap-icon://delete"
+                            enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}" />
                     </HBox>
                     
                 </VBox>

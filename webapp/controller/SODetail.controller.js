@@ -77,7 +77,7 @@ sap.ui.define([
     },
 
     _deleteSalesOrder: function (sId) {
-      const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
+      const sUrl = `/odata/v4/admin/SalesOrders/${sId}`;
 
       // Show loading
       MessageToast.show(`Deleting Sales Order ${ sId }...`);
@@ -104,7 +104,7 @@ sap.ui.define([
     },
 
     loadDetail: function (sSalesOrderId) {
-      const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
+      const sUrl = `/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
 
       // Show loading
       this.byId('detailPanel').setBusy(true);
