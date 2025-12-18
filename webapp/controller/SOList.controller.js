@@ -1296,26 +1296,24 @@ sap.ui.define(
         };
       },
 
-      onUserInfoPress: async function () {
+      onUserInfoPress: async function() {
+        console.log('Fetching user info via OData function import');
+        const oModel = this.getView().getModel();
+
+        // Tạo context hướng tới function
+        // Nếu có tham số: /getUserInfo(param1='abc',param2=123)
+        const oOperation = oModel.bindContext('/getUserInfo(...)');
+        console.log('Operation created:', oOperation);
+
         try {
-          const response = await fetch('/odata/v4/admin/getUserInfo', {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          });
+          await oOperation.execute(); // Gửi request xuống CAP
 
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+          const oActionContext = oOperation.getBoundContext();
+          const oData = oActionContext.getObject(); // Lấy kết quả trả về
 
-          const data = await response.json();
-          console.log('User Info Data:', data);
-          MessageToast.show('User information loaded successfully');
-
-        } catch (error) {
-          MessageBox.error(`Failed to load user information: ${error.message}`);
-          console.error('Error:', error);
+          console.log('Dữ liệu user:', oData);
+        } catch (oError) {
+          console.error('Lỗi khi gọi function import:', oError);
         }
       }
     });
