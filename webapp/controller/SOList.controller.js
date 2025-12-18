@@ -74,7 +74,7 @@ sap.ui.define(
       },
 
       _loadSoldToPartyData: function (bLoadMore) {
-        let sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/sold-to-party/loadSoldToParty?CurrentPage=${this._iSoldToCurrentPage}&PageSize=${this._iSoldToPageSize}`;
+        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/sold-to-party/loadSoldToParty?CurrentPage=${this._iSoldToCurrentPage}&PageSize=${this._iSoldToPageSize}`;
         if (this._sSoldToSearchTerm) {
           sUrl += `&SoldTo='${encodeURIComponent(this._sSoldToSearchTerm)}'`;
         }
@@ -131,7 +131,7 @@ sap.ui.define(
       },
 
       _loadShipToPartyData: function (bLoadMore) {
-        let sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/ship-to-party/loadShipToParty?CurrentPage=${this._iShipToCurrentPage}&PageSize=${this._iShipToPageSize}`;
+        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/ship-to-party/loadShipToParty?CurrentPage=${this._iShipToCurrentPage}&PageSize=${this._iShipToPageSize}`;
         if (this._sShipToSearchTerm) {
           sUrl += `&ShipTo='${encodeURIComponent(this._sShipToSearchTerm)}'`;
         }
@@ -226,7 +226,7 @@ sap.ui.define(
           break;
         }
 
-        let sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/getSOValueHelp?Field=${sField}&CurrentPage=${iCurrentPage}&PageSize=${iPageSize}`;
+        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/getSOValueHelp?Field=${sField}&CurrentPage=${iCurrentPage}&PageSize=${iPageSize}`;
         if (sSearchTerm) {
           sUrl += `&Value='${encodeURIComponent(sSearchTerm)}'`;
         }
@@ -1068,7 +1068,7 @@ sap.ui.define(
         };
 
         // API URL
-        const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
+        const sUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
 
         // Call API
         jQuery.ajax({
@@ -1189,7 +1189,7 @@ sap.ui.define(
         };
 
         // API URL
-        const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/deleteMultiple';
+        const sUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/deleteMultiple';
 
         // Call API
         jQuery.ajax({

@@ -75,7 +75,7 @@ resources:
             Name: oof-backend
             ProxyType: Internet
             Type: HTTP
-            URL: https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com
+            URL: https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/
             HTML5.ForwardAuthToken: true
             HTML5.DynamicDestination: true
           existing_destinations_policy: update

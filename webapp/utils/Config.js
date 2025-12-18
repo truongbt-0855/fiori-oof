@@ -5,16 +5,16 @@ sap.ui.define([], function() {
     // Environment-specific URLs
     ENDPOINTS: {
       DEVELOPMENT: {
-        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
-        BASE_URL: 'https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
+        MATERIAL_API: 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://staging-64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       },
       STAGING: {
-        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
-        BASE_URL: 'https://staging-803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
+        MATERIAL_API: 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://staging-64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       },
       PRODUCTION: {
-        MATERIAL_API: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
-        BASE_URL: 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
+        MATERIAL_API: 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/materials/loadMaterial',
+        BASE_URL: 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com'
       }
     },
 

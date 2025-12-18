@@ -59,7 +59,7 @@ sap.ui.define([
       this.getView().setBusy(true);
 
       // Get API endpoint from manifest or config
-      const sServiceUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin';
+      const sServiceUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin';
       const sUrl = `${sServiceUrl}/SalesOrders(${sSalesOrderId})`;
 
       fetch(sUrl, {
@@ -131,7 +131,7 @@ sap.ui.define([
     },
 
     _deleteSalesOrder: function (sId) {
-      const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
+      const sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
 
       // Show loading
       MessageToast.show(`Deleting Sales Order ${ sId }...`);
