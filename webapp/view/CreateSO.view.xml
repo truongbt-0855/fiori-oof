@@ -225,7 +225,7 @@
                 busy="{uomLoading}"
                 enabled="{= !!${materialID} }"
               >
-                <core:Item key="{AlternativeISOUnit}" text="{AlternativeISOUnit}" />
+                <core:Item key="{name}" text="{name} - {description}" />
               </ComboBox>
               
               <!-- Price -->

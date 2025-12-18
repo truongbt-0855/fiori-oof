@@ -16,7 +16,6 @@ sap.ui.define([
     onInit() {
       // Get API URL from config
       this.MATERIAL_API_URL = Config.getMaterialApiUrl();
-      this.UOM_API_URL = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/uom/loadUom';
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
 
       // Initialize form data model
@@ -150,7 +149,7 @@ sap.ui.define([
     },
 
     _loadCurrenciesBasedOnSoldTo: function(sSoldToParty) {
-      const sUrl = `https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/transaction-currency/loadTransactionCurrency`;
+      const sUrl = `/odata/v4/transaction-currency/loadTransactionCurrency`;
 
       return new Promise((resolve, reject) => {
         jQuery.ajax({
@@ -218,9 +217,7 @@ sap.ui.define([
         materialID: '',
         materialDescription: '',
         quantity: '',
-        uom: 'EA',
-        uomDisplayValue: 'EA',
-        uomBaseValue: 'EA',
+        uom: '',
         uomList: [],
         uomLoading: false,
         unitPrice: 0,
@@ -307,19 +304,6 @@ sap.ui.define([
       oModel.setProperty('/selectedLineItemIndex', iIndex);
     },
 
-    // Line Item Field Changes
-    onLineItemMaterialChange: function(oEvent) {
-      const oSource = oEvent.getSource();
-      const oContext = oSource.getBindingContext();
-      const sMaterialID = oEvent.getParameter('value');
-
-      if (sMaterialID) {
-        this._lookupLineItemMaterial(oContext, sMaterialID);
-      }
-
-      this._validateForm();
-    },
-
     onLineItemQuantityChange: function(oEvent) {
       const oSource = oEvent.getSource();
       const oContext = oSource.getBindingContext();
@@ -338,13 +322,11 @@ sap.ui.define([
       // Get UoM list for this line item
       const aUomList = oModel.getProperty(`${oContext.getPath() }/uomList`) || [];
 
-      // Find selected UoM data to get BaseISOUnit
-      const oSelectedUomData = aUomList.find(uom => uom.AlternativeISOUnit === sSelectedUom);
+      // Find selected UoM data
+      const oSelectedUomData = aUomList.find(uom => uom.name === sSelectedUom);
 
       if (oSelectedUomData) {
-        // Update base value for submit
-        oModel.setProperty(`${oContext.getPath() }/uomBaseValue`, oSelectedUomData.BaseISOUnit);
-        oModel.setProperty(`${oContext.getPath() }/uomDisplayValue`, oSelectedUomData.AlternativeISOUnit);
+        oModel.setProperty(`${oContext.getPath() }/uom`, oSelectedUomData.name);
       }
 
       this._validateForm();
@@ -374,38 +356,6 @@ sap.ui.define([
       this._validateForm();
     },
 
-    _lookupLineItemMaterial: function(oContext, sMaterialID) {
-      // Mock material lookup - in real app, this would call S/4HANA
-      const aMaterials = [
-        {
-          materialID: 'MAT001',
-          materialDescription: 'Laptop Computer Dell XPS 13',
-          unitPrice: 1299.99,
-          baseUoM: 'EA'
-        },
-        {
-          materialID: 'MAT002',
-          materialDescription: 'Monitor 27 inch 4K',
-          unitPrice: 599.99,
-          baseUoM: 'EA'
-        }
-      ];
-
-      const oFoundMaterial = aMaterials.find(m => m.materialID === sMaterialID);
-      const oModel = this.getView().getModel();
-
-      if (oFoundMaterial) {
-        oModel.setProperty(`${oContext.getPath() }/materialDescription`, oFoundMaterial.materialDescription);
-        oModel.setProperty(`${oContext.getPath() }/unitPrice`, oFoundMaterial.unitPrice);
-        oModel.setProperty(`${oContext.getPath() }/uom`, oFoundMaterial.baseUoM);
-
-        // Load UoM from API
-        this._loadUoMForMaterial(oContext, sMaterialID);
-
-        this._calculateLineItemTotal(oContext);
-      }
-    },
-
     _calculateLineItemTotal: function(oContext) {
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
@@ -418,7 +368,7 @@ sap.ui.define([
     },
 
     _loadUoMForMaterial: function(oContext, sMaterialID) {
-      const sUrl = `${this.UOM_API_URL}?Material='${sMaterialID}'`;
+      const sUrl = `/odata/v4/uom/loadUom?Material='${sMaterialID}'`;
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
 
@@ -437,21 +387,17 @@ sap.ui.define([
             // Auto-select first UoM
             const oUomData = oData.uom[0];
 
-            // Set display value (AlternativeISOUnit) - shown in ComboBox
-            oModel.setProperty(`${sPath }/uomDisplayValue`, oUomData.AlternativeISOUnit);
+            // Set selected UoM with name
+            oModel.setProperty(`${sPath }/uom`, oUomData.name);
 
-            // Set base value (BaseISOUnit) - used for submit
-            oModel.setProperty(`${sPath }/uomBaseValue`, oUomData.BaseISOUnit);
-
-            // Set selected UoM with AlternativeISOUnit
-            oModel.setProperty(`${sPath }/uom`, oUomData.AlternativeISOUnit);
+            // Clear validation state
+            oModel.setProperty(`${sPath }/uomState`, ValueState.None);
+            oModel.setProperty(`${sPath }/uomStateText`, '');
           } else {
             // Fallback to default
-            const aDefaultUom = [{ AlternativeISOUnit: 'EA', BaseISOUnit: 'EA' }];
+            const aDefaultUom = [];
             oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
-            oModel.setProperty(`${sPath }/uom`, 'EA');
-            oModel.setProperty(`${sPath }/uomDisplayValue`, 'EA');
-            oModel.setProperty(`${sPath }/uomBaseValue`, 'EA');
+            oModel.setProperty(`${sPath }/uom`, '');
           }
 
           // Clear loading state - enable UoM field
@@ -459,11 +405,9 @@ sap.ui.define([
         },
         error: (_xhr, _status, _error) => {
           // Fallback to default
-          const aDefaultUom = [{ AlternativeISOUnit: 'EA', BaseISOUnit: 'EA' }];
+          const aDefaultUom = [];
           oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
-          oModel.setProperty(`${sPath }/uom`, 'EA');
-          oModel.setProperty(`${sPath }/uomDisplayValue`, 'EA');
-          oModel.setProperty(`${sPath }/uomBaseValue`, 'EA');
+          oModel.setProperty(`${sPath }/uom`, '');
 
           // Clear loading state - enable UoM field
           oModel.setProperty(`${sPath }/uomLoading`, false);
@@ -474,7 +418,7 @@ sap.ui.define([
     },
 
     _loadPlantForMaterial: function(oContext, sMaterialID) {
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/plant/loadPlant';
+      const sUrl = '/odata/v4/plant/loadPlant';
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
 
@@ -527,7 +471,7 @@ sap.ui.define([
     },
 
     _loadStorageLocationsForPlant: function(oContext, sPlantCode) {
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/storage-locations/loadStorageLocations';
+      const sUrl = '/odata/v4/storage-locations/loadStorageLocations';
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
 
@@ -986,14 +930,14 @@ sap.ui.define([
       const oModel = this.getView().getModel();
       const aLineItems = oModel.getProperty('/lineItems') || [];
 
-      if (aLineItems.length === 0) {
+      if (!aLineItems.length) {
         MessageToast.show('At least one line item is required');
 
         return false;
       }
 
       let bAllValid = true;
-      aLineItems.forEach((oItem, index) => {
+      aLineItems.forEach((_oItem, index) => {
         const sPath = `/lineItems/${ index}`;
         const oContext = { getPath: () => sPath };
         if (!this._validateLineItem(oContext)) {
@@ -1132,7 +1076,7 @@ sap.ui.define([
         _Items: oData.lineItems.map(item => ({
           Product: item.materialID,
           RequestedQuantity: item.quantity,
-          RequestedQuantityUnit: item.uomBaseValue || item.uom,
+          RequestedQuantityUnit: item.uom,
           UnitPrice: item.unitPrice,
           Plant: item.plant,
           StorageLocation: item.storageLocation,
@@ -1142,7 +1086,7 @@ sap.ui.define([
         _Files: aFiles
       };
 
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders';
+      const sUrl = '/odata/v4/admin/SalesOrders';
 
       // Show loading
       MessageToast.show('Creating Sales Order...');
@@ -1217,7 +1161,7 @@ sap.ui.define([
         order_ids: [oSalesOrder.ID]
       };
 
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
+      const sUrl = '/odata/v4/admin/sendToApproval';
 
       try {
         const response = await fetch(sUrl, {
@@ -1379,7 +1323,7 @@ sap.ui.define([
     },
 
     _loadSoldToPartyData: function() {
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/sold-to-party/loadSoldToParty';
+      const sUrl = '/odata/v4/sold-to-party/loadSoldToParty';
       const oModel = this.getView().getModel();
 
       fetch(sUrl)
@@ -1435,7 +1379,7 @@ sap.ui.define([
     },
 
     _loadShipToPartyData: function() {
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/ship-to-party/loadShipToParty';
+      const sUrl = '/odata/v4/ship-to-party/loadShipToParty';
       const oModel = this.getView().getModel();
 
       fetch(sUrl)
@@ -1490,7 +1434,7 @@ sap.ui.define([
     },
 
     _loadIncotermsData: function() {
-      const sUrl = 'https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/incoterms-classification/loadIncotermsClassification';
+      const sUrl = '/odata/v4/incoterms-classification/loadIncotermsClassification';
       const oModel = this.getView().getModel();
 
       fetch(sUrl)
