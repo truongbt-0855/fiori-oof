@@ -1298,7 +1298,12 @@ sap.ui.define(
 
       onUserInfoPress: async function () {
         try {
-          const response = await fetch('/odata/v4/admin/getUserInfo');
+          const response = await fetch('/odata/v4/admin/getUserInfo', {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
 
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);

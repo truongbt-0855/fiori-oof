@@ -27,10 +27,10 @@ modules:
           sap.cloud.service: fiori_oof
         - Authentication: OAuth2UserTokenExchange
           Name: fiori_oof_uaa
-          ServiceInstanceName: fiori_oof-xsuaa-srv
+          ServiceInstanceName: OOF-backend-auth
           ServiceKeyName: fiori_oof-uaa-key
           sap.cloud.service: fiori_oof
-        existing_destinations_policy: ignore
+        existing_destinations_policy: update
   build-parameters:
     no-source: true
 - name: fiori_oof-app-content
@@ -71,6 +71,13 @@ resources:
             ProxyType: Internet
             Type: HTTP
             URL: https://ui5.sap.com
+          - Authentication: NoAuthentication
+            Name: oof-backend
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://803f6caftrial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com
+            HTML5.ForwardAuthToken: true
+            HTML5.DynamicDestination: true
           existing_destinations_policy: update
       version: 1.0.0
     service: destination
@@ -79,9 +86,9 @@ resources:
 - name: fiori_oof-uaa
   type: org.cloudfoundry.managed-service
   parameters:
-    path: ./xs-security.json
+    # path: ./xs-security.json
     service: xsuaa
-    service-name: fiori_oof-xsuaa-srv
+    service-name: OOF-backend-auth
     service-plan: application
 - name: fiori_oof-repo-host
   type: org.cloudfoundry.managed-service
