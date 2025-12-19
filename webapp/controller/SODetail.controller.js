@@ -76,69 +76,62 @@ sap.ui.define([
       );
     },
 
-    _deleteSalesOrder: function (sId) {
-      const sUrl = `/odata/v4/admin/SalesOrders/${sId}`;
+    _deleteSalesOrder: async function (sId) {
+      const oODataModel = this.getOwnerComponent().getModel();
 
       // Show loading
       MessageToast.show(`Deleting Sales Order ${ sId }...`);
 
-      fetch(sUrl, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error('Failed to delete sales order');
-          }
+      try {
+        const sPath = `/SalesOrders(${sId})`;
+        const oContextBinding = oODataModel.bindContext(sPath);
 
-          // Communicate back to parent controller
-          const oEventBus = sap.ui.getCore().getEventBus();
-          oEventBus.publish('SODetail', 'delete', { id: sId });
-          MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
-        })
-        .catch(error => {
-          MessageBox.error(`Failed to delete sales order: ${ error.message}`);
-        });
+        // Request the object first to activate the context
+        await oContextBinding.requestObject();
+
+        // Get the bound context and delete it
+        const oContext = oContextBinding.getBoundContext();
+        await oContext.delete('$auto');
+
+        // Communicate back to parent controller
+        const oEventBus = sap.ui.getCore().getEventBus();
+        oEventBus.publish('SODetail', 'delete', { id: sId });
+        MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+      } catch (error) {
+        MessageBox.error(`Failed to delete sales order: ${ error.message}`);
+      }
     },
 
-    loadDetail: function (sSalesOrderId) {
-      const sUrl = `/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
+    loadDetail: async function (sSalesOrderId) {
+      const oODataModel = this.getOwnerComponent().getModel();
 
       // Show loading
       this.byId('detailPanel').setBusy(true);
 
-      fetch(sUrl)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error('Network response was not ok');
-          }
+      try {
+        const sPath = `/SalesOrders(${sSalesOrderId})`;
+        const oContext = oODataModel.bindContext(sPath);
+        const data = await oContext.requestObject();
 
-          return response.json();
-        })
-        .then(data => {
-          // Set detail data to view-level model
-          const oDetailModel = this.getView().getModel('detailModel');
-          oDetailModel.setData(data);
+        // Set detail data to view-level model
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData(data);
 
-          // Also set to Component-level model for sharing across views
-          let oComponentModel = this.getOwnerComponent().getModel('detailModel');
-          if (!oComponentModel) {
-            const JSONModel = sap.ui.require('sap/ui/model/json/JSONModel');
-            oComponentModel = new JSONModel();
-            this.getOwnerComponent().setModel(oComponentModel, 'detailModel');
-          }
-          oComponentModel.setData(data);
+        // Also set to Component-level model for sharing across views
+        let oComponentModel = this.getOwnerComponent().getModel('detailModel');
+        if (!oComponentModel) {
+          const JSONModel = sap.ui.require('sap/ui/model/json/JSONModel');
+          oComponentModel = new JSONModel();
+          this.getOwnerComponent().setModel(oComponentModel, 'detailModel');
+        }
+        oComponentModel.setData(data);
 
-          this.byId('detailPanel').setBusy(false);
-          MessageToast.show('Sales Order details loaded');
-        })
-        .catch(error => {
-          this.byId('detailPanel').setBusy(false);
-          MessageBox.error(`Failed to load sales order details: ${ error.message}`);
-          console.error('Error:', error);
-        });
+        this.byId('detailPanel').setBusy(false);
+        MessageToast.show('Sales Order details loaded');
+      } catch (error) {
+        this.byId('detailPanel').setBusy(false);
+        MessageBox.error(`Failed to load sales order details: ${ error.message}`);
+      }
     },
 
     showPanel: function () {

@@ -14,8 +14,6 @@ sap.ui.define([
 
   return Controller.extend('com.internal.oof.controller.CreateSO', {
     onInit() {
-      // Get API URL from config
-      this.MATERIAL_API_URL = Config.getMaterialApiUrl();
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
 
       // Initialize form data model
@@ -148,29 +146,27 @@ sap.ui.define([
       }
     },
 
-    _loadCurrenciesBasedOnSoldTo: function(sSoldToParty) {
-      const sUrl = `/odata/v4/transaction-currency/loadTransactionCurrency`;
+    _loadCurrenciesBasedOnSoldTo: async function(sSoldToParty) {
+      const oODataModel = this.getOwnerComponent().getModel('transactionCurrencyOData');
 
-      return new Promise((resolve, reject) => {
-        jQuery.ajax({
-          url: sUrl,
-          type: 'GET',
-          contentType: 'application/json',
-          data: {
-            SoldToParty: `'${sSoldToParty}'`
-          },
-          success: (oData) => {
-            if (oData && oData.transCurrencies) {
-              resolve(oData.transCurrencies);
-            } else {
-              resolve([]);
-            }
-          },
-          error: (xhr, status, error) => {
-            reject(error);
-          }
-        });
-      });
+      try {
+        const oOperation = oODataModel.bindContext('/loadTransactionCurrency(...)');
+        oOperation.setParameter('SoldToParty', sSoldToParty);
+
+        await oOperation.execute();
+
+        const oResult = oOperation.getBoundContext().getObject();
+
+        if (oResult && oResult.transCurrencies) {
+          return oResult.transCurrencies;
+        }
+
+        return [];
+      } catch (oError) {
+        console.error('Error loading currencies:', oError);
+
+        return [];
+      }
     },
 
     onShipToComboBoxSelectionChange: function(oEvent) {
@@ -367,156 +363,159 @@ sap.ui.define([
       oModel.setProperty(`${sPath }/totalPrice`, fTotal.toFixed(2));
     },
 
-    _loadUoMForMaterial: function(oContext, sMaterialID) {
-      const sUrl = `/odata/v4/uom/loadUom?Material='${sMaterialID}'`;
+    _loadUoMForMaterial: async function(oContext, sMaterialID) {
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
+      const oODataModel = this.getOwnerComponent().getModel('uomOData');
 
       // Set loading state - disable UoM field
       oModel.setProperty(`${sPath }/uomLoading`, true);
 
-      jQuery.ajax({
-        url: sUrl,
-        type: 'GET',
-        contentType: 'application/json',
-        success: (oData) => {
-          if (oData && oData.uom && oData.uom.length > 0) {
-            // Set entire UoM list to line item
-            oModel.setProperty(`${sPath }/uomList`, oData.uom);
+      try {
+        const oOperation = oODataModel.bindContext('/loadUom(...)');
+        oOperation.setParameter('Material', sMaterialID);
 
-            // Auto-select first UoM
-            const oUomData = oData.uom[0];
+        await oOperation.execute();
 
-            // Set selected UoM with name
-            oModel.setProperty(`${sPath }/uom`, oUomData.name);
+        const oResult = oOperation.getBoundContext().getObject();
 
-            // Clear validation state
-            oModel.setProperty(`${sPath }/uomState`, ValueState.None);
-            oModel.setProperty(`${sPath }/uomStateText`, '');
-          } else {
-            // Fallback to default
-            const aDefaultUom = [];
-            oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
-            oModel.setProperty(`${sPath }/uom`, '');
-          }
+        if (oResult && oResult.uom && oResult.uom.length > 0) {
+          // Set entire UoM list to line item
+          oModel.setProperty(`${sPath }/uomList`, oResult.uom);
 
-          // Clear loading state - enable UoM field
-          oModel.setProperty(`${sPath }/uomLoading`, false);
-        },
-        error: (_xhr, _status, _error) => {
+          // Auto-select first UoM
+          const oUomData = oResult.uom[0];
+
+          // Set selected UoM with name
+          oModel.setProperty(`${sPath }/uom`, oUomData.name);
+
+          // Clear validation state
+          oModel.setProperty(`${sPath }/uomState`, ValueState.None);
+          oModel.setProperty(`${sPath }/uomStateText`, '');
+        } else {
           // Fallback to default
           const aDefaultUom = [];
           oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
           oModel.setProperty(`${sPath }/uom`, '');
-
-          // Clear loading state - enable UoM field
-          oModel.setProperty(`${sPath }/uomLoading`, false);
-
-          MessageToast.show('Failed to load UoM, using default value');
         }
-      });
+
+        // Clear loading state - enable UoM field
+        oModel.setProperty(`${sPath }/uomLoading`, false);
+      } catch (oError) {
+        console.error('Error loading UoM:', oError);
+
+        // Fallback to default
+        const aDefaultUom = [];
+        oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
+        oModel.setProperty(`${sPath }/uom`, '');
+
+        // Clear loading state - enable UoM field
+        oModel.setProperty(`${sPath }/uomLoading`, false);
+
+        MessageToast.show('Failed to load UoM, using default value');
+      }
     },
 
-    _loadPlantForMaterial: function(oContext, sMaterialID) {
-      const sUrl = '/odata/v4/plant/loadPlant';
+    _loadPlantForMaterial: async function(oContext, sMaterialID) {
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
+      const oODataModel = this.getOwnerComponent().getModel('plantOData');
 
       // Set loading state
       oModel.setProperty(`${sPath }/plantLoading`, true);
 
-      jQuery.ajax({
-        url: sUrl,
-        type: 'GET',
-        contentType: 'application/json',
-        data: {
-          Material: `'${sMaterialID}'`
-        },
-        success: (oData) => {
-          if (oData && oData.plants && oData.plants.length > 0) {
-            // Set plants list to line item
-            oModel.setProperty(`${sPath }/plantsList`, oData.plants);
+      try {
+        const oOperation = oODataModel.bindContext('/loadPlant(...)');
+        oOperation.setParameter('Material', sMaterialID);
 
-            // Auto-select first plant
-            const oFirstPlant = oData.plants[0];
-            oModel.setProperty(`${sPath }/plant`, oFirstPlant.name);
+        await oOperation.execute();
 
-            // Clear validation state
-            oModel.setProperty(`${sPath }/plantState`, ValueState.None);
-            oModel.setProperty(`${sPath }/plantStateText`, '');
+        const oResult = oOperation.getBoundContext().getObject();
 
-            // Load storage locations for the first plant
-            this._loadStorageLocationsForPlant(oContext, oFirstPlant.name);
+        if (oResult && oResult.plants && oResult.plants.length > 0) {
+          // Set plants list to line item
+          oModel.setProperty(`${sPath }/plantsList`, oResult.plants);
 
-          } else {
-            // Fallback to empty
-            oModel.setProperty(`${sPath }/plantsList`, []);
-            oModel.setProperty(`${sPath }/plant`, '');
-          }
+          // Auto-select first plant
+          const oFirstPlant = oResult.plants[0];
+          oModel.setProperty(`${sPath }/plant`, oFirstPlant.name);
 
-          // Clear loading state
-          oModel.setProperty(`${sPath }/plantLoading`, false);
-        },
-        error: (_xhr, _status, _error) => {
+          // Clear validation state
+          oModel.setProperty(`${sPath }/plantState`, ValueState.None);
+          oModel.setProperty(`${sPath }/plantStateText`, '');
+
+          // Load storage locations for the first plant
+          await this._loadStorageLocationsForPlant(oContext, oFirstPlant.name);
+
+        } else {
           // Fallback to empty
           oModel.setProperty(`${sPath }/plantsList`, []);
           oModel.setProperty(`${sPath }/plant`, '');
-
-          // Clear loading state
-          oModel.setProperty(`${sPath }/plantLoading`, false);
-
-          MessageToast.show('Failed to load plants');
         }
-      });
+
+        // Clear loading state
+        oModel.setProperty(`${sPath }/plantLoading`, false);
+      } catch (oError) {
+        console.error('Error loading plants:', oError);
+
+        // Fallback to empty
+        oModel.setProperty(`${sPath }/plantsList`, []);
+        oModel.setProperty(`${sPath }/plant`, '');
+
+        // Clear loading state
+        oModel.setProperty(`${sPath }/plantLoading`, false);
+
+        MessageToast.show('Failed to load plants');
+      }
     },
 
-    _loadStorageLocationsForPlant: function(oContext, sPlantCode) {
-      const sUrl = '/odata/v4/storage-locations/loadStorageLocations';
+    _loadStorageLocationsForPlant: async function(oContext, sPlantCode) {
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
+      const oODataModel = this.getOwnerComponent().getModel('storageLocationOData');
 
       // Set loading state
       oModel.setProperty(`${sPath }/storageLocationLoading`, true);
 
-      jQuery.ajax({
-        url: sUrl,
-        type: 'GET',
-        contentType: 'application/json',
-        data: {
-          Plant: `'${sPlantCode}'`
-        },
-        success: (oData) => {
-          if (oData && oData.storageLocations && oData.storageLocations.length) {
-            // Set plants list to line item
-            oModel.setProperty(`${sPath }/storageLocations`, oData.storageLocations);
+      try {
+        const oOperation = oODataModel.bindContext('/loadStorageLocations(...)');
+        oOperation.setParameter('Plant', sPlantCode);
 
-            // Auto-select first plant
-            const oFirstPlant = oData.storageLocations[0];
-            oModel.setProperty(`${sPath }/storageLocation`, oFirstPlant.name);
+        await oOperation.execute();
 
-            // Clear validation state
-            oModel.setProperty(`${sPath }/storageLocationState`, ValueState.None);
-            oModel.setProperty(`${sPath }/storageLocationStateText`, '');
-          } else {
-            // Fallback to empty
-            oModel.setProperty(`${sPath }/storageLocations`, []);
-            oModel.setProperty(`${sPath }/storageLocation`, '');
-          }
+        const oResult = oOperation.getBoundContext().getObject();
 
-          // Clear loading state
-          oModel.setProperty(`${sPath }/storageLocationLoading`, false);
-        },
-        error: (_xhr, _status, _error) => {
+        if (oResult && oResult.storageLocations && oResult.storageLocations.length) {
+          // Set plants list to line item
+          oModel.setProperty(`${sPath }/storageLocations`, oResult.storageLocations);
+
+          // Auto-select first plant
+          const oFirstPlant = oResult.storageLocations[0];
+          oModel.setProperty(`${sPath }/storageLocation`, oFirstPlant.name);
+
+          // Clear validation state
+          oModel.setProperty(`${sPath }/storageLocationState`, ValueState.None);
+          oModel.setProperty(`${sPath }/storageLocationStateText`, '');
+        } else {
           // Fallback to empty
           oModel.setProperty(`${sPath }/storageLocations`, []);
           oModel.setProperty(`${sPath }/storageLocation`, '');
-
-          // Clear loading state
-          oModel.setProperty(`${sPath }/storageLocationLoading`, false);
-
-          MessageToast.show('Failed to load storage locations');
         }
-      });
+
+        // Clear loading state
+        oModel.setProperty(`${sPath }/storageLocationLoading`, false);
+      } catch (oError) {
+        console.error('Error loading storage locations:', oError);
+
+        // Fallback to empty
+        oModel.setProperty(`${sPath }/storageLocations`, []);
+        oModel.setProperty(`${sPath }/storageLocation`, '');
+
+        // Clear loading state
+        oModel.setProperty(`${sPath }/storageLocationLoading`, false);
+
+        MessageToast.show('Failed to load storage locations');
+      }
     },
 
     _calculateTotals: function() {
@@ -621,20 +620,21 @@ sap.ui.define([
       }
     },
 
-    _callMaterialAPI: function() {
-      return new Promise((resolve, reject) => {
-        jQuery.ajax({
-          url: this.MATERIAL_API_URL,
-          type: 'GET',
-          contentType: 'application/json',
-          success: function(data) {
-            resolve(data);
-          },
-          error: function(_xhr, _status, error) {
-            reject(error);
-          }
-        });
-      });
+    _callMaterialAPI: async function() {
+      const oODataModel = this.getOwnerComponent().getModel('materialOData');
+
+      try {
+        const oOperation = oODataModel.bindContext('/loadMaterial(...)');
+
+        await oOperation.execute();
+
+        const oResult = oOperation.getBoundContext().getObject();
+
+        return oResult;
+      } catch (oError) {
+        console.error('Error loading materials:', oError);
+        throw oError;
+      }
     },
 
     onSelectDialogConfirm: function(oEvent) {
@@ -1056,6 +1056,7 @@ sap.ui.define([
     _saveSalesOrder: async function(bSubmit = false) {
       const oModel = this.getView().getModel();
       const oData = oModel.getData();
+      const oODataModel = this.getOwnerComponent().getModel();
 
       // Convert attachments to _Files format with base64
       const aFiles = await this._convertAttachmentsToFiles(oData.attachedFiles);
@@ -1086,25 +1087,16 @@ sap.ui.define([
         _Files: aFiles
       };
 
-      const sUrl = '/odata/v4/admin/SalesOrders';
-
       // Show loading
       MessageToast.show('Creating Sales Order...');
 
       try {
-        const response = await fetch(sUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(oSalesOrderData)
-        });
+        const oListBinding = oODataModel.bindList('/SalesOrders');
+        const oContext = oListBinding.create(oSalesOrderData);
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        await oContext.created();
 
-        const data = await response.json();
+        const oCreatedData = oContext.getObject();
 
         // If not submitting (Save only), show success and navigate
         if (!bSubmit) {
@@ -1115,9 +1107,10 @@ sap.ui.define([
           this.navigateToSalesOrderList();
         }
 
-        return data;
-      } catch (error) {
-        throw new Error(`Failed to create Sales Order: ${error.message}`);
+        return oCreatedData;
+      } catch (oError) {
+        console.error('Error creating sales order:', oError);
+        throw new Error(`Failed to create Sales Order: ${oError.message}`);
       }
     },
 
@@ -1157,79 +1150,55 @@ sap.ui.define([
     },
 
     _submitSalesOrder: async function(oSalesOrder) {
-      const oPayload = {
-        order_ids: [oSalesOrder.ID]
-      };
-
-      const sUrl = '/odata/v4/admin/sendToApproval';
+      const oODataModel = this.getOwnerComponent().getModel();
 
       try {
-        const response = await fetch(sUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(oPayload)
-        });
+        const oOperation = oODataModel.bindContext('/sendToApproval(...)');
+        oOperation.setParameter('order_ids', [oSalesOrder.ID]);
 
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
-        }
+        await oOperation.execute();
 
-        const data = await response.json();
+        const oResult = oOperation.getBoundContext().getObject();
 
         // Handle success response
-        if (data.success) {
+        if (oResult.success) {
           MessageBox.success('Successfully submitted sales order for approval');
           // Reset form and navigate
           this._resetForm();
           this.navigateToSalesOrderList();
 
-          return data;
+          return oResult;
         }
 
         // Unexpected response format
-        MessageBox.warning(`Unexpected response from server: ${JSON.stringify(data)}`);
+        MessageBox.warning(`Unexpected response from server: ${JSON.stringify(oResult)}`);
 
-        return data;
+        return oResult;
 
-      } catch (error) {
+      } catch (oError) {
+        console.error('Error submitting sales order:', oError);
+
         // Parse error response
         let sErrorMessage = 'Failed to submit sales order';
         let aErrorDetails = [];
 
-        try {
-          const oErrorResponse = JSON.parse(error.message);
-
-          if (oErrorResponse.error) {
-            const oError = oErrorResponse.error;
-
-            // Check for multiple errors
-            if (oError.details && Array.isArray(oError.details)) {
-              sErrorMessage = 'Multiple errors occurred while submitting sales order:';
-              aErrorDetails = oError.details.map(detail => detail.message);
-              this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
-              throw error;
-            }
-
-            // Single error scenario
-            sErrorMessage = oError.message || 'Failed to submit sales order';
-            MessageBox.error(`Failed to submit sales order: ${sErrorMessage}`);
-            throw error;
-          }
-
-          // Generic error
-          MessageBox.error(`Failed to submit sales order: ${error.message}`);
-          throw error;
-        } catch (e) {
-          // JSON parsing failed or rethrow
-          if (e === error) {
-            throw e;
-          }
-          MessageBox.error(`Failed to submit sales order: ${error.message}`);
-          throw error;
+        // Check if error has details (OData V4 error format)
+        if (oError.error && oError.error.details && Array.isArray(oError.error.details)) {
+          sErrorMessage = 'Multiple errors occurred while submitting sales order:';
+          aErrorDetails = oError.error.details.map(detail => detail.message);
+          this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
+          throw oError;
         }
+
+        // Single error scenario
+        if (oError.error && oError.error.message) {
+          sErrorMessage = oError.error.message;
+        } else if (oError.message) {
+          sErrorMessage = oError.message;
+        }
+
+        MessageBox.error(`Failed to submit sales order: ${sErrorMessage}`);
+        throw oError;
       }
     },
 
@@ -1322,42 +1291,39 @@ sap.ui.define([
       }
     },
 
-    _loadSoldToPartyData: function() {
-      const sUrl = '/odata/v4/sold-to-party/loadSoldToParty';
+    _loadSoldToPartyData: async function() {
       const oModel = this.getView().getModel();
+      const oODataModel = this.getOwnerComponent().getModel('soldToOData');
 
-      fetch(sUrl)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+      try {
+        const oOperation = oODataModel.bindContext('/loadSoldToParty(...)');
 
-          return response.json();
-        })
-        .then(data => {
-          // Set sold-to party data to model
-          if (data && data.soldToParty) {
-            oModel.setProperty('/soldToPartyList', data.soldToParty);
-          } else {
-            oModel.setProperty('/soldToPartyList', []);
-          }
+        await oOperation.execute();
 
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageToast.show('Sold-to Party data loaded successfully');
+        const oResult = oOperation.getBoundContext().getObject();
+        const aData = oResult.soldToParty || [];
 
-          // Open ComboBox again after loading
-          const oComboBox = this.byId('idSoldToComboBox');
-          oComboBox.open();
-        })
-        .catch(error => {
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageBox.error(`Failed to load Sold-to Party data: ${ error.message}`);
+        // Set sold-to party data to model
+        oModel.setProperty('/soldToPartyList', aData);
 
-          // Set empty array as fallback
-          oModel.setProperty('/soldToPartyList', []);
-        });
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageToast.show('Sold-to Party data loaded successfully');
+
+        // Open ComboBox again after loading
+        const oComboBox = this.byId('idSoldToComboBox');
+        oComboBox.open();
+
+      } catch (oError) {
+        console.error(oError);
+
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageBox.error('Failed to load Sold-to Party data');
+
+        // Set empty array as fallback
+        oModel.setProperty('/soldToPartyList', []);
+      }
     },
 
     onShipToComboBoxOpen: function() {
@@ -1378,42 +1344,39 @@ sap.ui.define([
       }
     },
 
-    _loadShipToPartyData: function() {
-      const sUrl = '/odata/v4/ship-to-party/loadShipToParty';
+    _loadShipToPartyData: async function() {
       const oModel = this.getView().getModel();
+      const oODataModel = this.getOwnerComponent().getModel('shipToOData');
 
-      fetch(sUrl)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+      try {
+        const oOperation = oODataModel.bindContext('/loadShipToParty(...)');
 
-          return response.json();
-        })
-        .then(data => {
-          // Set ship-to party data to model
-          if (data && data.shipToParty) {
-            oModel.setProperty('/shipToPartyList', data.shipToParty);
-          } else {
-            oModel.setProperty('/shipToPartyList', []);
-          }
+        await oOperation.execute();
 
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageToast.show('Ship-to Party data loaded successfully');
+        const oResult = oOperation.getBoundContext().getObject();
+        const aData = oResult.shipToParty || [];
 
-          // Open ComboBox again after loading
-          const oComboBox = this.byId('idShipToComboBox');
-          oComboBox.open();
-        })
-        .catch(error => {
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageBox.error(`Failed to load Ship-to Party data: ${ error.message}`);
+        // Set ship-to party data to model
+        oModel.setProperty('/shipToPartyList', aData);
 
-          // Set empty array as fallback
-          oModel.setProperty('/shipToPartyList', []);
-        });
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageToast.show('Ship-to Party data loaded successfully');
+
+        // Open ComboBox again after loading
+        const oComboBox = this.byId('idShipToComboBox');
+        oComboBox.open();
+
+      } catch (oError) {
+        console.error(oError);
+
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageBox.error('Failed to load Ship-to Party data');
+
+        // Set empty array as fallback
+        oModel.setProperty('/shipToPartyList', []);
+      }
     },
 
     onIncotermsComboBoxOpen: function() {
@@ -1433,42 +1396,39 @@ sap.ui.define([
       }
     },
 
-    _loadIncotermsData: function() {
-      const sUrl = '/odata/v4/incoterms-classification/loadIncotermsClassification';
+    _loadIncotermsData: async function() {
       const oModel = this.getView().getModel();
+      const oODataModel = this.getOwnerComponent().getModel('incotermsOData');
 
-      fetch(sUrl)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+      try {
+        const oOperation = oODataModel.bindContext('/loadIncotermsClassification(...)');
 
-          return response.json();
-        })
-        .then(data => {
-          // Set incoterms data to model
-          if (data && data.incoterms) {
-            oModel.setProperty('/incotermsList', data.incoterms);
-          } else {
-            oModel.setProperty('/incotermsList', []);
-          }
+        await oOperation.execute();
 
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageToast.show('Incoterms data loaded successfully');
+        const oResult = oOperation.getBoundContext().getObject();
+        const aData = oResult.incoterms || [];
 
-          // Open ComboBox again after loading
-          const oComboBox = this.byId('idIncotermsComboBox');
-          oComboBox.open();
-        })
-        .catch(error => {
-          // Hide loading
-          this.getView().setBusy(false);
-          MessageBox.error(`Failed to load Incoterms data: ${ error.message}`);
+        // Set incoterms data to model
+        oModel.setProperty('/incotermsList', aData);
 
-          // Set empty array as fallback
-          oModel.setProperty('/incotermsList', []);
-        });
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageToast.show('Incoterms data loaded successfully');
+
+        // Open ComboBox again after loading
+        const oComboBox = this.byId('idIncotermsComboBox');
+        oComboBox.open();
+
+      } catch (oError) {
+        console.error(oError);
+
+        // Hide loading
+        this.getView().setBusy(false);
+        MessageBox.error('Failed to load Incoterms data');
+
+        // Set empty array as fallback
+        oModel.setProperty('/incotermsList', []);
+      }
     },
 
     onFileUploaderChange: function(oEvent) {

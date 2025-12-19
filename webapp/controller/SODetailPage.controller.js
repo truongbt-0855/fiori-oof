@@ -55,39 +55,26 @@ sap.ui.define([
       this._fetchFromBackend(sSalesOrderId);
     },
 
-    _fetchFromBackend: function (sSalesOrderId) {
+    _fetchFromBackend: async function (sSalesOrderId) {
       this.getView().setBusy(true);
+      const oODataModel = this.getOwnerComponent().getModel();
 
-      // Get API endpoint from manifest or config
-      const sServiceUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin';
-      const sUrl = `${sServiceUrl}/SalesOrders(${sSalesOrderId})`;
+      try {
+        const sPath = `/SalesOrders(${sSalesOrderId})`;
+        const oContext = oODataModel.bindContext(sPath);
+        const oData = await oContext.requestObject();
 
-      fetch(sUrl, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        }
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+        // Set data to detail model
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData(oData);
 
-          return response.json();
-        })
-        .then(oData => {
-          // Set data to detail model
-          const oDetailModel = this.getView().getModel('detailModel');
-          oDetailModel.setData(oData);
-
-          this.getView().setBusy(false);
-        })
-        .catch(oError => {
-          this.getView().setBusy(false);
-          MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
-          this.onNavBack();
-        });
+        this.getView().setBusy(false);
+      } catch (oError) {
+        console.error('Error loading sales order:', oError);
+        this.getView().setBusy(false);
+        MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
+        this.onNavBack();
+      }
     },
 
     onNavBack: function () {
@@ -130,32 +117,32 @@ sap.ui.define([
       );
     },
 
-    _deleteSalesOrder: function (sId) {
-      const sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/SalesOrders/${sId}`;
+    _deleteSalesOrder: async function (sId) {
+      const oODataModel = this.getOwnerComponent().getModel();
 
       // Show loading
       MessageToast.show(`Deleting Sales Order ${ sId }...`);
 
-      fetch(sUrl, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error('Failed to delete sales order');
-          }
+      try {
+        const sPath = `/SalesOrders(${sId})`;
+        const oContextBinding = oODataModel.bindContext(sPath);
 
-          // Communicate back to parent controller
-          const oEventBus = sap.ui.getCore().getEventBus();
-          oEventBus.publish('SODetail', 'delete', { id: sId });
-          MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
-          this.onNavBack();
-        })
-        .catch(error => {
-          MessageBox.error(`Failed to delete sales order: ${ error.message}`);
-        });
+        // Request the object first to activate the context
+        await oContextBinding.requestObject();
+
+        // Get the bound context and delete it
+        const oContext = oContextBinding.getBoundContext();
+        await oContext.delete('$auto');
+
+        // Communicate back to parent controller
+        const oEventBus = sap.ui.getCore().getEventBus();
+        oEventBus.publish('SODetail', 'delete', { id: sId });
+        MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+        this.onNavBack();
+      } catch (oError) {
+        console.error('Error deleting sales order:', oError);
+        MessageBox.error(`Failed to delete sales order: ${ oError.message}`);
+      }
     }
   });
 });

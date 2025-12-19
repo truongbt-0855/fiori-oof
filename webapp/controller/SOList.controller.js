@@ -35,6 +35,9 @@ sap.ui.define(
         this._bSoldToHasMore = true;
         this._aSoldToPartyData = [];
 
+        // // Initialize soldToParty model
+        // this.getView().setModel(new JSONModel([]), 'soldToParty');
+
         // Load Sold-to Party data
         this._loadSoldToPartyData();
 
@@ -73,117 +76,118 @@ sap.ui.define(
         this._loadSOValueHelpData('PurchaseOrderByCustomer');
       },
 
-      _loadSoldToPartyData: function (bLoadMore) {
-        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/sold-to-party/loadSoldToParty?CurrentPage=${this._iSoldToCurrentPage}&PageSize=${this._iSoldToPageSize}`;
-        if (this._sSoldToSearchTerm) {
-          sUrl += `&SoldTo='${encodeURIComponent(this._sSoldToSearchTerm)}'`;
-        }
+      _loadSoldToPartyData: async function () {
+        const oODataModel = this.getOwnerComponent().getModel('soldToOData');
 
-        // Set loading state
         this._bSoldToLoading = true;
-        if (this._oValueHelpDialog) {
-          this._oValueHelpDialog.setBusy(true);
+        if (this._oSoldToValueHelpDialog) {
+          this._oSoldToValueHelpDialog.setBusy(true);
         }
 
-        fetch(sUrl)
-          .then(response => response.json())
-          .then(data => {
-            if (data.soldToParty && data.soldToParty.length) {
-              // Append new data to existing array
-              this._aSoldToPartyData = this._aSoldToPartyData.concat(data.soldToParty);
+        try {
+          const oOperation = oODataModel.bindContext('/loadSoldToParty(...)');
 
-              // Check if there's more data
-              this._bSoldToHasMore = data.soldToParty.length === this._iSoldToPageSize;
+          oOperation.setParameter('CurrentPage', this._iSoldToCurrentPage);
+          oOperation.setParameter('PageSize', this._iSoldToPageSize);
+          if (this._sSoldToSearchTerm) {
+            oOperation.setParameter('SoldTo', this._sSoldToSearchTerm);
+          }
 
-              // Update model
-              let oSoldToModel = this.getView().getModel('soldToParty');
-              if (!oSoldToModel) {
-                oSoldToModel = new JSONModel();
-                this.getView().setModel(oSoldToModel, 'soldToParty');
-              }
-              oSoldToModel.setData(this._aSoldToPartyData);
+          await oOperation.execute();
 
-              return;
+          const oResult = oOperation.getBoundContext().getObject();
+          const aNewData = oResult.soldToParty || [];
+
+          if (aNewData.length > 0) {
+            this._aSoldToPartyData = this._aSoldToPartyData.concat(aNewData);
+            this._bSoldToHasMore = aNewData.length === this._iSoldToPageSize;
+
+            // Update model
+            let oSoldToModel = this.getView().getModel('soldToParty');
+            if (!oSoldToModel) {
+              oSoldToModel = new JSONModel();
+              this.getView().setModel(oSoldToModel, 'soldToParty');
             }
-
+            oSoldToModel.setData(this._aSoldToPartyData);
+          } else {
             this._bSoldToHasMore = false;
-          })
-          .catch(_error => {
-            if (!bLoadMore) {
-              MessageToast.show('Error loading Sold-to Party data');
-            }
-          })
-          .finally(() => {
-            // Clear loading state
-            this._bSoldToLoading = false;
-            if (this._oValueHelpDialog) {
-              this._oValueHelpDialog.setBusy(false);
-            }
-          });
+          }
+
+        } catch (oError) {
+          console.error(oError);
+        } finally {
+          this._bSoldToLoading = false;
+          if (this._oSoldToValueHelpDialog) {
+            this._oSoldToValueHelpDialog.setBusy(false);
+          }
+        }
       },
 
       _loadMoreSoldToParty: function() {
         // Prevent multiple simultaneous requests
         if (this._bSoldToHasMore && !this._bSoldToLoading) {
           this._iSoldToCurrentPage++;
-          this._loadSoldToPartyData(true);
+          this._loadSoldToPartyData();
         }
       },
 
-      _loadShipToPartyData: function (bLoadMore) {
-        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/ship-to-party/loadShipToParty?CurrentPage=${this._iShipToCurrentPage}&PageSize=${this._iShipToPageSize}`;
-        if (this._sShipToSearchTerm) {
-          sUrl += `&ShipTo='${encodeURIComponent(this._sShipToSearchTerm)}'`;
-        }
+      _loadShipToPartyData: async function () {
+        const oODataModel = this.getOwnerComponent().getModel('shipToOData');
 
-        // Set loading state
         this._bShipToLoading = true;
         if (this._oShipToValueHelpDialog) {
           this._oShipToValueHelpDialog.setBusy(true);
         }
 
-        fetch(sUrl)
-          .then(response => response.json())
-          .then(data => {
-            if (data.shipToParty && data.shipToParty.length) {
-              // Append new data to existing array
-              this._aShipToPartyData = this._aShipToPartyData.concat(data.shipToParty);
+        try {
+          const oOperation = oODataModel.bindContext('/loadShipToParty(...)');
 
-              // Check if there's more data
-              this._bShipToHasMore = data.shipToParty.length === this._iShipToPageSize;
+          oOperation.setParameter('CurrentPage', this._iShipToCurrentPage);
+          oOperation.setParameter('PageSize', this._iShipToPageSize);
+          if (this._sShipToSearchTerm) {
+            oOperation.setParameter('ShipTo', this._sShipToSearchTerm);
+          }
 
-              // Update model
-              let oShipToModel = this.getView().getModel('shipToParty');
-              if (!oShipToModel) {
-                oShipToModel = new JSONModel();
-                this.getView().setModel(oShipToModel, 'shipToParty');
-              }
-              oShipToModel.setData(this._aShipToPartyData);
-            } else {
-              this._bShipToHasMore = false;
+          await oOperation.execute();
+
+          const oResult = oOperation.getBoundContext().getObject();
+          const aNewData = oResult.shipToParty || [];
+
+          if (aNewData.length > 0) {
+            this._aShipToPartyData = this._aShipToPartyData.concat(aNewData);
+            this._bShipToHasMore = aNewData.length === this._iShipToPageSize;
+
+            // Update model
+            let oShipToModel = this.getView().getModel('shipToParty');
+            if (!oShipToModel) {
+              oShipToModel = new JSONModel();
+              this.getView().setModel(oShipToModel, 'shipToParty');
             }
-          })
-          .catch(_error => {
-            if (!bLoadMore) {
-              MessageToast.show('Error loading Ship-to Party data');
-            }
-          })
-          .finally(() => {
-            this._bShipToLoading = false;
-            if (this._oShipToValueHelpDialog) {
-              this._oShipToValueHelpDialog.setBusy(false);
-            }
-          });
+            oShipToModel.setData(this._aShipToPartyData);
+          } else {
+            this._bShipToHasMore = false;
+          }
+
+        } catch (oError) {
+          console.error(oError);
+          MessageToast.show('Error loading Ship-to Party data');
+        } finally {
+          this._bShipToLoading = false;
+          if (this._oShipToValueHelpDialog) {
+            this._oShipToValueHelpDialog.setBusy(false);
+          }
+        }
       },
 
       _loadMoreShipToParty: function() {
         if (this._bShipToHasMore && !this._bShipToLoading) {
           this._iShipToCurrentPage++;
-          this._loadShipToPartyData(true);
+          this._loadShipToPartyData();
         }
       },
 
-      _loadSOValueHelpData: function (sField, bLoadMore) {
+      _loadSOValueHelpData: async function (sField) {
+        console.log(`Loading SO Value Help data for field: ${sField}`);
         let iCurrentPage = 1;
         let iPageSize = 15;
         let sSearchTerm = '';
@@ -226,48 +230,56 @@ sap.ui.define(
           break;
         }
 
-        let sUrl = `https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/getSOValueHelp?Field=${sField}&CurrentPage=${iCurrentPage}&PageSize=${iPageSize}`;
-        if (sSearchTerm) {
-          sUrl += `&Value='${encodeURIComponent(sSearchTerm)}'`;
-        }
+        const oODataModel = this.getOwnerComponent().getModel();
 
         // Set loading state
         this._bSOValueHelpLoading = true;
         if (this._oSOValueHelpDialog) {
           this._oSOValueHelpDialog.setBusy(true);
         }
-        fetch(sUrl)
-          .then(response => response.json())
-          .then(data => {
-            if (data[sResultKey] && data[sResultKey].length) {
-              // Append new data to existing array
-              this[sDataKey] = this[sDataKey].concat(data[sResultKey]);
-              // Check if there's more data
-              this[sHasMoreKey] = data[sResultKey].length === iPageSize;
-              // Update model
-              let oSOModel = this.getView().getModel(sModelName);
-              if (!oSOModel) {
-                oSOModel = new JSONModel();
-                this.getView().setModel(oSOModel, sModelName);
-              }
-              oSOModel.setData(this[sDataKey]);
 
-              return;
+        try {
+          const oOperation = oODataModel.bindContext('/getSOValueHelp(...)');
+
+          oOperation.setParameter('Field', sField);
+          oOperation.setParameter('CurrentPage', iCurrentPage);
+          oOperation.setParameter('PageSize', iPageSize);
+          if (sSearchTerm) {
+            oOperation.setParameter('Value', sSearchTerm);
+          }
+
+          await oOperation.execute();
+
+          const oResult = oOperation.getBoundContext().getObject();
+          const aNewData = oResult[sResultKey] || [];
+
+          if (aNewData.length > 0) {
+            // Append new data to existing array
+            this[sDataKey] = this[sDataKey].concat(aNewData);
+            // Check if there's more data
+            this[sHasMoreKey] = aNewData.length === iPageSize;
+
+            // Update model
+            let oSOModel = this.getView().getModel(sModelName);
+            if (!oSOModel) {
+              oSOModel = new JSONModel();
+              this.getView().setModel(oSOModel, sModelName);
             }
+            oSOModel.setData(this[sDataKey]);
+          } else {
             this[sHasMoreKey] = false;
-          })
-          .catch(_error => {
-            if (!bLoadMore) {
-              MessageToast.show('Error loading Sales Order Value Help data');
-            }
-          })
-          .finally(() => {
-            // Clear loading state
-            this._bSOValueHelpLoading = false;
-            if (this._oSOValueHelpDialog) {
-              this._oSOValueHelpDialog.setBusy(false);
-            }
-          });
+          }
+
+        } catch (oError) {
+          console.error(oError);
+          MessageToast.show('Error loading Sales Order Value Help data');
+        } finally {
+          // Clear loading state
+          this._bSOValueHelpLoading = false;
+          if (this._oSOValueHelpDialog) {
+            this._oSOValueHelpDialog.setBusy(false);
+          }
+        }
       },
 
       _loadMoreValueHelpData: function(sField) {
@@ -290,7 +302,7 @@ sap.ui.define(
 
         if (this[sHasMoreKey] && !this._bSOValueHelpLoading) {
           this[sCurrentPageKey]++;
-          this._loadSOValueHelpData(sField, true);
+          this._loadSOValueHelpData(sField);
         }
       },
 
@@ -364,39 +376,6 @@ sap.ui.define(
         if (oBinding) {
           oBinding.refresh();
         }
-      },
-
-      _loadSalesOrderDetail: function (sSalesOrderId) {
-        const sUrl = `/odata/v4/admin/SalesOrders/${sSalesOrderId}`;
-
-        // Show loading
-        this.byId('detailPanel').setBusy(true);
-
-        fetch(sUrl)
-          .then((response) => {
-            if (!response.ok) {
-              throw new Error('Network response was not ok');
-            }
-
-            return response.json();
-          })
-          .then((data) => {
-            // Set detail data to model (Component level để share across views)
-            let oDetailModel = this.getOwnerComponent().getModel('detailModel');
-            if (!oDetailModel) {
-              oDetailModel = new JSONModel();
-              this.getOwnerComponent().setModel(oDetailModel, 'detailModel');
-            }
-            oDetailModel.setData(data);
-
-            this.byId('detailPanel').setBusy(false);
-            MessageToast.show('Sales Order details loaded');
-          })
-          .catch((error) => {
-            this.byId('detailPanel').setBusy(false);
-            MessageBox.error(`Failed to load sales order details: ${ error.message}`);
-            console.error('Error:', error);
-          });
       },
 
       onEditDetailPress: function () {
@@ -789,7 +768,7 @@ sap.ui.define(
         this._bSoldToHasMore = true;
 
         // Load data from API with search term
-        this._loadSoldToPartyData(false);
+        this._loadSoldToPartyData();
       },
 
       onShipToPartySearch: function(oEvent) {
@@ -802,7 +781,7 @@ sap.ui.define(
         this._bShipToHasMore = true;
 
         // Load data from API with search term
-        this._loadShipToPartyData(false);
+        this._loadShipToPartyData();
       },
 
       onIDVHSearch: function(oEvent) {
@@ -815,7 +794,7 @@ sap.ui.define(
         this._bIDVHHasMore = true;
 
         // Load data from API with search term
-        this._loadSOValueHelpData('ID', false);
+        this._loadSOValueHelpData('ID');
       },
 
       onSOVHSearch: function(oEvent) {
@@ -828,7 +807,7 @@ sap.ui.define(
         this._bSOVHHasMore = true;
 
         // Load data from API with search term
-        this._loadSOValueHelpData('SalesOrder', false);
+        this._loadSOValueHelpData('SalesOrder');
       },
 
       onPOVHSearch: function(oEvent) {
@@ -841,7 +820,7 @@ sap.ui.define(
         this._bPOVHHasMore = true;
 
         // Load data from API with search term
-        this._loadSOValueHelpData('PurchaseOrderByCustomer', false);
+        this._loadSOValueHelpData('PurchaseOrderByCustomer');
       },
 
       onValueHelpOkPress: function(oEvent) {
@@ -1057,92 +1036,70 @@ sap.ui.define(
         });
       },
 
-      _submitSalesOrders: function (aIds) {
-        // Show loading
+      _submitSalesOrders: async function (aIds) {
         const oTable = this.byId('soTable');
+        const oODataModel = this.getOwnerComponent().getModel();
+
+        // Show loading
         oTable.setBusy(true);
 
-        // Prepare payload
-        const oPayload = {
-          order_ids: aIds
-        };
+        try {
+          const oOperation = oODataModel.bindContext('/sendToApproval(...)');
 
-        // API URL
-        const sUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/sendToApproval';
+          // Set parameter as array
+          oOperation.setParameter('order_ids', aIds);
 
-        // Call API
-        jQuery.ajax({
-          url: sUrl,
-          type: 'POST',
-          contentType: 'application/json',
-          data: JSON.stringify(oPayload),
-          success: (oData) => {
-            oTable.setBusy(false);
+          await oOperation.execute();
 
-            // Handle success response
-            if (oData.success) {
-              // All orders submitted successfully
-              MessageToast.show(`Successfully submitted ${aIds.length} sales order(s) for approval`);
+          const oResult = oOperation.getBoundContext().getObject();
 
-              // Clear selection
-              oTable.removeSelections();
-              this.byId('submitButton').setEnabled(false);
+          // Handle success response
+          if (oResult.success) {
+            MessageToast.show(`Successfully submitted ${aIds.length} sales order(s) for approval`);
 
-              // Refresh table to reflect updated status
-              this._refreshTable();
+            // Clear selection
+            oTable.removeSelections();
+            this.byId('submitButton').setEnabled(false);
+
+            // Refresh table to reflect updated status
+            this._refreshTable();
+          } else {
+            MessageBox.warning(`Unexpected response from server: ${JSON.stringify(oResult)}`);
+          }
+
+        } catch (oError) {
+          console.error('Submit error:', oError);
+
+          // Parse error response
+          let sErrorMessage = 'Failed to submit sales orders';
+          let aErrorDetails = [];
+
+          if (oError.error) {
+            const oErrorObj = oError.error;
+
+            // Check for multiple errors
+            if (oErrorObj.details && Array.isArray(oErrorObj.details)) {
+              // Multiple errors scenario
+              sErrorMessage = 'Multiple errors occurred while submitting sales orders:';
+              aErrorDetails = oErrorObj.details.map(detail => detail.message);
+
+              this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
             } else {
-              // Unexpected response format
-              MessageBox.warning(`Unexpected response from server: ${ JSON.stringify(oData)}`);
-            }
-          },
-          error: (xhr, status, error) => {
-            oTable.setBusy(false);
-
-            // Parse error response
-            let sErrorMessage = 'Failed to submit sales orders';
-            let aErrorDetails = [];
-
-            try {
-              const oErrorResponse = JSON.parse(xhr.responseText);
-
-              if (oErrorResponse.error) {
-                const oError = oErrorResponse.error;
-
-                // Check for multiple errors
-                if (oError.details && Array.isArray(oError.details)) {
-                  // Multiple errors scenario
-                  sErrorMessage = `Multiple errors occurred while submitting sales orders:`;
-                  aErrorDetails = oError.details.map(detail => detail.message);
-
-                  this._showMultipleErrorsDialog(sErrorMessage, aErrorDetails);
-
-                } else {
-                  // Single error scenario
-                  sErrorMessage = oError.message || 'Failed to submit sales orders';
-
-                  MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
-                }
-              } else {
-                // Generic error
-                sErrorMessage = `Error ${xhr.status}: ${error}`;
-                MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
-              }
-
-            } catch {
-              // JSON parsing failed
-              sErrorMessage = `Error ${xhr.status}: ${error}`;
+              // Single error scenario
+              sErrorMessage = oErrorObj.message || 'Failed to submit sales orders';
               MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
             }
-
-            console.error('Submit error:', {
-              status: xhr.status,
-              statusText: xhr.statusText,
-              responseText: xhr.responseText,
-              error: error,
-              parsedErrors: aErrorDetails
-            });
+          } else if (oError.message) {
+            // Error object with message property
+            MessageBox.error(`Failed to submit sales orders: ${oError.message}`);
+          } else {
+            // Generic error
+            MessageBox.error('Failed to submit sales orders. Please try again later.');
           }
-        });
+
+        } finally {
+          oTable.setBusy(false);
+        }
       },
 
       _showMultipleErrorsDialog: function(sMainMessage, aErrorDetails) {
@@ -1178,52 +1135,42 @@ sap.ui.define(
         });
       },
 
-      _deleteSalesOrders: function (aIds) {
-        // Show loading
+      _deleteSalesOrders: async function (aIds) {
         const oTable = this.byId('soTable');
+        const oODataModel = this.getOwnerComponent().getModel();
+
+        // Show loading
         oTable.setBusy(true);
 
-        // Prepare payload
-        const oPayload = {
-          order_ids: aIds
-        };
+        try {
+          const oOperation = oODataModel.bindContext('/deleteMultiple(...)');
 
-        // API URL
-        const sUrl = 'https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/odata/v4/admin/deleteMultiple';
+          // Set parameter as array
+          oOperation.setParameter('order_ids', aIds);
 
-        // Call API
-        jQuery.ajax({
-          url: sUrl,
-          type: 'POST',
-          contentType: 'application/json',
-          data: JSON.stringify(oPayload),
-          success: (oData) => {
-            oTable.setBusy(false);
+          await oOperation.execute();
 
-            // Handle success response
-            if (oData.success) {
-              // All orders submitted successfully
-              MessageToast.show(`Successfully deleted ${aIds.length} sales order(s)`);
+          const oResult = oOperation.getBoundContext().getObject();
 
-              // Clear selection
-              oTable.removeSelections();
-              this.byId('deleteButton').setEnabled(false);
+          // Handle success response
+          if (oResult.success) {
+            MessageToast.show(`Successfully deleted ${aIds.length} sales order(s)`);
 
-              // Refresh table to reflect updated status
-              this._refreshTable();
+            // Clear selection
+            oTable.removeSelections();
+            this.byId('deleteButton').setEnabled(false);
 
-              return;
-            }
-
-            // Unexpected response format
-            MessageBox.warning(`Unexpected response from server: ${ JSON.stringify(oData)}`);
-          },
-          error: (_xhr, _status, _error) => {
-            oTable.setBusy(false);
-
-            MessageBox.error('Failed to delete sales order(s). Please try again later.');
+            // Refresh table to reflect updated status
+            this._refreshTable();
+          } else {
+            MessageBox.warning(`Unexpected response from server: ${JSON.stringify(oResult)}`);
           }
-        });
+
+        } catch (oError) {
+          MessageBox.error(oError.message || 'Failed to delete sales orders. Please try again later.');
+        } finally {
+          oTable.setBusy(false);
+        }
       },
 
       _getSelectedSalesOrderIds: function () {

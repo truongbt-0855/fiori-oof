@@ -16,6 +16,62 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "soldToService": {
+        "uri": "/odata/v4/sold-to-party/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "shipToService": {
+        "uri": "/odata/v4/ship-to-party/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "incotermsService": {
+        "uri": "/odata/v4/incoterms-classification/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "materialService": {
+        "uri": "/odata/v4/materials/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "uomService": {
+        "uri": "/odata/v4/uom/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "plantService": {
+        "uri": "/odata/v4/plant/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "storageLocationService": {
+        "uri": "/odata/v4/storage-locations/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "transactionCurrencyService": {
+        "uri": "/odata/v4/transaction-currency/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -55,6 +111,62 @@
           "operationMode": "Server",
           "autoExpandSelect": true,
           "earlyRequests": true
+        }
+      },
+      "soldToOData": {
+        "dataSource": "soldToService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "shipToOData": {
+        "dataSource": "shipToService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "incotermsOData": {
+        "dataSource": "incotermsService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "materialOData": {
+        "dataSource": "materialService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "uomOData": {
+        "dataSource": "uomService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "plantOData": {
+        "dataSource": "plantService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "storageLocationOData": {
+        "dataSource": "storageLocationService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "transactionCurrencyOData": {
+        "dataSource": "transactionCurrencyService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
         }
       },
       "i18n": {
