@@ -6,17 +6,17 @@
         id="soldToPartyDialog"
         title="Select Sold-to Party"
         multiSelect="true"
+        noDataText="No data available"
         growing="true"
         growingThreshold="15"
-        search=".onSoldToPartySearch"
-        confirm=".onValueHelpOkPress"
-        cancel=".onValueHelpCancelPress"
-        updateFinished=".onSoldToDialogUpdateFinished"
+        busyIndicatorDelay="0"
+        search="._onSoldToDialogSearch"
+        liveChange="._onSoldToDialogLiveChange"
+        confirm="._onSoldToDialogConfirm"
+        cancel="._onSoldToDialogClose"
+        updateFinished="._onSoldToDialogUpdateFinished"
         items="{
-            path: 'soldToParty>/',
-            sorter: {
-                path: 'SoldToParty'
-            }
+            path: 'soldToParty>/'
         }">
         <StandardListItem
             title="{soldToParty>name}"

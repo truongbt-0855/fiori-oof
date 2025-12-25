@@ -3,24 +3,23 @@
   xmlns:core="sap.ui.core"
 >
   <SelectDialog
-    id="idMaterialSelectDialog"
-    title="{i18n>materialValueHelpTitle}"
-    confirm="onSelectDialogConfirm"
-    cancel="onSelectDialogCancel"
-    search="onSelectDialogSearch"
-    liveChange="onSelectDialogLiveChange"
-    contentWidth="60%"
-    contentHeight="70%"
+    id="materialDialog"
+    title="Select Material"
+    noDataText="No data available"
+    growing="true"
+    growingThreshold="15"
+    busyIndicatorDelay="0"
+    multiSelect="false"
+    search=".onMaterialSearch"
+    confirm=".onValueHelpOkPress"
+    cancel=".onValueHelpCancelPress"
+    updateFinished=".onMaterialDialogUpdateFinished"
     items="{
-      path: 'materials>/',
-      templateShareable: false
-    }"
-  >
+      path: 'material>/'
+    }">
     <StandardListItem
-      title="{materials>materialID} - {materials>materialDescription}"
-      description="Price: {materials>unitPrice} USD | Status: {materials>availability}"
-      info="{materials>availableQuantity} units"
-      type="Active"
-    />
+      title="{material>name}"
+      description="{material>description}"
+      type="Active" />
   </SelectDialog>
 </core:FragmentDefinition>

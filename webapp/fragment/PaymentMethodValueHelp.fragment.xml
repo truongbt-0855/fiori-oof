@@ -1,0 +1,27 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    
+    <SelectDialog
+        id="paymentMethodDialog"
+        title="Select Payment Method"
+        multiSelect="true"
+        noDataText="No data available"
+        growing="true"
+        growingThreshold="15"
+        busyIndicatorDelay="0"
+        search="._onPaymentMethodDialogSearch"
+        liveChange="._onPaymentMethodDialogLiveChange"
+        confirm="._onPaymentMethodDialogConfirm"
+        cancel="._onPaymentMethodDialogClose"
+        updateFinished="._onPaymentMethodDialogUpdateFinished"
+        items="{
+            path: 'paymentMethod>/'
+        }">
+        <StandardListItem
+            title="{paymentMethod>name}"
+            description="{paymentMethod>description}"
+            type="Active" />
+    </SelectDialog>
+    
+</core:FragmentDefinition>

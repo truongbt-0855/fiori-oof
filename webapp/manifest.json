@@ -72,6 +72,13 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "paymentMethodService": {
+        "uri": "/odata/v4/payment-method/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -169,6 +176,13 @@
           "operationMode": "Server"
         }
       },
+      "paymentMethodOData": {
+        "dataSource": "paymentMethodService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
@@ -224,6 +238,11 @@
           "pattern": "sales-orders/{salesOrderId}",
           "name": "so_detail",
           "target": "so_detail"
+        },
+        {
+          "pattern": "sales-orders/{salesOrderId}/edit",
+          "name": "so_edit",
+          "target": "so_edit"
         }
       ],
       "targets": {
@@ -242,6 +261,10 @@
         "so_detail": {
           "id": "so_detail",
           "name": "SODetailPage"
+        },
+        "so_edit": {
+          "id": "so_edit",
+          "name": "SOEditPage"
         }
       }
     }

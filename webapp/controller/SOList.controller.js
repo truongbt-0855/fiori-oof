@@ -187,7 +187,6 @@ sap.ui.define(
       },
 
       _loadSOValueHelpData: async function (sField) {
-        console.log(`Loading SO Value Help data for field: ${sField}`);
         let iCurrentPage = 1;
         let iPageSize = 15;
         let sSearchTerm = '';
@@ -1244,13 +1243,11 @@ sap.ui.define(
       },
 
       onUserInfoPress: async function() {
-        console.log('Fetching user info via OData function import');
         const oModel = this.getView().getModel();
 
         // Tạo context hướng tới function
         // Nếu có tham số: /getUserInfo(param1='abc',param2=123)
         const oOperation = oModel.bindContext('/getUserInfo(...)');
-        console.log('Operation created:', oOperation);
 
         try {
           await oOperation.execute(); // Gửi request xuống CAP

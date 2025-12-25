@@ -1,0 +1,25 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+>
+  <SelectDialog
+    id="storageLocationDialog"
+    title="Select Storage Location"
+    noDataText="No data available"
+    growing="true"
+    growingThreshold="15"
+    busyIndicatorDelay="0"
+    multiSelect="true"
+    search=".onStorageLocationSearch"
+    confirm=".onValueHelpOkPress"
+    cancel=".onValueHelpCancelPress"
+    updateFinished=".onStorageLocationDialogUpdateFinished"
+    items="{
+      path: 'storageLocation>/'
+    }">
+    <StandardListItem
+      title="{storageLocation>name}"
+      description="{storageLocation>description}"
+      type="Active" />
+  </SelectDialog>
+</core:FragmentDefinition>

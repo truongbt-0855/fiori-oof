@@ -1,0 +1,27 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    
+    <SelectDialog
+        id="incotermsDialog"
+        title="Select Incoterms"
+        multiSelect="true"
+        noDataText="No data available"
+        growing="true"
+        growingThreshold="15"
+        busyIndicatorDelay="0"
+        search="._onIncotermsDialogSearch"
+        liveChange="._onIncotermsDialogLiveChange"
+        confirm="._onIncotermsDialogConfirm"
+        cancel="._onIncotermsDialogClose"
+        updateFinished="._onIncotermsDialogUpdateFinished"
+        items="{
+            path: 'incoterms>/'
+        }">
+        <StandardListItem
+            title="{incoterms>name}"
+            description="{incoterms>description}"
+            type="Active" />
+    </SelectDialog>
+    
+</core:FragmentDefinition>

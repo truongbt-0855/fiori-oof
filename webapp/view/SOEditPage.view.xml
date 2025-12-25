@@ -1,0 +1,423 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.SOEditPage"
+  xmlns="sap.m"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:unified="sap.ui.unified"
+  displayBlock="true"
+>
+  <Page title="{i18n>editSalesOrderTitle}" showNavButton="true" navButtonPress="onNavBack" class="sapUiContentPadding">
+    <content>
+        <f:SimpleForm
+        id="idEditSOSimpleForm"
+        layout="ResponsiveGridLayout"
+        editable="true"
+        labelSpanXL="3"
+        labelSpanL="3"
+        labelSpanM="3"
+        labelSpanS="12"
+        adjustLabelSpan="false"
+        emptySpanXL="4"
+        emptySpanL="4"
+        emptySpanM="4"
+        emptySpanS="0"
+        columnsXL="1"
+        columnsL="1"
+        columnsM="1"
+        singleContainerFullSize="false"
+        class=""
+      >
+        <f:content>
+          <!-- Header Information Section -->
+          <core:Title text="{i18n>headerSectionTitle}" />
+          
+          <!-- ID (Read Only) -->
+          <Label text="{i18n>IDLabel}" />
+          <Text text="{editModel>/ID}" />
+          
+          <!-- Sales Order (Read Only) -->
+          <Label text="{i18n>salesOrderLabel}" />
+          <Text text="{editModel>/SalesOrder}" />
+          
+          <!-- Status (Read Only) -->
+          <Label text="{i18n>statusLabel}" />
+          <ObjectStatus
+            text="{path: 'editModel>/Status', formatter: '.formatStatus'}" 
+            state="{path: 'editModel>/Status', formatter: '.formatStatusState'}"
+          />
+          
+          <!-- Title -->
+          <Label text="{i18n>titleLabel}" required="true" />
+          <Input
+            id="idTitleInput"
+            value="{editModel>/Title}"
+            placeholder="{i18n>titlePlaceholder}"
+            valueState="{editModel>/titleState}"
+            valueStateText="{editModel>/titleStateText}"
+            change="onTitleInputChange"
+            required="true"
+            maxLength="100"
+          />
+          
+          <!-- Description -->
+          <Label text="{i18n>descriptionLabel}"/>
+          <TextArea
+            id="idDescriptionTextArea"
+            value="{editModel>/Description}"
+            placeholder="{i18n>descriptionPlaceholder}"
+            valueState="{editModel>/descriptionState}"
+            valueStateText="{editModel>/descriptionStateText}"
+            rows="4"
+            maxLength="1000"
+            showExceededText="true"
+          />
+          
+           <!-- Sold-to Party -->
+          <Label text="{i18n>soldToLabel}" required="true" />
+          <Input
+            id="idSoldToInput"
+            value="{editModel>/SoldToPartyText}"
+            placeholder="{i18n>soldToPlaceholder}"
+            valueState="{editModel>/soldToState}"
+            valueStateText="{editModel>/soldToStateText}"
+            valueHelpRequest="onSoldToValueHelpRequest"
+            change="onSoldToInputChange"
+            showValueHelp="true"
+            required="true"
+            editable="true"
+          />
+          
+          <!-- Ship-to Party -->
+          <Label text="{i18n>shipToLabel}" required="true" />
+          <Input
+            id="idShipToInput"
+            value="{editModel>/ShipToPartyText}"
+            placeholder="{i18n>shipToPlaceholder}"
+            valueState="{editModel>/shipToState}"
+            valueStateText="{editModel>/shipToStateText}"
+            valueHelpRequest="onShipToValueHelpRequest"
+            change="onShipToInputChange"
+            showValueHelp="true"
+            required="true"
+            editable="true"
+          />
+
+          <!-- PO Number -->
+          <Label text="{i18n>poNumberLabel}" required="true" />
+          <Input
+            id="idPONumberInput"
+            value="{editModel>/PurchaseOrderByCustomer}"
+            placeholder="{i18n>poNumberPlaceholder}"
+            valueState="{editModel>/poNumberState}"
+            valueStateText="{editModel>/poNumberStateText}"
+            change="onPONumberInputChange"
+            required="true"
+          />
+
+          <!-- Request Delivery Date -->
+          <Label text="{i18n>requestDeliveryDateLabel}" required="true" />
+          <DatePicker
+            id="idRequestDeliveryDatePicker"
+            value="{editModel>/RequestedDeliveryDate}"
+            placeholder="{i18n>requestDeliveryDatePlaceholder}"
+            valueState="{editModel>/requestDeliveryDateState}"
+            valueStateText="{editModel>/requestDeliveryDateStateText}"
+            change="onRequestDeliveryDatePickerChange"
+            minDate="{editModel>/minDeliveryDate}"
+            required="true"
+            valueFormat="yyyy-MM-dd"
+          />
+
+          <!-- Incoterms -->
+          <Label text="{i18n>incotermsLabel}" required="true" />
+          <Input
+            id="idIncotermsInput"
+            placeholder="{i18n>incotermsPlaceholder}"
+            value="{editModel>/IncotermsText}"
+            valueState="{editModel>/incotermsState}"
+            valueStateText="{editModel>/incotermsStateText}"
+            valueHelpRequest="onIncotermsValueHelpRequest"
+            change="onIncotermsInputChange"
+            showValueHelp="true"
+            required="true"
+            editable="true"
+          />
+
+          <!-- Payment Method -->
+          <!-- <Label text="{i18n>paymentMethodLabel}" />
+          <Input
+            id="idPaymentMethodInput"
+            placeholder="{i18n>paymentMethodPlaceholder}"
+            value="{editModel>/PaymentMethodText}"
+            valueState="{editModel>/paymentMethodState}"
+            valueStateText="{editModel>/paymentMethodStateText}"
+            valueHelpRequest="onPaymentMethodValueHelpRequest"
+            showValueHelp="true"
+            editable="true"
+          /> -->
+
+        </f:content>
+      </f:SimpleForm>
+
+      <!-- Line Items Table -->
+      <Table
+        id="idLineItemsTable"
+        items="{editModel>/_Items}"
+        growing="true"
+        growingThreshold="20"
+        mode="SingleSelect"
+        selectionChange="onLineItemSelectionChange"
+      >
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>lineItemsTableTitle}" level="H2" />
+            <ToolbarSpacer />
+            <Button
+              id="idAddLineItemButton"
+              text="{i18n>addLineItemButtonText}"
+              type="Emphasized"
+              press="onButtonAddLineItemPress"
+              icon="sap-icon://add"
+            />
+            <Button
+              id="idDeleteLineItemButton"
+              text="{i18n>deleteLineItemButtonText}"
+              press="onButtonDeleteLineItemPress"
+              icon="sap-icon://delete"
+              enabled="{editModel>/hasSelectedLineItem}"
+            />
+          </OverflowToolbar>
+        </headerToolbar>
+
+        <columns>
+          <Column>
+            <Text text="{i18n>materialColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>quantityColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>uomColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>priceColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>plantColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>storageLocationColumnTitle}" />
+          </Column>
+          <Column>
+            <Text text="{i18n>totalColumnTitle}" />
+          </Column>
+        </columns>
+
+        <items>
+          <ColumnListItem>
+            <cells>
+              <!-- Material -->
+              <Input
+                value="{editModel>Product}"
+                placeholder="{i18n>materialIdPlaceholder}"
+                valueHelpRequest="onMaterialValueHelpRequest"
+                change="onMaterialInputChange"
+                showValueHelp="true"
+                valueState="{editModel>materialIDState}"
+                valueStateText="{editModel>materialIDStateText}"
+              />
+              
+              <!-- Quantity -->
+              <Input
+                value="{editModel>RequestedQuantity}"
+                placeholder="{i18n>quantityPlaceholder}"
+                type="Number"
+                change="onLineItemQuantityChange"
+                valueState="{editModel>quantityState}"
+                valueStateText="{editModel>quantityStateText}"
+              />
+              
+              <!-- UoM -->
+              <Input
+                value="{editModel>RequestedQuantityUnit}"
+                placeholder="{i18n>uomPlaceholder}"
+                valueHelpRequest="onUomValueHelpRequest"
+                change="onLineItemUomInputChange"
+                showValueHelp="true"
+                valueState="{editModel>uomState}"
+                valueStateText="{editModel>uomStateText}"
+                editable="true"
+                busy="{editModel>inputUomLoading}"
+              />
+              
+              <!-- Price -->
+              <Input
+                value="{editModel>UnitPrice}"
+                placeholder="{i18n>pricePlaceholder}"
+                type="Number"
+                change="onLineItemPriceChange"
+                valueState="{editModel>priceState}"
+                valueStateText="{editModel>priceStateText}"
+              />
+              
+              <!-- Plant -->
+              <Input
+                value="{editModel>Plant}"
+                placeholder="{i18n>plantPlaceholder}"
+                valueHelpRequest="onPlantValueHelpRequest"
+                change="onLineItemPlantInputChange"
+                showValueHelp="true"
+                valueState="{editModel>plantState}"
+                valueStateText="{editModel>plantStateText}"
+                editable="true"
+                busy="{editModel>inputPlantLoading}"
+              />
+              
+              <!-- Storage Location -->
+              <Input
+                value="{editModel>StorageLocation}"
+                placeholder="{i18n>storageLocationPlaceholder}"
+                valueHelpRequest="onStorageLocationValueHelpRequest"
+                change="onLineItemStorageLocationInputChange"
+                showValueHelp="true"
+                valueState="{editModel>storageLocationState}"
+                valueStateText="{editModel>storageLocationStateText}"
+                editable="true"
+                busy="{editModel>inputStorageLocationLoading}"
+              />
+              
+              <!-- Total -->
+              <ObjectNumber
+                number="{editModel>NetAmount}"
+                unit="{editModel>/TransactionCurrency}"
+                state="Success"
+                emphasized="true"
+              />
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+      
+      <!-- Attachments Section -->
+      <Panel
+        id="idAttachmentsPanel"
+        headerText="{i18n>attachmentsSectionTitle}"
+        expandable="true"
+        expanded="true"
+        class="sapUiSmallMarginTop"
+        >
+        <content>
+          <VBox class="sapUiMediumMargin">
+            <Label text="Upload Files (Max 5 files, 50MB each)" class="sapUiTinyMarginBottom" />
+            <HBox alignItems="Center" class="sapUiTinyMarginBottom">
+              <unified:FileUploader
+                id="idFileUploader"
+                buttonText="Choose Files"
+                placeholder="Select files to upload"
+                fileType="pdf,doc,docx,txt,jpg,png,xlsx"
+                maximumFilenameLength="100"
+                change="onFileUploaderChange"
+                class="sapUiMediumMarginEnd"
+                multiple="true"
+                maximumFileSize="50"
+                />
+            </HBox>
+            
+            <!-- Uploaded Files List -->
+            <List 
+              id="idAttachedFilesList"
+              items="{editModel>/_Files}"
+              class="sapUiSmallMarginTop"
+              >
+              <CustomListItem>
+                <content>
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%">
+                    <VBox class="sapUiMediumMarginEnd">
+                      <!-- Link for existing files with ID -->
+                      <Link
+                        text="{editModel>fileName}"
+                        target="_blank"
+                        href="{editModel>url}"
+                        class="sapUiMediumText"
+                        visible="{= ${editModel>ID} !== undefined &amp;&amp; ${editModel>ID} !== null &amp;&amp; ${editModel>ID} !== ''}" />
+                      <!-- Text for new uploaded files without ID -->
+                      <Text 
+                        text="{editModel>fileName}" 
+                        class="sapUiMediumText"
+                        visible="{= ${editModel>ID} === undefined || ${editModel>ID} === null || ${editModel>ID} === ''}" />
+                      <Text 
+                        text="ID: {editModel>ID}" 
+                        class="sapUiTinyText"
+                        visible="{= ${editModel>ID} !== undefined &amp;&amp; ${editModel>ID} !== null &amp;&amp; ${editModel>ID} !== ''}" />
+                    </VBox>
+                    <HBox>
+                      <Button 
+                        icon="sap-icon://delete" 
+                        type="Transparent" 
+                        press="onDeleteAttachmentPress"
+                        tooltip="Delete file" />
+                    </HBox>
+                  </HBox>
+                </content>
+              </CustomListItem>
+            </List>
+            
+            <Text
+              text="Supported formats: PDF, DOC, DOCX, TXT, JPG, PNG, XLSX" 
+              class="sapUiTinyText sapUiSmallMarginTop" />
+          </VBox>
+        </content>
+      </Panel>
+
+      <!-- Order Summary -->
+      <Panel
+        id="idOrderSummaryPanel"
+        headerText="{i18n>orderSummaryTitle}"
+        class="sapUiSmallMarginTop"
+      >
+        <content>
+          <f:SimpleForm
+            layout="ResponsiveGridLayout"
+            editable="false"
+            labelSpanXL="6"
+            labelSpanL="6"
+            labelSpanM="6"
+            labelSpanS="12"
+          >
+            <f:content>
+              <Label text="{i18n>totalItemsLabel}" />
+              <Text text="{editModel>/totalItems}" />
+              
+              <Label text="{i18n>netAmountLabel}" />
+              <ObjectNumber 
+                number="{editModel>/TotalNetAmount}" 
+                unit="{editModel>/TransactionCurrency}"
+                state="Success"
+                emphasized="true"
+              />
+            </f:content>
+          </f:SimpleForm>
+        </content>
+      </Panel>
+    </content>
+
+    <footer>
+      <OverflowToolbar>
+        <ToolbarSpacer />
+        <Button
+          id="idCancelButton"
+          text="{i18n>cancelButtonText}"
+          press="onButtonCancelPress"
+        />
+        <Button
+          id="idSaveButton"
+          text="{i18n>saveButtonText}"
+          type="Emphasized"
+          press="onButtonSavePress"
+          enabled="{editModel>/formValid}"
+        />
+      </OverflowToolbar>
+    </footer>
+  </Page>
+</mvc:View>

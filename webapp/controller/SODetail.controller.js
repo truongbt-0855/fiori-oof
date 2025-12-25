@@ -49,8 +49,12 @@ sap.ui.define([
 
     onEditDetailPress: function () {
       const oDetailModel = this.getView().getModel('detailModel');
-      const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
-      MessageToast.show(`Edit functionality for SO ${ sSalesOrder}`);
+      const sSalesOrderId = oDetailModel.getProperty('/ID');
+
+      // Navigate to edit page
+      this.getOwnerComponent().getRouter().navTo('so_edit', {
+        salesOrderId: sSalesOrderId
+      });
     },
 
     onDeleteDetailPress: function () {

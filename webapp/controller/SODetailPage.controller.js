@@ -20,38 +20,22 @@ sap.ui.define([
     },
 
     _loadSalesOrderData: function (sSalesOrderId) {
-      // Try to get detailModel from Component first (shared model)
+      // Always fetch fresh data from backend to ensure latest updates are shown
+      // Initialize or get detail model
       let oDetailModel = this.getOwnerComponent().getModel('detailModel');
 
-      // If not found, try to get from view
-      if (!oDetailModel) {
-        oDetailModel = this.getView().getModel('detailModel');
-      }
-
-      // Check if model exists and has data with matching ID
-      if (oDetailModel && oDetailModel.getData() && oDetailModel.getData().ID === sSalesOrderId) {
-        // Set model to view if not already set
-        if (!this.getView().getModel('detailModel')) {
-          this.getView().setModel(oDetailModel, 'detailModel');
-        }
-
-        // Data already exists, no need to fetch from backend
-        return;
-      }
-
-      // Initialize or get detail model
       if (!oDetailModel) {
         oDetailModel = new JSONModel();
         this.getView().setModel(oDetailModel, 'detailModel');
         this.getOwnerComponent().setModel(oDetailModel, 'detailModel');
       } else {
-        // Set existing Component model to view
+        // Set existing Component model to view if not already set
         if (!this.getView().getModel('detailModel')) {
           this.getView().setModel(oDetailModel, 'detailModel');
         }
       }
 
-      // Fetch from backend only if data doesn't exist
+      // Always fetch from backend to get the latest data
       this._fetchFromBackend(sSalesOrderId);
     },
 
@@ -70,7 +54,6 @@ sap.ui.define([
 
         this.getView().setBusy(false);
       } catch (oError) {
-        console.error('Error loading sales order:', oError);
         this.getView().setBusy(false);
         MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
         this.onNavBack();
@@ -83,15 +66,13 @@ sap.ui.define([
     },
 
     onEditPress: function () {
-      const oContext = this.getView().getBindingContext();
-      const sSalesOrderId = oContext.getProperty('ID');
+      const oDetailModel = this.getView().getModel('detailModel');
+      const sSalesOrderId = oDetailModel.getProperty('/ID');
 
-      MessageToast.show(`Edit functionality coming soon for SO: ${ sSalesOrderId}`);
-
-      // TODO: Navigate to edit page
-      // this.getOwnerComponent().getRouter().navTo('edit_so', {
-      //     salesOrderId: sSalesOrderId
-      // });
+      // Navigate to edit page
+      this.getOwnerComponent().getRouter().navTo('so_edit', {
+        salesOrderId: sSalesOrderId
+      });
     },
 
     onDeletePress: function () {

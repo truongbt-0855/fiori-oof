@@ -8,8 +8,9 @@ sap.ui.define([
   'sap/ui/core/format/DateFormat',
   'sap/ui/model/Filter',
   'sap/ui/model/FilterOperator',
-  '../utils/Config'
-], (Controller, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config) => {
+  '../utils/Config',
+  './mixin/FileUploadMixin'
+], (Controller, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, FileUploadMixin) => {
   'use strict';
 
   return Controller.extend('com.internal.oof.controller.CreateSO', {
@@ -594,19 +595,10 @@ sap.ui.define([
         throw new Error('Invalid API response');
       }
 
-      // Transform API data to UI model format
-      const aMaterials = oData.products.map(item => ({
-        materialID: item.name,
-        materialDescription: item.description,
-        unitPrice: Math.floor(Math.random() * 1000) + 50, // Random price vì API không có
-        availability: 'Available',
-        availableQuantity: Math.floor(Math.random() * 200) + 10 // Random stock
-      }));
-
       // Set model to dialog
       if (this._oMaterialDialog) {
-        const oMaterialModel = new JSONModel(aMaterials);
-        this._oMaterialDialog.setModel(oMaterialModel, 'materials');
+        const oMaterialModel = new JSONModel(oData.products);
+        this._oMaterialDialog.setModel(oMaterialModel, 'material');
       }
     },
 
@@ -616,7 +608,7 @@ sap.ui.define([
       // Fallback to empty array
       if (this._oMaterialDialog) {
         const oMaterialModel = new JSONModel([]);
-        this._oMaterialDialog.setModel(oMaterialModel, 'materials');
+        this._oMaterialDialog.setModel(oMaterialModel, 'material');
       }
     },
 
@@ -637,34 +629,52 @@ sap.ui.define([
       }
     },
 
-    onSelectDialogConfirm: function(oEvent) {
+    onValueHelpOkPress: function(oEvent) {
       const aSelectedItems = oEvent.getParameter('selectedItems');
       if (aSelectedItems && aSelectedItems.length > 0) {
         const oSelectedItem = aSelectedItems[0];
-        const oContext = oSelectedItem.getBindingContext('materials');
+        const oContext = oSelectedItem.getBindingContext('material');
         const oSelectedMaterial = oContext.getObject();
 
-        // Set value directly into input field
-        this._oCurrentMaterialInput.setValue(oSelectedMaterial.materialID);
-
-        // Trigger change event to update model
-        this._oCurrentMaterialInput.fireChange({
-          value: oSelectedMaterial.materialID
-        });
-
-        // Load UoM and Plant for selected material
+        // Get line item context
         const oInputContext = this._oCurrentMaterialInput.getBindingContext();
         if (oInputContext) {
-          this._loadUoMForMaterial(oInputContext, oSelectedMaterial.materialID);
-          this._loadPlantForMaterial(oInputContext, oSelectedMaterial.materialID);
+          const oModel = this.getView().getModel();
+          const sPath = oInputContext.getPath();
+
+          // Update line item model with selected material
+          oModel.setProperty(`${sPath}/materialID`, oSelectedMaterial.name);
+          oModel.setProperty(`${sPath}/materialDescription`, oSelectedMaterial.description || '');
+
+          // Clear validation state
+          oModel.setProperty(`${sPath}/materialIDState`, ValueState.None);
+          oModel.setProperty(`${sPath}/materialIDStateText`, '');
+
+          // Load UoM and Plant for selected material
+          this._loadUoMForMaterial(oInputContext, oSelectedMaterial.name);
+          this._loadPlantForMaterial(oInputContext, oSelectedMaterial.name);
+
+          // Recalculate totals
+          this._calculateTotals();
         }
 
-        // Recalculate price
-        this._calculateTotalPrice();
         this._validateForm();
 
-        MessageToast.show(`Material selected: ${ oSelectedMaterial.materialID}`);
+        MessageToast.show(`Material selected: ${oSelectedMaterial.name}`);
       }
+    },
+
+    onValueHelpCancelPress: function() {
+      // Dialog closes automatically
+    },
+
+    onMaterialSearch: function(oEvent) {
+      const sValue = oEvent.getParameter('value');
+      this._filterMaterials(sValue);
+    },
+
+    onMaterialDialogUpdateFinished: function() {
+      // Can add lazy loading logic here if needed
     },
 
     onSelectDialogCancel: function() {
@@ -1230,42 +1240,8 @@ sap.ui.define([
         currency: '',
         netAmount: 0,
         lineItems: [],
-        attachedFiles: [],
         selectedLineItemIndex: -1,
         attachedFiles: []
-      });
-    },
-
-    _convertAttachmentsToFiles: async function(attachments) {
-      const aFiles = [];
-
-      if (!attachments || attachments.length === 0) {
-        return aFiles;
-      }
-
-      for (const attachment of attachments) {
-        const base64Content = await this._convertFileToBase64(attachment.file);
-        aFiles.push({
-          fileName: attachment.fileName,
-          file: base64Content
-        });
-      }
-
-      return aFiles;
-    },
-
-    _convertFileToBase64: function(fileObject) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function() {
-          // Remove data:*/*;base64, prefix to get only base64 string
-          const base64Data = reader.result.split(',')[1];
-          resolve(base64Data);
-        };
-        reader.onerror = function(error) {
-          reject(error);
-        };
-        reader.readAsDataURL(fileObject);
       });
     },
 
@@ -1278,7 +1254,7 @@ sap.ui.define([
       const aSoldToPartyList = oModel.getProperty('/soldToPartyList') || [];
 
       // Only load data if list is empty (not loaded yet)
-      if (aSoldToPartyList.length === 0) {
+      if (!aSoldToPartyList.length) {
         const oComboBox = this.byId('idSoldToComboBox');
         oComboBox.close();
 
@@ -1315,11 +1291,9 @@ sap.ui.define([
         oComboBox.open();
 
       } catch (oError) {
-        console.error(oError);
-
         // Hide loading
         this.getView().setBusy(false);
-        MessageBox.error('Failed to load Sold-to Party data');
+        MessageBox.error('Failed to load Sold-to Party data:', oError.message);
 
         // Set empty array as fallback
         oModel.setProperty('/soldToPartyList', []);
@@ -1432,82 +1406,29 @@ sap.ui.define([
     },
 
     onFileUploaderChange: function(oEvent) {
-      const oFileUploader = oEvent.getSource();
-      const oModel = this.getView().getModel();
-      let aAttachedFiles = oModel.getProperty('/attachedFiles') || []; // Existing attached files
-
-      const oFiles = oEvent.getParameter('files'); // All selected files
-      const MAX_FILES = 5;
-
-      if (!oFiles) {
-        return;
-      }
-
-      // Check maximum files limit
-      if (oFiles.length + (this.getView().getModel().getProperty('/attachedFiles') || []).length > MAX_FILES) {
-        MessageBox.warning(`"Maximum ${MAX_FILES} files allowed. Please remove some files first."`);
-        oFileUploader.clear();
-
-        return;
-      }
-
-      // Check file size (50MB = 50 * 1024 * 1024 bytes)
-      const MAX_SIZE = 50 * 1024 * 1024; // 50MB
-      for (let i = 0; i < oFiles.length; i++) {
-        if (oFiles[i].size > MAX_SIZE) {
-          MessageBox.error(`File "${oFiles[i].name}" exceeds the 50MB size limit. Please choose a smaller file.`);
-          oFileUploader.clear();
-
-          return;
-        }
-      }
-
-      // Check duplicate file names with existing attachments
-      const aFiles = Array.from(oFiles);
-      const hasDuplicate = aFiles.some(file => {
-        return aAttachedFiles.some(attachedFile => attachedFile.fileName === file.name);
+      // Use mixin function for file upload handling
+      FileUploadMixin.handleFileUploaderChange(oEvent, {
+        model: this.getView().getModel(),
+        propertyPath: '/attachedFiles',
+        maxFiles: 5,
+        maxSize: 50 * 1024 * 1024, // 50MB
+        useSimpleFormat: false // Use detailed format with fileSize, fileType, etc.
       });
-
-      if (hasDuplicate) {
-        MessageBox.warning('A file with this name already exists. Please choose a different file.');
-        oFileUploader.clear();
-
-        return;
-      }
-
-      const formattedFiles = this._formatFiles(aFiles);
-
-      aAttachedFiles = aAttachedFiles.concat(formattedFiles);
-      oModel.setProperty('/attachedFiles', aAttachedFiles);
-
-      // Clear file uploader for next selection
-      oFileUploader.clear();
-
-      const fileNames = this._joinFileNames(aAttachedFiles);
-      MessageToast.show(`Files "${fileNames}" added successfully`);
     },
 
     onDeleteAttachmentPress: function(oEvent) {
-      const oItem = oEvent.getSource().getParent().getParent();
-      const oContext = oItem.getBindingContext();
-      const oFileData = oContext.getObject();
-      const oModel = this.getView().getModel();
-      const aAttachedFiles = oModel.getProperty('/attachedFiles');
-
-      MessageBox.confirm(`Are you sure you want to remove "${oFileData.fileName}"?`, {
-        onClose: function(oAction) {
-          if (oAction === MessageBox.Action.OK) {
-            // Find and remove file
-            const iIndex = aAttachedFiles.findIndex(file => file.id === oFileData.id);
-
-            if (iIndex >= 0) {
-              aAttachedFiles.splice(iIndex, 1);
-              oModel.setProperty('/attachedFiles', aAttachedFiles);
-              MessageToast.show('File removed successfully');
-            }
-          }
-        }
+      // Use mixin function for delete attachment handling
+      FileUploadMixin.handleDeleteAttachment(oEvent, {
+        model: this.getView().getModel(),
+        propertyPath: '/attachedFiles',
+        fileNameProperty: 'fileName',
+        idProperty: 'id'
       });
+    },
+
+    _convertAttachmentsToFiles: async function(attachments) {
+      // Use mixin function for converting attachments
+      return await FileUploadMixin.convertAttachmentsToFiles(attachments, true);
     },
 
     _formatFileSize: function(bytes) {

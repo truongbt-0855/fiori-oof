@@ -2,21 +2,23 @@
     xmlns="sap.m"
     xmlns:core="sap.ui.core">
     <SelectDialog
+        id="shipToPartyDialog"
         title="Select Ship-to Party"
-        items="{shipToParty>/}"
+        noDataText="No data available"
+        growing="true"
+        growingThreshold="15"
+        busyIndicatorDelay="0"
+        multiSelect="true"
+        search=".onShipToPartySearch"
         confirm=".onValueHelpOkPress"
         cancel=".onValueHelpCancelPress"
-        search=".onShipToPartySearch"
-        liveChange=".onShipToPartySearch"
         updateFinished=".onShipToDialogUpdateFinished"
-        multiSelect="true"
-        growing="true"
-        growingThreshold="15">
-        <items>
-            <StandardListItem
-                title="{shipToParty>name}"
-                description="{shipToParty>description}"
-                type="Active"/>
-        </items>
+        items="{
+            path: 'shipToParty>/'
+        }">
+        <StandardListItem
+            title="{shipToParty>name}"
+            description="{shipToParty>description}"
+            type="Active"/>
     </SelectDialog>
 </core:FragmentDefinition>
