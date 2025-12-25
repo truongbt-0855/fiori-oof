@@ -1005,13 +1005,32 @@ sap.ui.define([
         const sServiceUrl = oODataModel.getServiceUrl();
         const sUrl = `${sServiceUrl}SalesOrders(${sSalesOrderId})`;
 
+        // Fetch CSRF token first (required for BTP deployment)
+        const tokenResponse = await fetch(sServiceUrl, {
+          method: 'HEAD',
+          headers: {
+            'X-CSRF-Token': 'Fetch'
+          },
+          credentials: 'include'
+        });
+
+        const sCsrfToken = tokenResponse.headers.get('X-CSRF-Token');
+
+        const oHeaders = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        };
+
+        // Add CSRF token if available
+        if (sCsrfToken) {
+          oHeaders['X-CSRF-Token'] = sCsrfToken;
+        }
+
         const response = await fetch(sUrl, {
           method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(oPayload)
+          headers: oHeaders,
+          body: JSON.stringify(oPayload),
+          credentials: 'include' // Include cookies for authentication
         });
 
         if (!response.ok) {
@@ -1120,6 +1139,30 @@ sap.ui.define([
     },
 
     /**
+     * Filter items to only include specified fields
+     * @param {Array} aItems - Array of items to filter
+     * @param {Array} aFields - Array of field names to include
+     * @returns {Array} Filtered array with only specified fields plus ID
+     * @private
+     */
+    _filterItemsByFields: function(aItems, aFields) {
+      return (aItems || []).map(item => {
+        const oFilteredItem = {};
+        aFields.forEach(sField => {
+          if (item[sField] !== undefined) {
+            oFilteredItem[sField] = item[sField];
+          }
+        });
+        // Keep ID for comparison
+        if (item.ID) {
+          oFilteredItem.ID = item.ID;
+        }
+
+        return oFilteredItem;
+      });
+    },
+
+    /**
      * Get changed fields between current data and original data
      * @param {object} oCurrentData - Current data from editModel
      * @param {object} oOriginalData - Original data from _oOriginalData
@@ -1154,8 +1197,18 @@ sap.ui.define([
       });
 
       // Compare line items (_Items)
-      const aCurrentItems = oCurrentData._Items || [];
-      const aOriginalItems = oOriginalData._Items || [];
+      const aItemFields = [
+        'Product',
+        'RequestedQuantity',
+        'RequestedQuantityUnit',
+        'UnitPrice',
+        'NetAmount',
+        'Plant',
+        'StorageLocation'
+      ];
+
+      const aCurrentItems = this._filterItemsByFields(oCurrentData._Items, aItemFields);
+      const aOriginalItems = this._filterItemsByFields(oOriginalData._Items, aItemFields);
 
       if (JSON.stringify(aCurrentItems) !== JSON.stringify(aOriginalItems)) {
         oChanges._Items = [];
@@ -1168,21 +1221,10 @@ sap.ui.define([
 
           if (!bExists && oOriginalItem.ID) {
             return;
-            // oChanges._Items.deleted.push(oOriginalItem);
           }
         });
 
         // Find new items (no ID) and modified items
-        const aItemFields = [
-          'Product',
-          'RequestedQuantity',
-          'RequestedQuantityUnit',
-          'UnitPrice',
-          'NetAmount',
-          'Plant',
-          'StorageLocation'
-        ];
-
         aCurrentItems.forEach((oCurrentItem) => {
           if (!oCurrentItem.ID) {
             // New item without ID - only include specified fields
