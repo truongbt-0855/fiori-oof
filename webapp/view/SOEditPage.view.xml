@@ -79,8 +79,8 @@
             id="idSoldToInput"
             value="{editModel>/SoldToPartyText}"
             placeholder="{i18n>soldToPlaceholder}"
-            valueState="{editModel>/soldToState}"
-            valueStateText="{editModel>/soldToStateText}"
+            valueState="{editModel>/SoldToPartyState}"
+            valueStateText="{editModel>/SoldToPartyStateText}"
             valueHelpRequest="onSoldToValueHelpRequest"
             change="onSoldToInputChange"
             showValueHelp="true"
@@ -94,8 +94,8 @@
             id="idShipToInput"
             value="{editModel>/ShipToPartyText}"
             placeholder="{i18n>shipToPlaceholder}"
-            valueState="{editModel>/shipToState}"
-            valueStateText="{editModel>/shipToStateText}"
+            valueState="{editModel>/PurchaseOrderByShipToPartyState}"
+            valueStateText="{editModel>/PurchaseOrderByShipToPartyStateText}"
             valueHelpRequest="onShipToValueHelpRequest"
             change="onShipToInputChange"
             showValueHelp="true"
@@ -135,8 +135,8 @@
             id="idIncotermsInput"
             placeholder="{i18n>incotermsPlaceholder}"
             value="{editModel>/IncotermsText}"
-            valueState="{editModel>/incotermsState}"
-            valueStateText="{editModel>/incotermsStateText}"
+            valueState="{editModel>/IncotermsClassificationState}"
+            valueStateText="{editModel>/IncotermsClassificationStateText}"
             valueHelpRequest="onIncotermsValueHelpRequest"
             change="onIncotermsInputChange"
             showValueHelp="true"
@@ -219,7 +219,7 @@
             <cells>
               <!-- Material -->
               <Input
-                value="{editModel>Product}"
+                value="{editModel>ProductText}"
                 placeholder="{i18n>materialIdPlaceholder}"
                 valueHelpRequest="onMaterialValueHelpRequest"
                 change="onMaterialInputChange"
@@ -240,7 +240,7 @@
               
               <!-- UoM -->
               <Input
-                value="{editModel>RequestedQuantityUnit}"
+                value="{editModel>RequestedQuantityUnitText}"
                 placeholder="{i18n>uomPlaceholder}"
                 valueHelpRequest="onUomValueHelpRequest"
                 change="onLineItemUomInputChange"
@@ -263,7 +263,7 @@
               
               <!-- Plant -->
               <Input
-                value="{editModel>Plant}"
+                value="{editModel>PlantText}"
                 placeholder="{i18n>plantPlaceholder}"
                 valueHelpRequest="onPlantValueHelpRequest"
                 change="onLineItemPlantInputChange"
@@ -276,7 +276,7 @@
               
               <!-- Storage Location -->
               <Input
-                value="{editModel>StorageLocation}"
+                value="{editModel>StorageLocationText}"
                 placeholder="{i18n>storageLocationPlaceholder}"
                 valueHelpRequest="onStorageLocationValueHelpRequest"
                 change="onLineItemStorageLocationInputChange"

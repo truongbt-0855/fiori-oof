@@ -60,37 +60,29 @@
           
            <!-- Sold-to Customer -->
           <Label text="{i18n>soldToLabel}" required="true" />
-          <ComboBox
-            id="idSoldToComboBox"
+          <Input
+            id="idSoldToInput"
+            value="{/SoldToPartyText}"
             placeholder="{i18n>soldToPlaceholder}"
-            selectedKey="{/soldToParty}"
-            items="{/soldToPartyList}"
-            valueState="{/soldToState}"
-            valueStateText="{/soldToStateText}"
-            selectionChange="onSoldToComboBoxSelectionChange"
-            loadItems="onSoldToComboBoxOpen"
-            showSecondaryValues="true"
+            valueState="{/SoldToPartyState}"
+            valueStateText="{/SoldToPartyStateText}"
+            showValueHelp="true"
+            valueHelpRequest="onSoldToPartyValueHelpRequest"
             required="true"
-          >
-            <core:Item key="{name}" text="{name} - {description}" />
-          </ComboBox>
+          />
           
           <!-- Ship-to Customer -->
           <Label text="{i18n>shipToLabel}" required="true" />
-          <ComboBox
-            id="idShipToComboBox"
+          <Input
+            id="idShipToInput"
+            value="{/ShipToPartyText}"
             placeholder="{i18n>shipToPlaceholder}"
-            selectedKey="{/shipToParty}"
-            items="{/shipToPartyList}"
-            valueState="{/shipToState}"
-            valueStateText="{/shipToStateText}"
-            selectionChange="onShipToComboBoxSelectionChange"
-            loadItems="onShipToComboBoxOpen"
-            showSecondaryValues="true"
+            valueState="{/PurchaseOrderByShipToPartyState}"
+            valueStateText="{/PurchaseOrderByShipToPartyStateText}"
+            showValueHelp="true"
+            valueHelpRequest="onShipToPartyValueHelpRequest"
             required="true"
-          >
-            <core:Item key="{name}" text="{name} - {description}" />
-          </ComboBox>
+          />
 
           <!-- PO Number -->
           <Label text="{i18n>poNumberLabel}" required="true" />
@@ -120,20 +112,16 @@
 
           <!-- Incoterms -->
           <Label text="{i18n>incotermsLabel}" required="true" />
-          <ComboBox
-            id="idIncotermsComboBox"
+          <Input
+            id="idIncotermsInput"
+            value="{/IncotermsText}"
             placeholder="{i18n>incotermsPlaceholder}"
-            selectedKey="{/incoterms}"
-            items="{/incotermsList}"
-            valueState="{/incotermsState}"
-            valueStateText="{/incotermsStateText}"
-            loadItems="onIncotermsComboBoxOpen"
-            selectionChange="onIncotermsComboBoxSelectionChange"
-            showSecondaryValues="true"
+            valueState="{/IncotermsClassificationState}"
+            valueStateText="{/IncotermsClassificationStateText}"
+            showValueHelp="true"
+            valueHelpRequest="onIncotermsValueHelpRequest"
             required="true"
-          >
-            <core:Item key="{name}" text="{name} - {description}" />
-          </ComboBox>
+          />
 
         </f:content>
       </f:SimpleForm>
@@ -196,7 +184,7 @@
             <cells>
               <!-- Material -->
               <Input
-                value="{materialID}"
+                value="{ProductText}"
                 placeholder="{i18n>materialIdPlaceholder}"
                 valueHelpRequest="onMaterialValueHelpRequest"
                 showValueHelp="true"
@@ -215,18 +203,15 @@
               />
               
               <!-- UoM -->
-              <ComboBox
-                selectedKey="{uom}"
-                items="{uomList}"
+              <Input
+                value="{RequestedQuantityUnitText}"
                 placeholder="{i18n>uomPlaceholder}"
-                selectionChange="onLineItemUoMChange"
+                valueHelpRequest="onUomValueHelpRequest"
+                showValueHelp="true"
                 valueState="{uomState}"
                 valueStateText="{uomStateText}"
-                busy="{uomLoading}"
                 enabled="{= !!${materialID} }"
-              >
-                <core:Item key="{name}" text="{name} - {description}" />
-              </ComboBox>
+              />
               
               <!-- Price -->
               <Input
@@ -239,32 +224,26 @@
               />
               
               <!-- Plant -->
-              <ComboBox
-                selectedKey="{plant}"
-                items="{plantsList}"
+              <Input
+                value="{PlantText}"
                 placeholder="{i18n>plantPlaceholder}"
-                selectionChange="onLineItemPlantChange"
+                valueHelpRequest="onPlantValueHelpRequest"
+                showValueHelp="true"
                 valueState="{plantState}"
                 valueStateText="{plantStateText}"
-                busy="{plantLoading}"
                 enabled="{= !!${materialID} }"
-              >
-                <core:Item key="{name}" text="{name} - {description}" />
-              </ComboBox>
+              />
               
               <!-- Storage Location -->
-              <ComboBox
-                selectedKey="{storageLocation}"
-                items="{storageLocations}"
+              <Input
+                value="{StorageLocationText}"
                 placeholder="{i18n>storageLocationPlaceholder}"
-                selectionChange="onLineItemStorageLocationChange"
+                valueHelpRequest="onStorageLocationValueHelpRequest"
+                showValueHelp="true"
                 valueState="{storageLocationState}"
                 valueStateText="{storageLocationStateText}"
-                busy="{storageLocationLoading}"
                 enabled="{= !!${plant} }"
-              >
-                <core:Item key="{name}" text="{name} - {description}" />
-              </ComboBox>
+              />
               
               <!-- Total -->
               <ObjectNumber

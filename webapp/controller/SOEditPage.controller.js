@@ -37,12 +37,15 @@ sap.ui.define([
         Status: '',
         Title: '',
         Description: '',
+        soldToParty: '',
         SoldToParty: '',
         SoldToPartyText: '',
+        shipToParty: '',
         PurchaseOrderByShipToParty: '',
         ShipToPartyText: '',
         PurchaseOrderByCustomer: '',
         RequestedDeliveryDate: '',
+        incoterms: '',
         IncotermsClassification: '',
         PaymentMethod: '',
         TransactionCurrency: '',
@@ -123,16 +126,16 @@ sap.ui.define([
         titleStateText: '',
         descriptionState: ValueState.None,
         descriptionStateText: '',
-        soldToState: ValueState.None,
-        soldToStateText: '',
-        shipToState: ValueState.None,
-        shipToStateText: '',
+        SoldToPartyState: ValueState.None,
+        SoldToPartyStateText: '',
+        PurchaseOrderByShipToPartyState: ValueState.None,
+        PurchaseOrderByShipToPartyStateText: '',
         poNumberState: ValueState.None,
         poNumberStateText: '',
         requestDeliveryDateState: ValueState.None,
         requestDeliveryDateStateText: '',
-        incotermsState: ValueState.None,
-        incotermsStateText: ''
+        IncotermsClassificationState: ValueState.None,
+        IncotermsClassificationStateText: ''
       });
 
       this.getView().setModel(oModel, 'editModel');
@@ -156,6 +159,11 @@ sap.ui.define([
         oEditModel.setData({
           ...oEditModel.getData(),
           ...oData,
+          // Sync API properties (uppercase) to UI properties (lowercase)
+          // According to API schema (db/schema.cds):
+          soldToParty: oData.SoldToParty || '',
+          shipToParty: oData.PurchaseOrderByShipToParty || '',
+          incoterms: oData.IncotermsClassification || '',
           totalItems: oData._Items ? oData._Items.length : 0
         });
 
@@ -186,6 +194,11 @@ sap.ui.define([
         oEditModel.setData({
           ...oEditModel.getData(),
           ...oData,
+          // Sync API properties (uppercase) to UI properties (lowercase)
+          // According to API schema (db/schema.cds):
+          soldToParty: oData.SoldToParty || '',
+          shipToParty: oData.PurchaseOrderByShipToParty || '',
+          incoterms: oData.IncotermsClassification || '',
           totalItems: oData._Items ? oData._Items.length : 0
         });
 
@@ -253,7 +266,7 @@ sap.ui.define([
         oEditModel.setProperty('/SoldToPartyText', '');
       }
 
-      this._handleHeaderFieldChange(oEvent, '/soldToState', '/soldToStateText', 'Sold-to Party is required');
+      this._handleHeaderFieldChange(oEvent, '/SoldToPartyState', '/SoldToPartyStateText', 'Sold-to Party is required');
     },
 
     onSoldToValueHelpRequest: function() {
@@ -285,7 +298,7 @@ sap.ui.define([
         oEditModel.setProperty('/ShipToPartyText', '');
       }
 
-      this._handleHeaderFieldChange(oEvent, '/shipToState', '/shipToStateText', 'Ship-to Party is required');
+      this._handleHeaderFieldChange(oEvent, '/PurchaseOrderByShipToPartyState', '/PurchaseOrderByShipToPartyStateText', 'Ship-to Party is required');
     },
 
     onShipToValueHelpRequest: function() {
@@ -364,7 +377,7 @@ sap.ui.define([
     },
 
     onIncotermsInputChange: function(oEvent) {
-      this._handleHeaderFieldChange(oEvent, '/incotermsState', '/incotermsStateText', 'Incoterms is required');
+      this._handleHeaderFieldChange(oEvent, '/IncotermsClassificationState', '/IncotermsClassificationStateText', 'Incoterms is required');
     },
 
     onIncotermsValueHelpRequest: function() {
@@ -372,11 +385,19 @@ sap.ui.define([
     },
 
     onIncotermsSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'incoterms', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'incoterms');
     },
 
     onIncotermsDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'incoterms');
+    },
+
+    _onIncotermsDialogConfirm: function(oEvent) {
+      ValueHelpMixin.handleValueHelpConfirm.call(this, oEvent, 'incoterms', false);
+    },
+
+    _onIncotermsDialogClose: function() {
+      ValueHelpMixin.handleValueHelpCancel.call(this, 'incoterms');
     },
 
     onPaymentMethodInputChange: function(oEvent) {
@@ -412,24 +433,54 @@ sap.ui.define([
 
       // Load selected items if they exist (for edit mode)
       if (sSoldToParty) {
-        ValueHelpMixin.loadSelectedItem.call(this, 'soldToParty', sSoldToParty);
+        ValueHelpMixin.loadSelectedItems.call(this, 'soldToParty', [sSoldToParty]);
       }
 
       if (sShipToParty) {
-        ValueHelpMixin.loadSelectedItem.call(this, 'shipToParty', sShipToParty);
+        ValueHelpMixin.loadSelectedItems.call(this, 'shipToParty', [sShipToParty]);
       }
 
       if (sIncoterms) {
-        ValueHelpMixin.loadSelectedItem.call(this, 'incoterms', sIncoterms);
+        ValueHelpMixin.loadSelectedItems.call(this, 'incoterms', [sIncoterms]);
       }
 
-      if (sPaymentMethod) {
-        ValueHelpMixin.loadSelectedItem.call(this, 'paymentMethod', sPaymentMethod);
-      }
+      // if (sPaymentMethod) {
+      //   ValueHelpMixin.loadSelectedItems.call(this, 'paymentMethod', [sPaymentMethod]);
+      // }
 
-      if (sPaymentMethod) {
-        ValueHelpMixin.loadSelectedItem.call(this, 'paymentMethod', sPaymentMethod);
-      }
+      // Initial load of master data lists for item fields
+      const aLineItems = oEditModel.getProperty('/_Items') || [];
+      const aMaterialValues = [];
+      const aUoMValues = [];
+      const aPlantValues = [];
+      const aStorageLocationValues = [];
+
+      aLineItems.forEach((oItem) => {
+        const sMaterial = oItem.Product;
+        if (sMaterial) {
+          aMaterialValues.push(sMaterial);
+        }
+
+        const sUoM = oItem.RequestedQuantityUnit;
+        if (sUoM) {
+          aUoMValues.push(sUoM);
+        }
+
+        const sPlant = oItem.Plant;
+        if (sPlant) {
+          aPlantValues.push(sPlant);
+        }
+
+        const sStorageLocation = oItem.StorageLocation;
+        if (sStorageLocation) {
+          aStorageLocationValues.push(sStorageLocation);
+        }
+      });
+
+      ValueHelpMixin.loadSelectedItems.call(this, 'material', aMaterialValues, { Language: 'EN' });
+      ValueHelpMixin.loadSelectedItems.call(this, 'uom', aUoMValues, { Language: 'EN' });
+      ValueHelpMixin.loadSelectedItems.call(this, 'plant', aPlantValues);
+      ValueHelpMixin.loadSelectedItems.call(this, 'storageLocation', aStorageLocationValues);
     },
 
     // Line item handlers
@@ -455,15 +506,18 @@ sap.ui.define([
       const oNewLineItem = {
         itemNumber: (aLineItems.length + 1) * 10,
         materialID: '',
-        materialDescription: '',
+        ProductText: '',
         quantity: '',
         uom: '',
+        RequestedQuantityUnitText: '',
         uomList: [],
         uomLoading: false,
         unitPrice: 0,
         totalPrice: 0,
         plant: '',
+        PlantText: '',
         storageLocation: '',
+        StorageLocationText: '',
         currency: '',
 
         // Storage locations for selected plant
@@ -532,7 +586,6 @@ sap.ui.define([
 
       if (!sValue || sValue.trim() === '') {
         oEditModel.setProperty(`${sPath}/materialID`, '');
-        oEditModel.setProperty(`${sPath}/materialDescription`, '');
         oEditModel.setProperty(`${sPath}/materialIDState`, ValueState.Error);
         oEditModel.setProperty(`${sPath}/materialIDStateText`, 'Material is required');
 
@@ -554,7 +607,7 @@ sap.ui.define([
     },
 
     onMaterialSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'material', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'material');
     },
 
     onMaterialDialogUpdateFinished: function(oEvent) {
@@ -768,12 +821,12 @@ sap.ui.define([
 
       this._validateField(oEditModel, '/Title', '/titleState', '/titleStateText', 'Title is required');
       this._validateField(oEditModel, '/PurchaseOrderByCustomer', '/poNumberState', '/poNumberStateText', 'PO Number is required');
-      this._validateField(oEditModel, '/SoldToParty', '/soldToState', '/soldToStateText', 'Sold-to Party is required');
-      this._validateField(oEditModel, '/PurchaseOrderByShipToParty', '/shipToState', '/shipToStateText', 'Ship-to Party is required');
+      this._validateField(oEditModel, '/SoldToParty', '/SoldToPartyState', '/SoldToPartyStateText', 'Sold-to Party is required');
+      this._validateField(oEditModel, '/PurchaseOrderByShipToParty', '/PurchaseOrderByShipToPartyState', '/PurchaseOrderByShipToPartyStateText', 'Ship-to Party is required');
       this._validateField(oEditModel, '/RequestedDeliveryDate', '/requestDeliveryDateState', '/requestDeliveryDateStateText', 'Delivery date is required');
-      this._validateField(oEditModel, '/IncotermsClassification', '/incotermsState', '/incotermsStateText', 'Incoterms is required');
+      this._validateField(oEditModel, '/IncotermsClassification', '/IncotermsClassificationState', '/IncotermsClassificationStateText', 'Incoterms is required');
 
-      let bFormValid = ['/titleState', '/poNumberState', '/soldToState', '/shipToState', '/requestDeliveryDateState', '/incotermsState']
+      let bFormValid = ['/titleState', '/poNumberState', '/SoldToPartyState', '/PurchaseOrderByShipToPartyState', '/requestDeliveryDateState', '/IncotermsClassificationState']
         .every(statePath => oEditModel.getProperty(statePath) !== ValueState.Error);
       // Validate all line items
       if (bFormValid) {
@@ -843,6 +896,7 @@ sap.ui.define([
         { field: 'Product', stateName: 'materialID', message: 'Material is required', check: (v) => !v },
         { field: 'RequestedQuantity', stateName: 'quantity', message: 'Valid quantity is required', check: (v) => !v || isNaN(parseFloat(v)) || parseFloat(v) <= 0 },
         { field: 'RequestedQuantityUnit', stateName: 'uom', message: 'Unit of measure is required', check: (v) => !v },
+        { field: 'UnitPrice', stateName: 'price', message: 'Valid price is required', check: (v) => !v || isNaN(parseFloat(v)) || parseFloat(v) <= 0 },
         { field: 'Plant', stateName: 'plant', message: 'Plant is required', check: (v) => !v },
         { field: 'StorageLocation', stateName: 'storageLocation', message: 'Storage location is required', check: (v) => !v }
       ];
@@ -944,7 +998,19 @@ sap.ui.define([
     _prepareUpdatePayload: async function(oChangedFields) {
       const oPayload = {};
 
-      // Copy simple header fields
+      // Sync UI properties (lowercase) to API properties (uppercase)
+      // According to API schema (db/schema.cds):
+      if (oChangedFields.soldToParty !== undefined) {
+        oPayload.SoldToParty = oChangedFields.soldToParty;
+      }
+      if (oChangedFields.shipToParty !== undefined) {
+        oPayload.PurchaseOrderByShipToParty = oChangedFields.shipToParty;
+      }
+      if (oChangedFields.incoterms !== undefined) {
+        oPayload.IncotermsClassification = oChangedFields.incoterms;
+      }
+
+      // Copy remaining API fields (uppercase only - lowercase already synced above)
       const aSimpleFields = [
         'Title',
         'Description',
@@ -1172,7 +1238,7 @@ sap.ui.define([
     _getChangedFields: function(oCurrentData, oOriginalData) {
       const oChanges = {};
 
-      // Compare simple fields (header fields)
+      // Compare simple fields (header fields) - API properties only (uppercase)
       const aSimpleFields = [
         'Title',
         'Description',

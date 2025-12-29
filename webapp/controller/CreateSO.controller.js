@@ -9,8 +9,9 @@ sap.ui.define([
   'sap/ui/model/Filter',
   'sap/ui/model/FilterOperator',
   '../utils/Config',
+  './mixin/ValueHelpMixin',
   './mixin/FileUploadMixin'
-], (Controller, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, FileUploadMixin) => {
+], (Controller, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin) => {
   'use strict';
 
   return Controller.extend('com.internal.oof.controller.CreateSO', {
@@ -19,6 +20,9 @@ sap.ui.define([
 
       // Initialize form data model
       this._initializeModel();
+
+      // Initialize value help config from mixin
+      ValueHelpMixin.initValueHelpConfig.call(this);
 
       // Set minimum delivery date to today
       this._setMinimumDeliveryDate();
@@ -29,12 +33,14 @@ sap.ui.define([
         // Header Information
         title: '',
         description: '',
-        soldToParty: '',
-        shipToParty: '',
-        soldToPartyList: [],
+        SoldToParty: '',
+        SoldToPartyText: '',
+        PurchaseOrderByShipToParty: '',
+        ShipToPartyText: '',
         poNumber: '',
         requestDeliveryDate: '',
-        incoterms: '',
+        IncotermsClassification: '',
+        IncotermsText: '',
 
         // Line Items
         lineItems: [],
@@ -49,11 +55,48 @@ sap.ui.define([
         // Attachments
         attachedFiles: [],
 
-        // Master Data
-        customers: [],
+        // Value Help Lists with Pagination
+        soldToPartyList: [],
+        soldToCurrentPage: 1,
+        soldToPageSize: 20,
+        soldToHasMore: true,
+        soldToLoading: false,
+
+        shipToPartyList: [],
+        shipToCurrentPage: 1,
+        shipToPageSize: 20,
+        shipToHasMore: true,
+        shipToLoading: false,
+
         incotermsList: [],
+        incotermsCurrentPage: 1,
+        incotermsPageSize: 20,
+        incotermsHasMore: true,
+        incotermsLoading: false,
+
+        materialList: [],
+        materialCurrentPage: 1,
+        materialPageSize: 20,
+        materialHasMore: true,
+        materialLoading: false,
+
         uomList: [],
-        plantsList: [],
+        uomCurrentPage: 1,
+        uomPageSize: 20,
+        uomHasMore: true,
+        uomLoading: false,
+
+        plantList: [],
+        plantCurrentPage: 1,
+        plantPageSize: 20,
+        plantHasMore: true,
+        plantLoading: false,
+
+        storageLocationList: [],
+        storageLocationCurrentPage: 1,
+        storageLocationPageSize: 20,
+        storageLocationHasMore: true,
+        storageLocationLoading: false,
 
         // Form Validation
         formValid: false,
@@ -64,18 +107,19 @@ sap.ui.define([
         titleStateText: '',
         descriptionState: ValueState.None,
         descriptionStateText: '',
-        soldToState: ValueState.None,
-        soldToStateText: '',
-        shipToState: ValueState.None,
-        shipToStateText: '',
+        SoldToPartyState: ValueState.None,
+        SoldToPartyStateText: '',
+        PurchaseOrderByShipToPartyState: ValueState.None,
+        PurchaseOrderByShipToPartyStateText: '',
         poNumberState: ValueState.None,
         poNumberStateText: '',
         requestDeliveryDateState: ValueState.None,
         requestDeliveryDateStateText: '',
-        incotermsState: ValueState.None,
-        incotermsStateText: ''
+        IncotermsClassificationState: ValueState.None,
+        IncotermsClassificationStateText: ''
       });
 
+      this.getView().setModel(oModel, 'editModel');
       this.getView().setModel(oModel);
     },
 
@@ -100,55 +144,63 @@ sap.ui.define([
       const sSelectedKey = oEvent.getParameter('selectedItem').getKey();
       const oModel = this.getView().getModel();
 
-      oModel.setProperty('/soldToParty', sSelectedKey);
-      oModel.setProperty('/soldToState', ValueState.None);
-      oModel.setProperty('/soldToStateText', '');
+      oModel.setProperty('/SoldToParty', sSelectedKey);
+      oModel.setProperty('/SoldToPartyState', ValueState.None);
+      oModel.setProperty('/SoldToPartyStateText', '');
 
       this._validateForm();
       MessageToast.show(`Customer selected: ${ sSelectedKey}`);
     },
 
-    onSoldToComboBoxSelectionChange: async function(oEvent) {
-      const sSelectedKey = oEvent.getParameter('selectedItem').getKey();
+    // Sold-to Party Value Help
+    onSoldToPartyValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
+    },
+
+    _onSoldToDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
+    },
+
+    _onSoldToDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'soldToParty');
+    },
+
+    _onSoldToDialogConfirm: async function(oEvent) {
+      const aSelectedItems = oEvent.getParameter('selectedItems');
+      if (!aSelectedItems || aSelectedItems.length === 0) {
+        return;
+      }
+
+      const oConfig = this._valueHelpConfig['soldToParty'];
+      const oSelectedItem = aSelectedItems[0];
+      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
+      const oData = oContext.getObject();
       const oModel = this.getView().getModel();
 
-      oModel.setProperty('/soldToParty', sSelectedKey);
-      oModel.setProperty('/soldToState', ValueState.None);
-      oModel.setProperty('/soldToStateText', '');
+      // Set API property according to schema (db/schema.cds)
+      oModel.setProperty('/SoldToParty', oData.name);
+      oModel.setProperty('/SoldToPartyText', `${oData.name} - ${oData.description}`);
+      oModel.setProperty('/SoldToPartyState', ValueState.None);
+      oModel.setProperty('/SoldToPartyStateText', '');
+
+      // Clear search keyword
+      this._soldToSearchKeyword = null;
+
+      // Load currency based on selected Sold-to Party
+      if (oData.name) {
+        await this._setCurrencyBasedOnSoldTo(oData.name);
+      }
 
       this._validateForm();
-      MessageToast.show(`Sold-to customer selected: ${ sSelectedKey}`);
+    },
 
-      // Set Currency based on Sold-to Party
-      await this._setCurrencyBasedOnSoldTo(sSelectedKey);
+    _onSoldToDialogClose: function() {
+      ValueHelpMixin.handleValueHelpCancel.call(this, 'soldToParty');
     },
 
     _setCurrencyBasedOnSoldTo: async function(sSoldToParty) {
-      try {
-        const aCurrencies = await this._loadCurrenciesBasedOnSoldTo(sSoldToParty);
-
-        const oModel = this.getView().getModel();
-
-        // Set currency from API response
-        if (aCurrencies && aCurrencies.length) {
-          // Use first currency from the list
-          const sCurrency = aCurrencies[0].name;
-          oModel.setProperty('/currency', sCurrency);
-
-          return;
-        }
-
-        // Fallback to empty currency
-        oModel.setProperty('/currency', '');
-      } catch (error) {
-        // Fallback to empty currency on error
-        const oModel = this.getView().getModel();
-        oModel.setProperty('/currency', '');
-      }
-    },
-
-    _loadCurrenciesBasedOnSoldTo: async function(sSoldToParty) {
       const oODataModel = this.getOwnerComponent().getModel('transactionCurrencyOData');
+      const oModel = this.getView().getModel();
 
       try {
         const oOperation = oODataModel.bindContext('/loadTransactionCurrency(...)');
@@ -158,7 +210,14 @@ sap.ui.define([
 
         const oResult = oOperation.getBoundContext().getObject();
 
-        if (oResult && oResult.transCurrencies) {
+        if (oResult && oResult.transCurrencies && oResult.transCurrencies.length > 0) {
+          // Set the first currency as default
+          const oFirstCurrency = oResult.transCurrencies[0];
+          oModel.setProperty('/currency', oFirstCurrency.name);
+
+          // Optionally store the full list for future use
+          oModel.setProperty('/currencyList', oResult.transCurrencies);
+
           return oResult.transCurrencies;
         }
 
@@ -170,16 +229,45 @@ sap.ui.define([
       }
     },
 
-    onShipToComboBoxSelectionChange: function(oEvent) {
-      const sSelectedKey = oEvent.getParameter('selectedItem').getKey();
+    // Ship-to Party Value Help
+    onShipToPartyValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'shipToParty');
+    },
+
+    _onShipToDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'shipToParty');
+    },
+
+    _onShipToDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'shipToParty');
+    },
+
+    _onShipToDialogConfirm: function(oEvent) {
+      const aSelectedItems = oEvent.getParameter('selectedItems');
+      if (!aSelectedItems || aSelectedItems.length === 0) {
+        return;
+      }
+
+      const oConfig = this._valueHelpConfig['shipToParty'];
+      const oSelectedItem = aSelectedItems[0];
+      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
+      const oData = oContext.getObject();
       const oModel = this.getView().getModel();
 
-      oModel.setProperty('/shipToParty', sSelectedKey);
-      oModel.setProperty('/shipToState', ValueState.None);
-      oModel.setProperty('/shipToStateText', '');
+      // Set API property according to schema (db/schema.cds)
+      oModel.setProperty('/PurchaseOrderByShipToParty', oData.name);
+      oModel.setProperty('/ShipToPartyText', `${oData.name} - ${oData.description}`);
+      oModel.setProperty('/PurchaseOrderByShipToPartyState', ValueState.None);
+      oModel.setProperty('/PurchaseOrderByShipToPartyStateText', '');
+
+      // Clear search keyword
+      this._shipToSearchKeyword = null;
 
       this._validateForm();
-      MessageToast.show(`Ship-to customer selected: ${ sSelectedKey}`);
+    },
+
+    _onShipToDialogClose: function() {
+      ValueHelpMixin.handleValueHelpCancel.call(this, 'shipToParty');
     },
 
     onPONumberInputChange: function() {
@@ -192,16 +280,45 @@ sap.ui.define([
       this._validateForm();
     },
 
-    onIncotermsComboBoxSelectionChange: function(oEvent) {
-      const sSelectedKey = oEvent.getParameter('selectedItem').getKey();
+    // Incoterms Value Help
+    onIncotermsValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'incoterms');
+    },
+
+    _onIncotermsDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'incoterms');
+    },
+
+    _onIncotermsDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'incoterms');
+    },
+
+    _onIncotermsDialogConfirm: function(oEvent) {
+      const aSelectedItems = oEvent.getParameter('selectedItems');
+      if (!aSelectedItems || aSelectedItems.length === 0) {
+        return;
+      }
+
+      const oConfig = this._valueHelpConfig['incoterms'];
+      const oSelectedItem = aSelectedItems[0];
+      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
+      const oData = oContext.getObject();
       const oModel = this.getView().getModel();
 
-      oModel.setProperty('/incoterms', sSelectedKey);
-      oModel.setProperty('/incotermsState', ValueState.None);
-      oModel.setProperty('/incotermsStateText', '');
+      // Set API property according to schema (db/schema.cds)
+      oModel.setProperty('/IncotermsClassification', oData.name);
+      oModel.setProperty('/IncotermsText', `${oData.name} - ${oData.description}`);
+      oModel.setProperty('/IncotermsClassificationState', ValueState.None);
+      oModel.setProperty('/IncotermsClassificationStateText', '');
+
+      // Clear search keyword
+      this._incotermsSearchKeyword = null;
 
       this._validateForm();
-      MessageToast.show(`Incoterms selected: ${ sSelectedKey}`);
+    },
+
+    _onIncotermsDialogClose: function() {
+      ValueHelpMixin.handleValueHelpCancel.call(this, 'incoterms');
     },
 
     // Line Items Management
@@ -211,16 +328,23 @@ sap.ui.define([
 
       const oNewLineItem = {
         itemNumber: (aLineItems.length + 1) * 10,
+        Product: '',
+        ProductText: '',
         materialID: '',
         materialDescription: '',
+        RequestedQuantity: '',
         quantity: '',
-        uom: '',
+        RequestedQuantityUnit: '',
+        RequestedQuantityUnitText: '',
         uomList: [],
         uomLoading: false,
+        UnitPrice: 0,
         unitPrice: 0,
         totalPrice: 0,
-        plant: '',
-        storageLocation: '',
+        Plant: '',
+        PlantText: '',
+        StorageLocation: '',
+        StorageLocationText: '',
         currency: '',
 
         // Storage locations for selected plant
@@ -357,11 +481,11 @@ sap.ui.define([
       const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
 
-      const fQuantity = parseFloat(oModel.getProperty(`${sPath }/quantity`)) || 0;
-      const fUnitPrice = parseFloat(oModel.getProperty(`${sPath }/unitPrice`)) || 0;
+      const fQuantity = parseFloat(oModel.getProperty(`${sPath}/quantity`)) || 0;
+      const fUnitPrice = parseFloat(oModel.getProperty(`${sPath}/unitPrice`)) || 0;
       const fTotal = fQuantity * fUnitPrice;
 
-      oModel.setProperty(`${sPath }/totalPrice`, fTotal.toFixed(2));
+      oModel.setProperty(`${sPath}/totalPrice`, fTotal.toFixed(2));
     },
 
     _loadUoMForMaterial: async function(oContext, sMaterialID) {
@@ -370,7 +494,7 @@ sap.ui.define([
       const oODataModel = this.getOwnerComponent().getModel('uomOData');
 
       // Set loading state - disable UoM field
-      oModel.setProperty(`${sPath }/uomLoading`, true);
+      oModel.setProperty(`${sPath}/uomLoading`, true);
 
       try {
         const oOperation = oODataModel.bindContext('/loadUom(...)');
@@ -380,38 +504,37 @@ sap.ui.define([
 
         const oResult = oOperation.getBoundContext().getObject();
 
-        if (oResult && oResult.uom && oResult.uom.length > 0) {
+        if (oResult && oResult.uoms && oResult.uoms.length > 0) {
           // Set entire UoM list to line item
-          oModel.setProperty(`${sPath }/uomList`, oResult.uom);
+          oModel.setProperty(`${sPath}/uomList`, oResult.uoms);
 
           // Auto-select first UoM
-          const oUomData = oResult.uom[0];
+          const oUomData = oResult.uoms[0];
 
-          // Set selected UoM with name
-          oModel.setProperty(`${sPath }/uom`, oUomData.name);
+          // Set selected UoM with name and text
+          oModel.setProperty(`${sPath}/RequestedQuantityUnit`, oUomData.name);
+          oModel.setProperty(`${sPath}/RequestedQuantityUnitText`, `${oUomData.name} - ${oUomData.description}`);
 
           // Clear validation state
-          oModel.setProperty(`${sPath }/uomState`, ValueState.None);
-          oModel.setProperty(`${sPath }/uomStateText`, '');
+          oModel.setProperty(`${sPath}/uomState`, ValueState.None);
+          oModel.setProperty(`${sPath}/uomStateText`, '');
         } else {
           // Fallback to default
           const aDefaultUom = [];
-          oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
-          oModel.setProperty(`${sPath }/uom`, '');
+          oModel.setProperty(`${sPath}/uomList`, aDefaultUom);
         }
 
         // Clear loading state - enable UoM field
-        oModel.setProperty(`${sPath }/uomLoading`, false);
+        oModel.setProperty(`${sPath}/uomLoading`, false);
       } catch (oError) {
         console.error('Error loading UoM:', oError);
 
         // Fallback to default
         const aDefaultUom = [];
-        oModel.setProperty(`${sPath }/uomList`, aDefaultUom);
-        oModel.setProperty(`${sPath }/uom`, '');
+        oModel.setProperty(`${sPath}/uomList`, aDefaultUom);
 
         // Clear loading state - enable UoM field
-        oModel.setProperty(`${sPath }/uomLoading`, false);
+        oModel.setProperty(`${sPath}/uomLoading`, false);
 
         MessageToast.show('Failed to load UoM, using default value');
       }
@@ -423,7 +546,7 @@ sap.ui.define([
       const oODataModel = this.getOwnerComponent().getModel('plantOData');
 
       // Set loading state
-      oModel.setProperty(`${sPath }/plantLoading`, true);
+      oModel.setProperty(`${sPath}/plantLoading`, true);
 
       try {
         const oOperation = oODataModel.bindContext('/loadPlant(...)');
@@ -435,36 +558,35 @@ sap.ui.define([
 
         if (oResult && oResult.plants && oResult.plants.length > 0) {
           // Set plants list to line item
-          oModel.setProperty(`${sPath }/plantsList`, oResult.plants);
+          oModel.setProperty(`${sPath}/plantsList`, oResult.plants);
 
           // Auto-select first plant
           const oFirstPlant = oResult.plants[0];
-          oModel.setProperty(`${sPath }/plant`, oFirstPlant.name);
+          oModel.setProperty(`${sPath}/Plant`, oFirstPlant.name);
+          oModel.setProperty(`${sPath}/PlantText`, `${oFirstPlant.name} - ${oFirstPlant.description}`);
 
           // Clear validation state
-          oModel.setProperty(`${sPath }/plantState`, ValueState.None);
-          oModel.setProperty(`${sPath }/plantStateText`, '');
+          oModel.setProperty(`${sPath}/plantState`, ValueState.None);
+          oModel.setProperty(`${sPath}/plantStateText`, '');
 
           // Load storage locations for the first plant
           await this._loadStorageLocationsForPlant(oContext, oFirstPlant.name);
 
         } else {
           // Fallback to empty
-          oModel.setProperty(`${sPath }/plantsList`, []);
-          oModel.setProperty(`${sPath }/plant`, '');
+          oModel.setProperty(`${sPath}/plantsList`, []);
         }
 
         // Clear loading state
-        oModel.setProperty(`${sPath }/plantLoading`, false);
+        oModel.setProperty(`${sPath}/plantLoading`, false);
       } catch (oError) {
         console.error('Error loading plants:', oError);
 
         // Fallback to empty
-        oModel.setProperty(`${sPath }/plantsList`, []);
-        oModel.setProperty(`${sPath }/plant`, '');
+        oModel.setProperty(`${sPath}/plantsList`, []);
 
         // Clear loading state
-        oModel.setProperty(`${sPath }/plantLoading`, false);
+        oModel.setProperty(`${sPath}/plantLoading`, false);
 
         MessageToast.show('Failed to load plants');
       }
@@ -476,7 +598,7 @@ sap.ui.define([
       const oODataModel = this.getOwnerComponent().getModel('storageLocationOData');
 
       // Set loading state
-      oModel.setProperty(`${sPath }/storageLocationLoading`, true);
+      oModel.setProperty(`${sPath}/storageLocationLoading`, true);
 
       try {
         const oOperation = oODataModel.bindContext('/loadStorageLocations(...)');
@@ -487,33 +609,32 @@ sap.ui.define([
         const oResult = oOperation.getBoundContext().getObject();
 
         if (oResult && oResult.storageLocations && oResult.storageLocations.length) {
-          // Set plants list to line item
-          oModel.setProperty(`${sPath }/storageLocations`, oResult.storageLocations);
+          // Set storage locations list to line item
+          oModel.setProperty(`${sPath}/storageLocations`, oResult.storageLocations);
 
-          // Auto-select first plant
-          const oFirstPlant = oResult.storageLocations[0];
-          oModel.setProperty(`${sPath }/storageLocation`, oFirstPlant.name);
+          // Auto-select first storage location
+          const oFirstLocation = oResult.storageLocations[0];
+          oModel.setProperty(`${sPath}/StorageLocation`, oFirstLocation.name);
+          oModel.setProperty(`${sPath}/StorageLocationText`, `${oFirstLocation.name} - ${oFirstLocation.description}`);
 
           // Clear validation state
-          oModel.setProperty(`${sPath }/storageLocationState`, ValueState.None);
-          oModel.setProperty(`${sPath }/storageLocationStateText`, '');
+          oModel.setProperty(`${sPath}/storageLocationState`, ValueState.None);
+          oModel.setProperty(`${sPath}/storageLocationStateText`, '');
         } else {
           // Fallback to empty
-          oModel.setProperty(`${sPath }/storageLocations`, []);
-          oModel.setProperty(`${sPath }/storageLocation`, '');
+          oModel.setProperty(`${sPath}/storageLocations`, []);
         }
 
         // Clear loading state
-        oModel.setProperty(`${sPath }/storageLocationLoading`, false);
+        oModel.setProperty(`${sPath}/storageLocationLoading`, false);
       } catch (oError) {
         console.error('Error loading storage locations:', oError);
 
         // Fallback to empty
-        oModel.setProperty(`${sPath }/storageLocations`, []);
-        oModel.setProperty(`${sPath }/storageLocation`, '');
+        oModel.setProperty(`${sPath}/storageLocations`, []);
 
         // Clear loading state
-        oModel.setProperty(`${sPath }/storageLocationLoading`, false);
+        oModel.setProperty(`${sPath}/storageLocationLoading`, false);
 
         MessageToast.show('Failed to load storage locations');
       }
@@ -545,254 +666,178 @@ sap.ui.define([
       MessageToast.show(`File selected: ${ sFileName}`);
     },
 
+    // Material Value Help for Line Items
     onMaterialValueHelpRequest: function(oEvent) {
-      // Save reference to input field focus click
-      this._oCurrentMaterialInput = oEvent.getSource();
-      // Open material value help dialog
-      this._openMaterialValueHelp();
+      this._currentLineItemContext = oEvent.getSource().getBindingContext();
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'material', { Language: 'EN' });
     },
 
-    _openMaterialValueHelp: function() {
-      if (!this._oMaterialDialog) {
-        Fragment.load({
-          id: this.getView().getId(),
-          name: 'com.internal.oof.fragment.MaterialValueHelp',
-          controller: this
-        }).then(function(oDialog) {
-          this._oMaterialDialog = oDialog;
-          this.getView().addDependent(this._oMaterialDialog);
-          this._loadMaterialData();
-          this._oMaterialDialog.open();
-        }.bind(this));
-      } else {
-        // Check if dialog already has data
-        const oMaterialModel = this._oMaterialDialog.getModel('materials');
-        if (!oMaterialModel || !oMaterialModel.getData() || oMaterialModel.getData().length === 0) {
-          // No data yet, load it
-          this._loadMaterialData();
-        }
-        this._oMaterialDialog.open();
-      }
+    _onMaterialDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'material');
     },
 
-    _loadMaterialData: function() {
-      if (!this._oMaterialDialog) {return;}
-
-      this._oMaterialDialog.setBusy(true);
-
-      this._callMaterialAPI()
-        .then(this._processMaterialData.bind(this))
-        .catch(this._handleMaterialError.bind(this))
-        .finally(() => {
-          if (this._oMaterialDialog) {
-            this._oMaterialDialog.setBusy(false);
-          }
-        });
+    _onMaterialDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'material');
     },
 
-    _processMaterialData: function(oData) {
-      if (!oData || !oData.products) {
-        throw new Error('Invalid API response');
+    // UoM Value Help for Line Items
+    onUomValueHelpRequest: function(oEvent) {
+      const oSource = oEvent.getSource();
+      this._currentLineItemContext = oSource.getBindingContext();
+
+      const oModel = this.getView().getModel();
+      const sPath = this._currentLineItemContext.getPath();
+      const sMaterial = oModel.getProperty(`${sPath}/materialID`);
+
+      if (!sMaterial) {
+        MessageToast.show('Please select a material first');
+
+        return;
       }
 
-      // Set model to dialog
-      if (this._oMaterialDialog) {
-        const oMaterialModel = new JSONModel(oData.products);
-        this._oMaterialDialog.setModel(oMaterialModel, 'material');
-      }
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'uom', { Material: sMaterial, Language: 'EN' });
     },
 
-    _handleMaterialError: function() {
-      MessageToast.show('Failed to load materials from server');
-
-      // Fallback to empty array
-      if (this._oMaterialDialog) {
-        const oMaterialModel = new JSONModel([]);
-        this._oMaterialDialog.setModel(oMaterialModel, 'material');
-      }
+    _onUomDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'uom');
     },
 
-    _callMaterialAPI: async function() {
-      const oODataModel = this.getOwnerComponent().getModel('materialOData');
-
-      try {
-        const oOperation = oODataModel.bindContext('/loadMaterial(...)');
-
-        await oOperation.execute();
-
-        const oResult = oOperation.getBoundContext().getObject();
-
-        return oResult;
-      } catch (oError) {
-        console.error('Error loading materials:', oError);
-        throw oError;
-      }
+    _onUomDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'uom');
     },
 
+    // Plant Value Help for Line Items
+    onPlantValueHelpRequest: function(oEvent) {
+      const oSource = oEvent.getSource();
+      this._currentLineItemContext = oSource.getBindingContext();
+
+      const oModel = this.getView().getModel();
+      const sPath = this._currentLineItemContext.getPath();
+      const sMaterial = oModel.getProperty(`${sPath}/materialID`);
+
+      if (!sMaterial) {
+        MessageToast.show('Please select a material first');
+
+        return;
+      }
+
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'plant', { Material: sMaterial });
+    },
+
+    _onPlantDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'plant');
+    },
+
+    _onPlantDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'plant');
+    },
+
+    // Storage Location Value Help for Line Items
+    onStorageLocationValueHelpRequest: function(oEvent) {
+      const oSource = oEvent.getSource();
+      this._currentLineItemContext = oSource.getBindingContext();
+
+      const oModel = this.getView().getModel();
+      const sPath = this._currentLineItemContext.getPath();
+      const sPlant = oModel.getProperty(`${sPath}/Plant`);
+
+      if (!sPlant) {
+        MessageToast.show('Please select a plant first');
+
+        return;
+      }
+
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'storageLocation', { Plant: sPlant });
+    },
+
+    _onStorageLocationDialogSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'storageLocation');
+    },
+
+    _onStorageLocationDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'storageLocation');
+    },
+
+    // Generic Value Help handlers for line items
     onValueHelpOkPress: function(oEvent) {
-      const aSelectedItems = oEvent.getParameter('selectedItems');
-      if (aSelectedItems && aSelectedItems.length > 0) {
-        const oSelectedItem = aSelectedItems[0];
-        const oContext = oSelectedItem.getBindingContext('material');
-        const oSelectedMaterial = oContext.getObject();
+      const oDialog = oEvent.getSource();
+      const sConfigKey = oDialog.data('configKey');
 
-        // Get line item context
-        const oInputContext = this._oCurrentMaterialInput.getBindingContext();
-        if (oInputContext) {
+      if (['material', 'uom', 'plant', 'storageLocation'].includes(sConfigKey)) {
+        const oSelectedItem = oEvent.getParameter('selectedItems')?.[0];
+        if (oSelectedItem && this._currentLineItemContext) {
+          const oConfig = this._valueHelpConfig[sConfigKey];
+          const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
+          const oData = oContext.getObject();
           const oModel = this.getView().getModel();
-          const sPath = oInputContext.getPath();
+          const sPath = this._currentLineItemContext.getPath();
 
-          // Update line item model with selected material
-          oModel.setProperty(`${sPath}/materialID`, oSelectedMaterial.name);
-          oModel.setProperty(`${sPath}/materialDescription`, oSelectedMaterial.description || '');
+          // Set value and text
+          oModel.setProperty(`${sPath}/${oConfig.valueProperty}`, oData.name);
+          oModel.setProperty(`${sPath}/${oConfig.textProperty}`, `${oData.name} - ${oData.description}`);
+          oModel.setProperty(`${sPath}/${oConfig.stateProperty}`, ValueState.None);
+          oModel.setProperty(`${sPath}/${oConfig.stateTextProperty}`, '');
 
-          // Clear validation state
-          oModel.setProperty(`${sPath}/materialIDState`, ValueState.None);
-          oModel.setProperty(`${sPath}/materialIDStateText`, '');
-
-          // Load UoM and Plant for selected material
-          this._loadUoMForMaterial(oInputContext, oSelectedMaterial.name);
-          this._loadPlantForMaterial(oInputContext, oSelectedMaterial.name);
-
-          // Recalculate totals
-          this._calculateTotals();
-        }
-
-        this._validateForm();
-
-        MessageToast.show(`Material selected: ${oSelectedMaterial.name}`);
-      }
-    },
-
-    onValueHelpCancelPress: function() {
-      // Dialog closes automatically
-    },
-
-    onMaterialSearch: function(oEvent) {
-      const sValue = oEvent.getParameter('value');
-      this._filterMaterials(sValue);
-    },
-
-    onMaterialDialogUpdateFinished: function() {
-      // Can add lazy loading logic here if needed
-    },
-
-    onSelectDialogCancel: function() {
-      // Dialog closes automatically
-    },
-
-    onSelectDialogSearch: function(oEvent) {
-      const sValue = oEvent.getParameter('value');
-      this._filterMaterials(sValue);
-    },
-
-    onSelectDialogLiveChange: function(oEvent) {
-      const sValue = oEvent.getParameter('value');
-      this._filterMaterials(sValue);
-    },
-
-    _filterMaterials: function(sValue) {
-      if (this._oMaterialDialog) {
-        const oBinding = this._oMaterialDialog.getBinding('items');
-        if (oBinding) {
-          const aFilters = [];
-          if (sValue) {
-            aFilters.push(new Filter('materialID', FilterOperator.Contains, sValue));
-            aFilters.push(new Filter('materialDescription', FilterOperator.Contains, sValue));
-            const oOrFilter = new Filter({
-              filters: aFilters,
-              and: false
-            });
-            oBinding.filter([oOrFilter]);
-          } else {
-            oBinding.filter([]);
+          // Load dependent data for material selection
+          if (sConfigKey === 'material') {
+            oModel.setProperty(`${sPath}/materialID`, oData.name);
+            oModel.setProperty(`${sPath}/materialDescription`, oData.description);
+            this._loadUoMForMaterial(this._currentLineItemContext, oData.name);
+            this._loadPlantForMaterial(this._currentLineItemContext, oData.name);
+          } else if (sConfigKey === 'plant') {
+            this._loadStorageLocationsForPlant(this._currentLineItemContext, oData.name);
           }
+
+          this._currentLineItemContext = null;
+          this._validateForm();
+        }
+
+        this[this._valueHelpConfig[sConfigKey].searchKeywordRef] = null;
+      } else if (sConfigKey) {
+        ValueHelpMixin.handleValueHelpConfirm.call(this, oEvent, sConfigKey, false);
+      }
+    },
+
+    onValueHelpCancelPress: function(oEvent) {
+      const oDialog = oEvent.getSource();
+      const sConfigKey = oDialog.data('configKey');
+
+      if (sConfigKey) {
+        ValueHelpMixin.handleValueHelpCancel.call(this, sConfigKey);
+      }
+
+      this._currentLineItemContext = null;
+    },
+
+    /**
+     * Generic field validation helper
+     * @param {string} sFieldPath - Path to the field value in model
+     * @param {string} sStatePath - Path to the state property in model
+     * @param {string} sStateTextPath - Path to the state text property in model
+     * @param {function|Array} vValidators - Validator function or array of validators
+     *   Each validator should return {valid: boolean, message: string}
+     * @returns {boolean} - True if valid, false otherwise
+     */
+    _validateField: function(sFieldPath, sStatePath, sStateTextPath, vValidators) {
+      const oModel = this.getView().getModel();
+      const vValue = oModel.getProperty(sFieldPath);
+
+      const aValidators = Array.isArray(vValidators) ? vValidators : [vValidators];
+
+      for (const fnValidator of aValidators) {
+        const oResult = fnValidator(vValue);
+        if (!oResult.valid) {
+          oModel.setProperty(sStatePath, ValueState.Error);
+          oModel.setProperty(sStateTextPath, oResult.message);
+
+          return false;
         }
       }
-    },
 
-    onMaterialSelect: function(oEvent) {
-      const oSelectedItem = oEvent.getParameter('listItem');
-      const oContext = oSelectedItem.getBindingContext('materials');
-      const oSelectedMaterial = oContext.getObject();
+      oModel.setProperty(sStatePath, ValueState.None);
+      oModel.setProperty(sStateTextPath, '');
 
-      const oModel = this.getView().getModel();
-      oModel.setProperty('/materialID', oSelectedMaterial.materialID);
-      oModel.setProperty('/materialDescription', oSelectedMaterial.materialDescription);
-      oModel.setProperty('/unitPrice', oSelectedMaterial.unitPrice);
-
-      // Set availability status
-      this._setAvailabilityStatus(oSelectedMaterial);
-
-      // Clear validation state
-      oModel.setProperty('/materialIDState', ValueState.None);
-      oModel.setProperty('/materialIDStateText', '');
-
-      // Recalculate price
-      this._calculateTotalPrice();
-
-      this._oMaterialDialog.close();
-      this._validateForm();
-
-      MessageToast.show(`Material selected: ${ oSelectedMaterial.materialID}`);
-    },
-
-    onMaterialDialogCancel: function() {
-      this._oMaterialDialog.close();
-    },
-
-    _setAvailabilityStatus: function(oMaterial) {
-      const oModel = this.getView().getModel();
-
-      let sState, sIcon;
-      switch (oMaterial.availability) {
-      case 'Available':
-        sState = 'Success';
-        sIcon = 'sap-icon://accept';
-        break;
-      case 'Limited':
-        sState = 'Warning';
-        sIcon = 'sap-icon://warning';
-        break;
-      case 'Out of Stock':
-        sState = 'Error';
-        sIcon = 'sap-icon://decline';
-        break;
-      default:
-        sState = 'None';
-        sIcon = '';
-      }
-
-      oModel.setProperty('/availabilityText', `${oMaterial.availability } (${ oMaterial.availableQuantity } units)`);
-      oModel.setProperty('/availabilityState', sState);
-      oModel.setProperty('/availabilityIcon', sIcon);
-    },
-
-    _clearAvailabilityStatus: function() {
-      const oModel = this.getView().getModel();
-      oModel.setProperty('/availabilityText', '');
-      oModel.setProperty('/availabilityState', 'None');
-      oModel.setProperty('/availabilityIcon', '');
-    },
-
-    onQuantityInputChange: function() {
-      this._validateQuantity();
-      this._calculateTotalPrice();
-      this._validateForm();
-    },
-
-    onDeliveryDateDatePickerChange: function() {
-      this._validateDeliveryDate();
-      this._validateForm();
-    },
-
-    _calculateTotalPrice: function() {
-      const oModel = this.getView().getModel();
-      const fUnitPrice = parseFloat(oModel.getProperty('/unitPrice')) || 0;
-      const fQuantity = parseFloat(oModel.getProperty('/quantity')) || 0;
-      const fTotalPrice = fUnitPrice * fQuantity;
-
-      oModel.setProperty('/totalPrice', fTotalPrice.toFixed(2));
+      return true;
     },
 
     _validateForm: function() {
@@ -819,121 +864,71 @@ sap.ui.define([
     },
 
     _validateTitle: function() {
-      const oModel = this.getView().getModel();
-      const sTitle = oModel.getProperty('/title');
-      if (!sTitle) {
-        oModel.setProperty('/titleState', ValueState.Error);
-        oModel.setProperty('/titleStateText', 'Title is required');
-
-        return false;
-      }
-      oModel.setProperty('/titleState', ValueState.None);
-      oModel.setProperty('/titleStateText', '');
-
-      return true;
+      return this._validateField('/title', '/titleState', '/titleStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Title is required'
+        })
+      );
     },
 
     _validateSoldTo: function() {
-      const oModel = this.getView().getModel();
-      const sSoldTo = oModel.getProperty('/soldToParty');
-
-      if (!sSoldTo) {
-        oModel.setProperty('/soldToState', ValueState.Error);
-        oModel.setProperty('/soldToStateText', 'Sold-to customer is required');
-
-        return false;
-      }
-
-      oModel.setProperty('/soldToState', ValueState.None);
-      oModel.setProperty('/soldToStateText', '');
-
-      return true;
+      return this._validateField('/SoldToParty', '/SoldToPartyState', '/SoldToPartyStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Sold-to Party is required'
+        })
+      );
     },
 
     _validateShipTo: function() {
-      const oModel = this.getView().getModel();
-      const sShipTo = oModel.getProperty('/shipToParty');
-
-      if (!sShipTo) {
-        oModel.setProperty('/shipToState', ValueState.Error);
-        oModel.setProperty('/shipToStateText', 'Ship-to customer is required');
-
-        return false;
-      }
-
-      oModel.setProperty('/shipToState', ValueState.None);
-      oModel.setProperty('/shipToStateText', '');
-
-      return true;
+      return this._validateField('/PurchaseOrderByShipToParty', '/PurchaseOrderByShipToPartyState', '/PurchaseOrderByShipToPartyStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Ship-to Party is required'
+        })
+      );
     },
 
     _validatePONumber: function() {
-      const oModel = this.getView().getModel();
-      const sPONumber = oModel.getProperty('/poNumber');
-
-      if (!sPONumber) {
-        oModel.setProperty('/poNumberState', ValueState.Error);
-        oModel.setProperty('/poNumberStateText', 'PO Number is required');
-
-        return false;
-      }
-
-      if (sPONumber.length < 3) {
-        oModel.setProperty('/poNumberState', ValueState.Error);
-        oModel.setProperty('/poNumberStateText', 'PO Number must be at least 3 characters');
-
-        return false;
-      }
-
-      oModel.setProperty('/poNumberState', ValueState.None);
-      oModel.setProperty('/poNumberStateText', '');
-
-      return true;
+      return this._validateField('/poNumber', '/poNumberState', '/poNumberStateText', [
+        (value) => ({
+          valid: !!value,
+          message: 'PO Number is required'
+        }),
+        (value) => ({
+          valid: value.length >= 3,
+          message: 'PO Number must be at least 3 characters'
+        })
+      ]);
     },
 
     _validateRequestDeliveryDate: function() {
-      const oModel = this.getView().getModel();
-      const sDeliveryDate = oModel.getProperty('/requestDeliveryDate');
+      return this._validateField('/requestDeliveryDate', '/requestDeliveryDateState', '/requestDeliveryDateStateText', [
+        (value) => ({
+          valid: !!value,
+          message: 'Request delivery date is required'
+        }),
+        (value) => {
+          const oDeliveryDate = new Date(value);
+          const oToday = new Date();
+          oToday.setHours(0, 0, 0, 0);
 
-      if (!sDeliveryDate) {
-        oModel.setProperty('/requestDeliveryDateState', ValueState.Error);
-        oModel.setProperty('/requestDeliveryDateStateText', 'Request delivery date is required');
-
-        return false;
-      }
-
-      const oDeliveryDate = new Date(sDeliveryDate);
-      const oToday = new Date();
-      oToday.setHours(0, 0, 0, 0);
-
-      if (oDeliveryDate < oToday) {
-        oModel.setProperty('/requestDeliveryDateState', ValueState.Error);
-        oModel.setProperty('/requestDeliveryDateStateText', 'Delivery date cannot be in the past');
-
-        return false;
-      }
-
-      oModel.setProperty('/requestDeliveryDateState', ValueState.None);
-      oModel.setProperty('/requestDeliveryDateStateText', '');
-
-      return true;
+          return {
+            valid: oDeliveryDate >= oToday,
+            message: 'Delivery date cannot be in the past'
+          };
+        }
+      ]);
     },
 
     _validateIncoterms: function() {
-      const oModel = this.getView().getModel();
-      const sIncoterms = oModel.getProperty('/incoterms');
-
-      if (!sIncoterms) {
-        oModel.setProperty('/incotermsState', ValueState.Error);
-        oModel.setProperty('/incotermsStateText', 'Incoterms is required');
-
-        return false;
-      }
-
-      oModel.setProperty('/incotermsState', ValueState.None);
-      oModel.setProperty('/incotermsStateText', '');
-
-      return true;
+      return this._validateField('/IncotermsClassification', '/IncotermsClassificationState', '/IncotermsClassificationStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Incoterms is required'
+        })
+      );
     },
 
     _validateAllLineItems: function() {
@@ -959,88 +954,74 @@ sap.ui.define([
     },
 
     _validateLineItem: function(oContext) {
-      const oModel = this.getView().getModel();
       const sPath = oContext.getPath();
 
+      // Define line item field validators
+      const aFieldValidators = [
+        {
+          path: `${sPath}/materialID`,
+          statePath: `${sPath}/materialIDState`,
+          stateTextPath: `${sPath}/materialIDStateText`,
+          validator: (value) => ({
+            valid: !!value,
+            message: 'Material is required'
+          })
+        },
+        {
+          path: `${sPath}/quantity`,
+          statePath: `${sPath}/quantityState`,
+          stateTextPath: `${sPath}/quantityStateText`,
+          validator: (value) => {
+            const fQuantity = parseFloat(value);
+
+            return {
+              valid: value && !isNaN(fQuantity) && fQuantity > 0,
+              message: 'Valid quantity is required'
+            };
+          }
+        },
+        {
+          path: `${sPath}/RequestedQuantityUnit`,
+          statePath: `${sPath}/uomState`,
+          stateTextPath: `${sPath}/uomStateText`,
+          validator: (value) => ({
+            valid: !!value,
+            message: 'Unit of measure is required'
+          })
+        },
+        {
+          path: `${sPath}/Plant`,
+          statePath: `${sPath}/plantState`,
+          stateTextPath: `${sPath}/plantStateText`,
+          validator: (value) => ({
+            valid: !!value,
+            message: 'Plant is required'
+          })
+        },
+        {
+          path: `${sPath}/StorageLocation`,
+          statePath: `${sPath}/storageLocationState`,
+          stateTextPath: `${sPath}/storageLocationStateText`,
+          validator: (value) => ({
+            valid: !!value,
+            message: 'Storage location is required'
+          })
+        }
+      ];
+
       let bValid = true;
-
-      // Validate Material ID
-      const sMaterialID = oModel.getProperty(`${sPath }/materialID`);
-      if (!sMaterialID) {
-        oModel.setProperty(`${sPath }/materialIDState`, ValueState.Error);
-        oModel.setProperty(`${sPath }/materialIDStateText`, 'Material is required');
-        bValid = false;
-      } else {
-        oModel.setProperty(`${sPath }/materialIDState`, ValueState.None);
-        oModel.setProperty(`${sPath }/materialIDStateText`, '');
-      }
-
-      // Validate Quantity
-      const sQuantity = oModel.getProperty(`${sPath }/quantity`);
-      const fQuantity = parseFloat(sQuantity);
-      if (!sQuantity || isNaN(fQuantity) || fQuantity <= 0) {
-        oModel.setProperty(`${sPath }/quantityState`, ValueState.Error);
-        oModel.setProperty(`${sPath }/quantityStateText`, 'Valid quantity is required');
-        bValid = false;
-      } else {
-        oModel.setProperty(`${sPath }/quantityState`, ValueState.None);
-        oModel.setProperty(`${sPath }/quantityStateText`, '');
-      }
-
-      // Validate UoM
-      const sUoM = oModel.getProperty(`${sPath }/uom`);
-      if (!sUoM) {
-        oModel.setProperty(`${sPath }/uomState`, ValueState.Error);
-        oModel.setProperty(`${sPath }/uomStateText`, 'Unit of measure is required');
-        bValid = false;
-      } else {
-        oModel.setProperty(`${sPath }/uomState`, ValueState.None);
-        oModel.setProperty(`${sPath }/uomStateText`, '');
-      }
-
-      // Validate Plant
-      const sPlant = oModel.getProperty(`${sPath }/plant`);
-      if (!sPlant) {
-        oModel.setProperty(`${sPath }/plantState`, ValueState.Error);
-        oModel.setProperty(`${sPath }/plantStateText`, 'Plant is required');
-        bValid = false;
-      } else {
-        oModel.setProperty(`${sPath }/plantState`, ValueState.None);
-        oModel.setProperty(`${sPath }/plantStateText`, '');
-      }
-
-      // Validate Storage Location
-      const sStorageLocation = oModel.getProperty(`${sPath }/storageLocation`);
-      if (!sStorageLocation) {
-        oModel.setProperty(`${sPath }/storageLocationState`, ValueState.Error);
-        oModel.setProperty(`${sPath }/storageLocationStateText`, 'Storage location is required');
-        bValid = false;
-      } else {
-        oModel.setProperty(`${sPath }/storageLocationState`, ValueState.None);
-        oModel.setProperty(`${sPath }/storageLocationStateText`, '');
-      }
+      aFieldValidators.forEach(oFieldValidator => {
+        if (!this._validateField(
+          oFieldValidator.path,
+          oFieldValidator.statePath,
+          oFieldValidator.stateTextPath,
+          oFieldValidator.validator
+        )) {
+          bValid = false;
+        }
+      });
 
       return bValid;
-    },
-
-    _validateCustomerID: function() {
-      // Keep for backward compatibility
-      return this._validateSoldTo();
-    },
-
-    _validateMaterialID: function() {
-      // Keep for backward compatibility
-      return true;
-    },
-
-    _validateQuantity: function() {
-      // Keep for backward compatibility
-      return true;
-    },
-
-    _validateDeliveryDate: function() {
-      // Keep for backward compatibility
-      return this._validateRequestDeliveryDate();
     },
 
     onButtonCancelPress: function() {
@@ -1053,14 +1034,34 @@ sap.ui.define([
       });
     },
 
-    onButtonSavePress: function() {
-      if (this._validateForm()) {
-        this._saveSalesOrder();
+    onButtonSavePress: async function() {
+      if (!this._validateForm()) {
+        MessageToast.show('Please correct all validation errors before saving');
 
         return;
       }
 
-      MessageToast.show('Please correct all validation errors before saving');
+      try {
+        // Show loading
+        this.getView().setBusyIndicatorDelay(0);
+        this.getView().setBusy(true);
+
+        await this._saveSalesOrder();
+
+        // Hide loading
+        this.getView().setBusy(false);
+      } catch (error) {
+        // Hide loading
+        this.getView().setBusy(false);
+
+        // Parse error message
+        let sErrorMessage = 'Failed to save Sales Order';
+        if (error.message) {
+          sErrorMessage = error.message;
+        }
+
+        MessageBox.error(sErrorMessage);
+      }
     },
 
     _saveSalesOrder: async function(bSubmit = false) {
@@ -1076,21 +1077,23 @@ sap.ui.define([
         // Header Data
         Title: oData.title,
         Description: oData.description,
-        SoldToParty: oData.soldToParty,
-        PurchaseOrderByShipToParty: oData.shipToParty,
+        SoldToParty: oData.SoldToParty,
+        PurchaseOrderByShipToParty: oData.PurchaseOrderByShipToParty,
         PurchaseOrderByCustomer: oData.poNumber,
         RequestedDeliveryDate: oData.requestDeliveryDate,
-        IncotermsClassification: oData.incoterms,
+        IncotermsClassification: oData.IncotermsClassification,
         TransactionCurrency: oData.currency,
         TotalNetAmount: oData.netAmount,
+        // TODO: Update with actual sales area data
+        salesArea_ID: '0001-01-01',
         // Line Items
         _Items: oData.lineItems.map(item => ({
           Product: item.materialID,
           RequestedQuantity: item.quantity,
-          RequestedQuantityUnit: item.uom,
+          RequestedQuantityUnit: item.RequestedQuantityUnit,
           UnitPrice: item.unitPrice,
-          Plant: item.plant,
-          StorageLocation: item.storageLocation,
+          Plant: item.Plant,
+          StorageLocation: item.StorageLocation,
           NetAmount: item.totalPrice,
         })),
         // Files
@@ -1232,11 +1235,14 @@ sap.ui.define([
       oModel.setData({
         title: '',
         description: '',
-        soldToParty: '',
-        shipToParty: '',
+        SoldToParty: '',
+        SoldToPartyText: '',
+        PurchaseOrderByShipToParty: '',
+        ShipToPartyText: '',
         poNumber: '',
         requestDeliveryDate: '',
-        incoterms: '',
+        IncotermsClassification: '',
+        IncotermsText: '',
         currency: '',
         netAmount: 0,
         lineItems: [],
@@ -1486,3 +1492,4 @@ sap.ui.define([
 
   });
 });
+

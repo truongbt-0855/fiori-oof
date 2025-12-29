@@ -27,15 +27,18 @@ sap.ui.define([
           loadingProperty: 'soldToLoading',
           valueProperty: 'SoldToParty',
           textProperty: 'SoldToPartyText',
-          stateProperty: 'soldToState',
-          stateTextProperty: 'soldToStateText',
+          stateProperty: 'SoldToPartyState',
+          stateTextProperty: 'SoldToPartyStateText',
           dialogRef: '_soldToDialog',
           searchKeywordRef: '_soldToSearchKeyword',
           multiSelect: false,
           odataModel: 'soldToOData',
           odataFunction: '/loadSoldToParty(...)',
           odataParamName: 'SoldTo',
-          odataResultKey: 'soldToParty'
+          odataResultKey: 'soldToParty',
+          odataFunctionSearchValues: '/getSoldToByName(...)',
+          odataParamSearchValues: 'SoldTos',
+          listSelectedProperty: 'selectedSoldToParties'
         },
         shipToParty: {
           fragmentName: 'com.internal.oof.fragment.ShipToPartyValueHelp',
@@ -47,15 +50,18 @@ sap.ui.define([
           loadingProperty: 'shipToLoading',
           valueProperty: 'PurchaseOrderByShipToParty',
           textProperty: 'ShipToPartyText',
-          stateProperty: 'shipToState',
-          stateTextProperty: 'shipToStateText',
+          stateProperty: 'PurchaseOrderByShipToPartyState',
+          stateTextProperty: 'PurchaseOrderByShipToPartyStateText',
           dialogRef: '_shipToDialog',
           searchKeywordRef: '_shipToSearchKeyword',
           multiSelect: false,
           odataModel: 'shipToOData',
           odataFunction: '/loadShipToParty(...)',
           odataParamName: 'ShipTo',
-          odataResultKey: 'shipToParty'
+          odataResultKey: 'shipToParty',
+          odataFunctionSearchValues: '/getShipToByName(...)',
+          odataParamSearchValues: 'ShipTos',
+          listSelectedProperty: 'selectedShipToParties'
         },
         incoterms: {
           fragmentName: 'com.internal.oof.fragment.IncotermsValueHelp',
@@ -67,15 +73,18 @@ sap.ui.define([
           loadingProperty: 'incotermsLoading',
           valueProperty: 'IncotermsClassification',
           textProperty: 'IncotermsText',
-          stateProperty: 'incotermsState',
-          stateTextProperty: 'incotermsStateText',
+          stateProperty: 'IncotermsClassificationState',
+          stateTextProperty: 'IncotermsClassificationStateText',
           dialogRef: '_incotermsDialog',
           searchKeywordRef: '_incotermsSearchKeyword',
           multiSelect: false,
           odataModel: 'incotermsOData',
           odataFunction: '/loadIncotermsClassification(...)',
           odataParamName: 'Incoterm',
-          odataResultKey: 'incoterms'
+          odataResultKey: 'incoterms',
+          odataFunctionSearchValues: '/getIncotermsByName(...)',
+          odataParamSearchValues: 'Incoterms',
+          listSelectedProperty: 'selectedIncoterms'
         },
         paymentMethod: {
           fragmentName: 'com.internal.oof.fragment.PaymentMethodValueHelp',
@@ -114,8 +123,11 @@ sap.ui.define([
           multiSelect: false,
           odataModel: 'materialOData',
           odataFunction: '/loadMaterial(...)',
-          odataParamName: 'Material',
-          odataResultKey: 'products'
+          odataParamName: 'Product',
+          odataResultKey: 'products',
+          odataFunctionSearchValues: '/getMaterialByNames(...)',
+          odataParamSearchValues: 'Products',
+          listSelectedProperty: 'selectedMaterials'
         },
         uom: {
           fragmentName: 'com.internal.oof.fragment.UomValueHelp',
@@ -135,8 +147,11 @@ sap.ui.define([
           odataModel: 'uomOData',
           odataFunction: '/loadUom(...)',
           odataParamName: 'Uom',
-          odataResultKey: 'uom',
-          supportsSearch: false
+          odataResultKey: 'uoms',
+          supportsSearch: false,
+          odataFunctionSearchValues: '/getUoMByName(...)',
+          odataParamSearchValues: 'UoMs',
+          listSelectedProperty: 'selectedUoms'
         },
         plant: {
           fragmentName: 'com.internal.oof.fragment.PlantValueHelp',
@@ -156,7 +171,10 @@ sap.ui.define([
           odataModel: 'plantOData',
           odataFunction: '/loadPlant(...)',
           odataParamName: 'Plant',
-          odataResultKey: 'plants'
+          odataResultKey: 'plants',
+          odataFunctionSearchValues: '/getPlantByName(...)',
+          odataParamSearchValues: 'Plants',
+          listSelectedProperty: 'selectedPlants'
         },
         storageLocation: {
           fragmentName: 'com.internal.oof.fragment.StorageLocationValueHelp',
@@ -176,7 +194,10 @@ sap.ui.define([
           odataModel: 'storageLocationOData',
           odataFunction: '/loadStorageLocations(...)',
           odataParamName: 'StorageLocation',
-          odataResultKey: 'storageLocations'
+          odataResultKey: 'storageLocations',
+          odataFunctionSearchValues: '/getStorageByName(...)',
+          odataParamSearchValues: 'StorageLocations',
+          listSelectedProperty: 'selectedStorageLocations'
         }
       };
     },
@@ -430,35 +451,126 @@ sap.ui.define([
     /**
      * Load selected item (for edit mode)
      * @param {string} sConfigKey - Key from _valueHelpConfig
-     * @param {string} sItemValue - Value to search for
+     * @param {array} aItemValues - Values to search for
+     * @param {object} oAdditionalParams - Additional parameters for OData call (optional)
      */
-    loadSelectedItem: async function(sConfigKey, sItemValue) {
+    loadSelectedItems: async function(sConfigKey, aItemValues, oAdditionalParams) {
+      if (!aItemValues || aItemValues.length === 0) {
+        return;
+      }
+
       const oConfig = this._valueHelpConfig[sConfigKey];
       const oEditModel = this.getView().getModel('editModel');
-      const oODataModel = this.getOwnerComponent().getModel(oConfig.odataModel);
 
       try {
-        const oOperation = oODataModel.bindContext(oConfig.odataFunction);
-        oOperation.setParameter(oConfig.odataParamName, sItemValue);
-        oOperation.setParameter('CurrentPage', 1);
-        oOperation.setParameter('PageSize', 1);
+        // Fetch data from OData service
+        const aData = await ValueHelpMixin._fetchSelectedItemsData.call(this, sConfigKey, aItemValues, oAdditionalParams);
 
-        await oOperation.execute();
+        if (!aData || aData.length === 0) {
+          console.warn(`No data returned for ${sConfigKey}:`, aItemValues);
 
-        const oResult = oOperation.getBoundContext().getObject();
-        const aData = oResult[oConfig.odataResultKey] || [];
-
-        // Set item đã chọn vào list
-        oEditModel.setProperty(`/${oConfig.listProperty}`, aData);
-
-        // Set text cho Input
-        if (aData.length > 0) {
-          const oItem = aData[0];
-          oEditModel.setProperty(`/${oConfig.textProperty}`, `${oItem.name} - ${oItem.description}`);
+          return;
         }
+
+        // Store selected items in model
+        oEditModel.setProperty(`/${oConfig.listSelectedProperty}`, aData);
+
+        // Update text properties based on field type
+        ValueHelpMixin._updateSelectedItemsText.call(this, sConfigKey, aItemValues, aData, oConfig, oEditModel);
+
       } catch (oError) {
-        oEditModel.setProperty(`/${oConfig.listProperty}`, []);
+        console.error(`Error loading selected items for ${sConfigKey}:`, oError);
+        oEditModel.setProperty(`/${oConfig.listSelectedProperty}`, []);
       }
+    },
+
+    /**
+     * Fetch selected items data from OData service
+     * @private
+     */
+    _fetchSelectedItemsData: async function(sConfigKey, aItemValues, oAdditionalParams) {
+      const oConfig = this._valueHelpConfig[sConfigKey];
+      const oODataModel = this.getOwnerComponent().getModel(oConfig.odataModel);
+
+      const oOperation = oODataModel.bindContext(oConfig.odataFunctionSearchValues);
+      oOperation.setParameter(oConfig.odataParamSearchValues, aItemValues.join(','));
+
+      // Set additional parameters if provided
+      if (oAdditionalParams) {
+        Object.keys(oAdditionalParams).forEach(sKey => {
+          oOperation.setParameter(sKey, oAdditionalParams[sKey]);
+        });
+      }
+
+      await oOperation.execute();
+
+      const oResult = oOperation.getBoundContext().getObject();
+
+      return oResult[oConfig.odataResultKey] || [];
+    },
+
+    /**
+     * Update text properties for selected items
+     * @private
+     */
+    _updateSelectedItemsText: function(sConfigKey, aItemValues, aData, oConfig, oEditModel) {
+      // Handle header-level fields (soldToParty, shipToParty, incoterms)
+      if (['soldToParty', 'shipToParty', 'incoterms'].includes(sConfigKey)) {
+        ValueHelpMixin._setHeaderFieldText.call(this, aData, oConfig, oEditModel);
+
+        return;
+      }
+
+      // Handle line item fields (material, uom, plant, storageLocation)
+      if (['material', 'uom', 'plant', 'storageLocation'].includes(sConfigKey)) {
+        ValueHelpMixin._setLineItemFieldsText.call(this, sConfigKey, aItemValues, aData, oConfig, oEditModel);
+      }
+    },
+
+    /**
+     * Set text for header-level fields
+     * @private
+     */
+    _setHeaderFieldText: function(aData, oConfig, oEditModel) {
+      if (aData.length > 0) {
+        const oItem = aData[0];
+        const sText = `${oItem.name} - ${oItem.description}`;
+        oEditModel.setProperty(`/${oConfig.textProperty}`, sText);
+      }
+    },
+
+    /**
+     * Set text for line item fields
+     * @private
+     */
+    _setLineItemFieldsText: function(sConfigKey, aItemValues, aData, oConfig, oEditModel) {
+      const aItems = oEditModel.getProperty('/_Items');
+      if (!aItems || aItems.length === 0) {
+        return;
+      }
+
+      const valueField = oConfig.valueProperty;
+
+      aItems.forEach((oItem, i) => {
+        const sItemValue = oItem[valueField];
+
+        // Check if this item value is in the list of values we're loading
+        if (!aItemValues.includes(sItemValue)) {
+          return;
+        }
+
+        // Find matching data from API response
+        const oMatchedData = aData.find(d => d.name === sItemValue);
+        if (!oMatchedData) {
+          console.warn(`No matching data found for ${sConfigKey} value:`, sItemValue);
+
+          return;
+        }
+
+        // Set the text property with format "name - description"
+        const sText = `${oMatchedData.name} - ${oMatchedData.description}`;
+        oEditModel.setProperty(`/_Items/${i}/${oConfig.textProperty}`, sText);
+      });
     }
   };
 
