@@ -58,6 +58,22 @@
             showExceededText="true"
           />
           
+          <!-- Sales Area -->
+          <Label text="{i18n>salesAreaLabel}" required="true" />
+          <ComboBox
+            id="idSalesAreaComboBox"
+            placeholder="{i18n>salesAreaPlaceholder}"
+            selectedKey="{/salesArea_ID}"
+            valueState="{/salesAreaState}"
+            valueStateText="{/salesAreaStateText}"
+            change="onSalesAreaChange"
+            items="{
+              path: '/salesAreaList',
+              sorter: { path: 'ID' }
+            }">
+            <core:ListItem key="{ID}" text="{ID}"/>
+          </ComboBox>
+          
            <!-- Sold-to Customer -->
           <Label text="{i18n>soldToLabel}" required="true" />
           <Input
@@ -210,7 +226,8 @@
                 showValueHelp="true"
                 valueState="{uomState}"
                 valueStateText="{uomStateText}"
-                enabled="{= !!${materialID} }"
+                enabled="{= !!${ProductText} }"
+                busy="{uomLoading}"
               />
               
               <!-- Price -->
@@ -232,6 +249,7 @@
                 valueState="{plantState}"
                 valueStateText="{plantStateText}"
                 enabled="{= !!${materialID} }"
+                busy="{plantLoading}"
               />
               
               <!-- Storage Location -->
@@ -242,7 +260,8 @@
                 showValueHelp="true"
                 valueState="{storageLocationState}"
                 valueStateText="{storageLocationStateText}"
-                enabled="{= !!${plant} }"
+                enabled="{= !!${PlantText} }"
+                busy="{storageLocationLoading}"
               />
               
               <!-- Total -->

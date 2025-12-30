@@ -187,48 +187,14 @@ sap.ui.define(
       },
 
       _loadSOValueHelpData: async function (sField) {
-        let iCurrentPage = 1;
-        let iPageSize = 15;
-        let sSearchTerm = '';
-        let sResultKey = '';
-        let sHasMoreKey = '';
-        let sDataKey = '';
-        let sModelName = '';
+        const oConfig = this._getSOValueHelpConfig(sField);
+        if (!oConfig) {
+          console.error(`Invalid field: ${sField}`);
 
-        // Determine pagination and search term based on field
-        switch (sField) {
-        case 'ID':
-          iCurrentPage = this._iIDVHCurrentPage;
-          iPageSize = this._iIDVHPageSize;
-          sSearchTerm = this._sIDVHSearchTerm;
-          sResultKey = 'list_ID';
-          sHasMoreKey = '_bIDVHHasMore';
-          sDataKey = '_aIDVHData';
-          sModelName = 'idValueHelp';
-
-          break;
-        case 'SalesOrder':
-          iCurrentPage = this._iSOVHCurrentPage;
-          iPageSize = this._iSOVHPageSize;
-          sSearchTerm = this._sSOVHSearchTerm;
-          sResultKey = 'list_SalesOrder';
-          sHasMoreKey = '_bSOVHHasMore';
-          sDataKey = '_aSOVHData';
-          sModelName = 'soValueHelp';
-
-          break;
-        case 'PurchaseOrderByCustomer':
-          iCurrentPage = this._iPOVHCurrentPage;
-          iPageSize = this._iPOVHPageSize;
-          sSearchTerm = this._sPOVHSearchTerm;
-          sResultKey = 'list_PurchaseOrderByCustomer';
-          sHasMoreKey = '_bPOVHHasMore';
-          sDataKey = '_aPOVHData';
-          sModelName = 'poValueHelp';
-
-          break;
+          return;
         }
 
+        const { iCurrentPage, iPageSize, sSearchTerm, sResultKey, sHasMoreKey, sDataKey, sModelName } = oConfig;
         const oODataModel = this.getOwnerComponent().getModel();
 
         // Set loading state
@@ -279,6 +245,40 @@ sap.ui.define(
             this._oSOValueHelpDialog.setBusy(false);
           }
         }
+      },
+
+      _getSOValueHelpConfig: function (sField) {
+        const oConfigMap = {
+          'ID': {
+            iCurrentPage: this._iIDVHCurrentPage,
+            iPageSize: this._iIDVHPageSize,
+            sSearchTerm: this._sIDVHSearchTerm,
+            sResultKey: 'list_ID',
+            sHasMoreKey: '_bIDVHHasMore',
+            sDataKey: '_aIDVHData',
+            sModelName: 'idValueHelp'
+          },
+          'SalesOrder': {
+            iCurrentPage: this._iSOVHCurrentPage,
+            iPageSize: this._iSOVHPageSize,
+            sSearchTerm: this._sSOVHSearchTerm,
+            sResultKey: 'list_SalesOrder',
+            sHasMoreKey: '_bSOVHHasMore',
+            sDataKey: '_aSOVHData',
+            sModelName: 'soValueHelp'
+          },
+          'PurchaseOrderByCustomer': {
+            iCurrentPage: this._iPOVHCurrentPage,
+            iPageSize: this._iPOVHPageSize,
+            sSearchTerm: this._sPOVHSearchTerm,
+            sResultKey: 'list_PurchaseOrderByCustomer',
+            sHasMoreKey: '_bPOVHHasMore',
+            sDataKey: '_aPOVHData',
+            sModelName: 'poValueHelp'
+          }
+        };
+
+        return oConfigMap[sField] || null;
       },
 
       _loadMoreValueHelpData: function(sField) {

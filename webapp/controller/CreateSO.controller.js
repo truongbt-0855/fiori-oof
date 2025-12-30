@@ -26,6 +26,9 @@ sap.ui.define([
 
       // Set minimum delivery date to today
       this._setMinimumDeliveryDate();
+
+      // Initialize master data
+      this._loadSalesAreas();
     },
 
     _initializeModel: function() {
@@ -33,6 +36,7 @@ sap.ui.define([
         // Header Information
         title: '',
         description: '',
+        salesArea_ID: '',
         SoldToParty: '',
         SoldToPartyText: '',
         PurchaseOrderByShipToParty: '',
@@ -107,6 +111,8 @@ sap.ui.define([
         titleStateText: '',
         descriptionState: ValueState.None,
         descriptionStateText: '',
+        salesAreaState: ValueState.None,
+        salesAreaStateText: '',
         SoldToPartyState: ValueState.None,
         SoldToPartyStateText: '',
         PurchaseOrderByShipToPartyState: ValueState.None,
@@ -127,6 +133,21 @@ sap.ui.define([
       const oToday = new Date();
       const oModel = this.getView().getModel();
       oModel.setProperty('/minDeliveryDate', oToday);
+    },
+
+    _loadSalesAreas: async function() {
+      const oODataModel = this.getOwnerComponent().getModel('salesAreaOData');
+      try {
+        const oSalesAreaContext = oODataModel.bindList('/SalesAreas');
+        await oSalesAreaContext.requestContexts();
+        const aContexts = oSalesAreaContext.getContexts();
+        const aSalesAreas = aContexts.map(oContext => oContext.getObject());
+        const oModel = this.getView().getModel();
+        oModel.setProperty('/salesAreaList', aSalesAreas || []);
+      } catch (oError) {
+        console.error('Error loading sales areas:', oError);
+        MessageToast.show('Failed to load sales areas');
+      }
     },
 
     onPageCreateSONavButtonPress: function() {
@@ -842,6 +863,7 @@ sap.ui.define([
 
     _validateForm: function() {
       const bTitleValid = this._validateTitle();
+      const bSalesAreaValid = this._validateSalesArea();
       const bSoldToValid = this._validateSoldTo();
       const bShipToValid = this._validateShipTo();
       const bPONumberValid = this._validatePONumber();
@@ -850,6 +872,7 @@ sap.ui.define([
       const bLineItemsValid = this._validateAllLineItems();
 
       const bFormValid = bTitleValid
+        && bSalesAreaValid
         && bSoldToValid
         && bShipToValid
         && bPONumberValid
@@ -868,6 +891,15 @@ sap.ui.define([
         (value) => ({
           valid: !!value,
           message: 'Title is required'
+        })
+      );
+    },
+
+    _validateSalesArea: function() {
+      return this._validateField('/salesArea_ID', '/salesAreaState', '/salesAreaStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Sales Area is required'
         })
       );
     },
@@ -1084,8 +1116,7 @@ sap.ui.define([
         IncotermsClassification: oData.IncotermsClassification,
         TransactionCurrency: oData.currency,
         TotalNetAmount: oData.netAmount,
-        // TODO: Update with actual sales area data
-        salesArea_ID: '0001-01-01',
+        salesArea_ID: oData.salesArea_ID,
         // Line Items
         _Items: oData.lineItems.map(item => ({
           Product: item.materialID,
@@ -1252,6 +1283,10 @@ sap.ui.define([
     },
 
     onTitleInputChange: function() {
+      this._validateForm();
+    },
+
+    onSalesAreaChange: function() {
       this._validateForm();
     },
 

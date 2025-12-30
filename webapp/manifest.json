@@ -79,6 +79,13 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "salesAreaService": {
+        "uri": "/odata/v4/sales-areas-management/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -178,6 +185,13 @@
       },
       "paymentMethodOData": {
         "dataSource": "paymentMethodService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "salesAreaOData": {
+        "dataSource": "salesAreaService",
         "settings": {
           "synchronizationMode": "None",
           "operationMode": "Server"

@@ -73,6 +73,25 @@
             showExceededText="true"
           />
           
+          <!-- Sales Area -->
+          <Label text="{i18n>salesAreaLabel}" required="true" />
+          <ComboBox
+            id="idSalesAreaComboBox"
+            placeholder="{i18n>salesAreaPlaceholder}"
+            selectedKey="{editModel>/salesArea_ID}"
+            valueState="{editModel>/salesAreaState}"
+            valueStateText="{editModel>/salesAreaStateText}"
+            change="onSalesAreaChange"
+            required="true"
+            editable="true"
+            items="{editModel>/salesAreaList}"
+          >
+            <core:Item
+              key="{editModel>ID}"
+              text="{editModel>ID}"
+            />
+          </ComboBox>
+          
            <!-- Sold-to Party -->
           <Label text="{i18n>soldToLabel}" required="true" />
           <Input

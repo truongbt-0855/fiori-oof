@@ -1,256 +1,259 @@
 <mvc:View
-    controllerName="com.internal.oof.controller.SODetailPage"
-    xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m"
-    xmlns:form="sap.ui.layout.form"
-    xmlns:core="sap.ui.core"
->
-    <Page 
-        id="detailPage"
-        title="{detailModel>/ID} - Sales Order Details"
-        showNavButton="true"
-        navButtonPress="onNavBack">
+  controllerName="com.internal.oof.controller.SODetailPage"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:core="sap.ui.core"
+  >
+  <Page 
+    id="detailPage"
+    title="{detailModel>/ID} - Sales Order Details"
+    showNavButton="true"
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin">
         
-        <content>
+        <!-- Status Header -->
+        <HBox class="sapUiMediumMarginBottom" alignItems="Center">
+          <ObjectStatus
+            id="detailStatus" 
+            text="{path: 'detailModel>/Status', formatter: '.formatStatus'}" 
+            state="{path: 'detailModel>/Status', formatter: '.formatStatusState'}"
+            class="sapUiMediumMarginEnd"
+            />
+          <ObjectNumber
+            id="detailAmount" 
+            number="{detailModel>/TotalNetAmount}" 
+            unit="{detailModel>/TransactionCurrency}"
+            emphasized="true"
+            />
+        </HBox>
+        
+        <!-- Main Info -->
+        <form:SimpleForm 
+          layout="ResponsiveGridLayout"
+          editable="false"
+          maxContainerCols="2"
+          labelSpanL="4"
+          labelSpanM="4"
+          labelSpanS="12"
+          emptySpanL="1"
+          emptySpanM="1"
+          columnsL="2"
+          columnsM="1"
+          class="sapUiMediumMarginBottom">
+          <form:content>
+            <core:Title text="{i18n>orderInformationTitle}" />
+            
+            <Label text="{i18n>titleLabel}" />
+            <Text text="{detailModel>/Title}" />
+            
+            <Label text="{i18n>descriptionLabel}" />
+            <Text text="{detailModel>/Description}" />
+            
+            <Label text="{i18n>salesOrderLabel}" />
+            <Text text="{detailModel>/SalesOrder}" />
+            
+            <Label text="{i18n>salesOrganizationLabel}" />
+            <Text text="{detailModel>/SalesOrganization}" />
+            
+            <Label text="{i18n>distributionChannelLabel}" />
+            <Text text="{detailModel>/DistributionChannel}" />
+            
+            <Label text="{i18n>divisionLabel}" />
+            <Text text="{detailModel>/OrganizationDivision}" />
+            
+            <Label text="{i18n>orderDateLabel}" />
+            <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}" />
+            
+            <core:Title text="{i18n>customerInformationTitle}" />
+            
+            <Label text="{i18n>soldToLabel}" />
+            <Text text="{detailModel>/SoldToParty}" />
+            
+            <Label text="{i18n>shipToLabel}" />
+            <Text text="{detailModel>/PurchaseOrderByShipToParty}" />
+            
+            <Label text="{i18n>poNumberLabel}" />
+            <Text text="{detailModel>/PurchaseOrderByCustomer}" />
+            
+            <core:Title text="{i18n>deliveryInformationTitle}" />
+            
+            <Label text="{i18n>requestDeliveryDateLabel}" />
+            <Text text="{path: 'detailModel>/RequestedDeliveryDate', type: 'sap.ui.model.odata.type.Date'}" />
+            
+            <Label text="{i18n>incotermsLabel}" />
+            <Text text="{detailModel>/IncotermsClassification}" />
+            
+            <Label text="{i18n>paymentTermsLabel}" />
+            <Text text="{detailModel>/PaymentMethod}" />
+            
+          </form:content>
+        </form:SimpleForm>
+        
+        <!-- Line Items Table -->
+        <Table
+          id="idLineItemsTable"
+          items="{detailModel>/_Items}"
+          growing="true"
+          growingThreshold="20"
+          >
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>lineItemsTableTitle}" level="H2" />
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column>
+              <Text text="{i18n>materialColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>quantityColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>uomColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>priceColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>plantColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>storageLocationColumnTitle}" />
+            </Column>
+            <Column>
+              <Text text="{i18n>totalColumnTitle}" />
+            </Column>
+          </columns>
+          
+          <items>
+            <ColumnListItem>
+              <cells>
+                <!-- Material -->
+                <Text text="{detailModel>Product}" />
+                
+                <!-- Quantity -->
+                <Text text="{detailModel>RequestedQuantity}" />
+                
+                <!-- UoM -->
+                <Text text="{detailModel>RequestedQuantityUnit}" />
+                
+                <!-- Price -->
+                <ObjectNumber
+                  number="{detailModel>UnitPrice}"
+                  unit="{detailModel>/TransactionCurrency}"
+                  state="None"
+                  />
+                
+                <!-- Plant -->
+                <Text text="{detailModel>Plant}" />
+                
+                <!-- Storage Location -->
+                <Text text="{detailModel>StorageLocation}" />
+                
+                <!-- Total -->
+                <ObjectNumber
+                  number="{detailModel>NetAmount}"
+                  unit="{detailModel>/TransactionCurrency}"
+                  state="None"
+                  />
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+        
+        <!-- Attachments Section -->
+        <Panel
+          id="idAttachmentsPanel"
+          headerText="{i18n>attachmentsSectionTitle}"
+          expandable="true"
+          expanded="true"
+          class="sapUiSmallMarginTop"
+          >
+          <content>
             <VBox class="sapUiMediumMargin">
-                
-                <!-- Status Header -->
-                <HBox class="sapUiMediumMarginBottom" alignItems="Center">
-                    <ObjectStatus
-                        id="detailStatus" 
-                        text="{path: 'detailModel>/Status', formatter: '.formatStatus'}" 
-                        state="{path: 'detailModel>/Status', formatter: '.formatStatusState'}"
-                        class="sapUiMediumMarginEnd"
-                    />
-                    <ObjectNumber
-                        id="detailAmount" 
-                        number="{detailModel>/TotalNetAmount}" 
-                        unit="{detailModel>/TransactionCurrency}"
-                        emphasized="true"
-                    />
-                </HBox>
-                
-                <!-- Main Info -->
-                <form:SimpleForm 
-                    layout="ResponsiveGridLayout"
-                    editable="false"
-                    maxContainerCols="2"
-                    labelSpanL="4"
-                    labelSpanM="4"
-                    labelSpanS="12"
-                    emptySpanL="1"
-                    emptySpanM="1"
-                    columnsL="2"
-                    columnsM="1"
-                    class="sapUiMediumMarginBottom">
-                    <form:content>
-                        <core:Title text="{i18n>orderInformationTitle}" />
-                        
-                        <Label text="{i18n>titleLabel}" />
-                        <Text text="{detailModel>/Title}" />
-                        
-                        <Label text="{i18n>descriptionLabel}" />
-                        <Text text="{detailModel>/Description}" />
-                        
-                        <Label text="{i18n>salesOrderLabel}" />
-                        <Text text="{detailModel>/SalesOrder}" />
-                        
-                        <Label text="{i18n>salesOrganizationLabel}" />
-                        <Text text="{detailModel>/SalesOrganization}" />
-                        
-                        <Label text="{i18n>distributionChannelLabel}" />
-                        <Text text="{detailModel>/DistributionChannel}" />
-
-                        <Label text="{i18n>orderDateLabel}" />
-                        <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}" />
-                        
-                        <core:Title text="{i18n>customerInformationTitle}" />
-                        
-                        <Label text="{i18n>soldToLabel}" />
-                        <Text text="{detailModel>/SoldToParty}" />
-                        
-                        <Label text="{i18n>shipToLabel}" />
-                        <Text text="{detailModel>/PurchaseOrderByShipToParty}" />
-                        
-                        <Label text="{i18n>poNumberLabel}" />
-                        <Text text="{detailModel>/PurchaseOrderByCustomer}" />
-                        
-                        <core:Title text="{i18n>deliveryInformationTitle}" />
-                        
-                        <Label text="{i18n>requestDeliveryDateLabel}" />
-                        <Text text="{path: 'detailModel>/RequestedDeliveryDate', type: 'sap.ui.model.odata.type.Date'}" />
-                        
-                        <Label text="{i18n>incotermsLabel}" />
-                        <Text text="{detailModel>/IncotermsClassification}" />
-                        
-                        <Label text="{i18n>paymentTermsLabel}" />
-                        <Text text="{detailModel>/PaymentMethod}" />
-                        
-                    </form:content>
-                </form:SimpleForm>
-                
-                <!-- Line Items Table -->
-                <Table
-                    id="idLineItemsTable"
-                    items="{detailModel>/_Items}"
-                    growing="true"
-                    growingThreshold="20"
+              <List 
+                id="idAttachedFilesList"
+                items="{detailModel>/_Files}"
                 >
-                    <headerToolbar>
-                        <OverflowToolbar>
-                            <Title text="{i18n>lineItemsTableTitle}" level="H2" />
-                        </OverflowToolbar>
-                    </headerToolbar>
-                    <columns>
-                        <Column>
-                            <Text text="{i18n>materialColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>quantityColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>uomColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>priceColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>plantColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>storageLocationColumnTitle}" />
-                        </Column>
-                        <Column>
-                            <Text text="{i18n>totalColumnTitle}" />
-                        </Column>
-                    </columns>
-                    
-                    <items>
-                        <ColumnListItem>
-                            <cells>
-                                <!-- Material -->
-                                <Text text="{detailModel>Product}" />
-                                
-                                <!-- Quantity -->
-                                <Text text="{detailModel>RequestedQuantity}" />
-
-                                <!-- UoM -->
-                                <Text text="{detailModel>RequestedQuantityUnit}" />
-                                
-                                <!-- Price -->
-                                <ObjectNumber
-                                    number="{detailModel>UnitPrice}"
-                                    unit="{detailModel>/TransactionCurrency}"
-                                    state="None"
-                                />
-                                
-                                <!-- Plant -->
-                                <Text text="{detailModel>Plant}" />
-                                
-                                <!-- Storage Location -->
-                                <Text text="{detailModel>StorageLocation}" />
-
-                                <!-- Total -->
-                                <ObjectNumber
-                                    number="{detailModel>NetAmount}"
-                                    unit="{detailModel>/TransactionCurrency}"
-                                    state="None"
-                                />
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
-                
-                <!-- Attachments Section -->
-                <Panel
-                    id="idAttachmentsPanel"
-                    headerText="{i18n>attachmentsSectionTitle}"
-                    expandable="true"
-                    expanded="true"
-                    class="sapUiSmallMarginTop"
-                    >
-                    <content>
-                        <VBox class="sapUiMediumMargin">
-                            <List 
-                                id="idAttachedFilesList"
-                                items="{detailModel>/_Files}"
-                            >
-                                <CustomListItem>
-                                    <content>
-                                        <Link
-                                            text="{detailModel>fileName}"
-                                            target="_blank"
-                                            href="{detailModel>url}"
-                                            class="sapUiSmallMarginBottom"/>
-                                    </content>
-                                </CustomListItem>
-                            </List>
-                        </VBox>
-                    </content>
-                </Panel>
-                
-                <!-- Error Message -->
-                <Panel headerText="Error Details" 
-                       visible="{= !!${detailModel>/Error}}"
-                       class="sapUiMediumMarginTop">
-                    <content>
-                        <MessageStrip
-                            text="{detailModel>/Error}" 
-                            type="Error" 
-                            class="sapUiMediumMargin"
-                        />
-                    </content>
-                </Panel>
-                
-                <!-- Order Summary -->
-                <Panel
-                    id="idOrderSummaryPanel"
-                    headerText="{i18n>orderSummaryTitle}"
-                    class="sapUiSmallMarginTop"
-                    >
-                    <content>
-                        <form:SimpleForm
-                            layout="ResponsiveGridLayout"
-                            editable="false"
-                            labelSpanXL="6"
-                            labelSpanL="6"
-                            labelSpanM="6"
-                            labelSpanS="12"
-                            >
-                            <form:content>
-                                <Label text="{i18n>totalItemsLabel}" />
-                                <Text text="{= ${detailModel>/_Items}.length}" />
-                                
-                                <Label text="{i18n>netAmountLabel}" />
-                                <ObjectNumber 
-                                    number="{detailModel>/TotalNetAmount}"
-                                    unit="{detailModel>/TransactionCurrency}"
-                                    state="Success"
-                                    emphasized="true"
-                                    />
-                            </form:content>
-                        </form:SimpleForm>
-                    </content>
-                </Panel>
-                
-                <!-- Action Buttons -->
-                <HBox class="sapUiMediumMarginTop" justifyContent="End">
-                    <Button
-                        text="Edit" 
-                        press="onEditPress" 
-                        type="Emphasized"
-                        icon="sap-icon://edit"
-                        class="sapUiMediumMarginEnd"
-                    />
-                    <Button
-                        text="Delete" 
-                        press="onDeletePress" 
-                        type="Reject"
-                        icon="sap-icon://delete"
-                        enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}"
-                    />
-                </HBox>
+                <CustomListItem>
+                  <content>
+                    <Link
+                      text="{detailModel>fileName}"
+                      target="_blank"
+                      href="{detailModel>url}"
+                      class="sapUiSmallMarginBottom"/>
+                  </content>
+                </CustomListItem>
+              </List>
             </VBox>
-        </content>
-    </Page>
+          </content>
+        </Panel>
+        
+        <!-- Error Message -->
+        <Panel headerText="Error Details" 
+               visible="{= !!${detailModel>/Error}}"
+               class="sapUiMediumMarginTop">
+          <content>
+            <MessageStrip
+              text="{detailModel>/Error}" 
+              type="Error" 
+              class="sapUiMediumMargin"
+              />
+          </content>
+        </Panel>
+        
+        <!-- Order Summary -->
+        <Panel
+          id="idOrderSummaryPanel"
+          headerText="{i18n>orderSummaryTitle}"
+          class="sapUiSmallMarginTop"
+          >
+          <content>
+            <form:SimpleForm
+              layout="ResponsiveGridLayout"
+              editable="false"
+              labelSpanXL="6"
+              labelSpanL="6"
+              labelSpanM="6"
+              labelSpanS="12"
+              >
+              <form:content>
+                <Label text="{i18n>totalItemsLabel}" />
+                <Text text="{= ${detailModel>/_Items}.length}" />
+                
+                <Label text="{i18n>netAmountLabel}" />
+                <ObjectNumber 
+                  number="{detailModel>/TotalNetAmount}"
+                  unit="{detailModel>/TransactionCurrency}"
+                  state="Success"
+                  emphasized="true"
+                  />
+              </form:content>
+            </form:SimpleForm>
+          </content>
+        </Panel>
+        
+        <!-- Action Buttons -->
+        <HBox class="sapUiMediumMarginTop" justifyContent="End">
+          <Button
+            text="Edit" 
+            press="onEditPress" 
+            type="Emphasized"
+            icon="sap-icon://edit"
+            class="sapUiMediumMarginEnd"
+            />
+          <Button
+            text="Delete" 
+            press="onDeletePress" 
+            type="Reject"
+            icon="sap-icon://delete"
+            enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}"
+            />
+        </HBox>
+      </VBox>
+    </content>
+  </Page>
 </mvc:View>

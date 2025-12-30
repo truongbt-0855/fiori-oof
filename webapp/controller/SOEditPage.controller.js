@@ -27,6 +27,9 @@ sap.ui.define([
       // Route pattern matched handler
       const oRouter = this.getOwnerComponent().getRouter();
       oRouter.getRoute('so_edit').attachPatternMatched(this._onRouteMatched, this);
+
+      // Initialize master data lists
+      this._loadSalesAreas();
     },
 
     _initializeModel: function() {
@@ -216,6 +219,21 @@ sap.ui.define([
       }
     },
 
+    _loadSalesAreas: async function() {
+      const oODataModel = this.getOwnerComponent().getModel('salesAreaOData');
+      try {
+        const oSalesAreaContext = oODataModel.bindList('/SalesAreas');
+        await oSalesAreaContext.requestContexts();
+        const aContexts = oSalesAreaContext.getContexts();
+        const aSalesAreas = aContexts.map(oContext => oContext.getObject());
+        const oEditModel = this.getView().getModel('editModel');
+        oEditModel.setProperty('/salesAreaList', aSalesAreas || []);
+      } catch (oError) {
+        console.error('Error loading sales areas:', oError);
+        MessageToast.show('Failed to load sales areas');
+      }
+    },
+
     onNavBack: function() {
       const oRouter = this.getOwnerComponent().getRouter();
       const oEditModel = this.getView().getModel('editModel');
@@ -236,6 +254,10 @@ sap.ui.define([
     // Validation handlers
     onTitleInputChange: function(oEvent) {
       this._handleHeaderFieldChange(oEvent, '/titleState', '/titleStateText', 'Title is required');
+    },
+
+    onSalesAreaChange: function(oEvent) {
+      this._handleHeaderFieldChange(oEvent, '/salesAreaState', '/salesAreaStateText', 'Sales Area is required');
     },
 
     onPONumberInputChange: function(oEvent) {
@@ -820,13 +842,22 @@ sap.ui.define([
       const oEditModel = this.getView().getModel('editModel');
 
       this._validateField(oEditModel, '/Title', '/titleState', '/titleStateText', 'Title is required');
+      this._validateField(oEditModel, '/salesArea_ID', '/salesAreaState', '/salesAreaStateText', 'Sales Area is required');
       this._validateField(oEditModel, '/PurchaseOrderByCustomer', '/poNumberState', '/poNumberStateText', 'PO Number is required');
       this._validateField(oEditModel, '/SoldToParty', '/SoldToPartyState', '/SoldToPartyStateText', 'Sold-to Party is required');
       this._validateField(oEditModel, '/PurchaseOrderByShipToParty', '/PurchaseOrderByShipToPartyState', '/PurchaseOrderByShipToPartyStateText', 'Ship-to Party is required');
       this._validateField(oEditModel, '/RequestedDeliveryDate', '/requestDeliveryDateState', '/requestDeliveryDateStateText', 'Delivery date is required');
       this._validateField(oEditModel, '/IncotermsClassification', '/IncotermsClassificationState', '/IncotermsClassificationStateText', 'Incoterms is required');
 
-      let bFormValid = ['/titleState', '/poNumberState', '/SoldToPartyState', '/PurchaseOrderByShipToPartyState', '/requestDeliveryDateState', '/IncotermsClassificationState']
+      let bFormValid = [
+        '/titleState',
+        '/salesAreaState',
+        '/poNumberState',
+        '/SoldToPartyState',
+        '/PurchaseOrderByShipToPartyState',
+        '/requestDeliveryDateState',
+        '/IncotermsClassificationState'
+      ]
         .every(statePath => oEditModel.getProperty(statePath) !== ValueState.Error);
       // Validate all line items
       if (bFormValid) {
@@ -1014,6 +1045,7 @@ sap.ui.define([
       const aSimpleFields = [
         'Title',
         'Description',
+        'salesArea_ID',
         'SoldToParty',
         'PurchaseOrderByShipToParty',
         'PurchaseOrderByCustomer',
@@ -1242,6 +1274,7 @@ sap.ui.define([
       const aSimpleFields = [
         'Title',
         'Description',
+        'salesArea_ID',
         'SoldToParty',
         'PurchaseOrderByShipToParty',
         'PurchaseOrderByCustomer',
