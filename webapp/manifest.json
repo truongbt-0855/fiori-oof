@@ -257,6 +257,11 @@
           "pattern": "sales-orders/{salesOrderId}/edit",
           "name": "so_edit",
           "target": "so_edit"
+        },
+        {
+          "pattern": "sales-areas",
+          "name": "sales_area_list",
+          "target": "sales_area_list"
         }
       ],
       "targets": {
@@ -279,6 +284,10 @@
         "so_edit": {
           "id": "so_edit",
           "name": "SOEditPage"
+        },
+        "sales_area_list": {
+          "id": "sales_area_list",
+          "name": "SalesAreaList"
         }
       }
     }

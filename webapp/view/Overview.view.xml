@@ -3,7 +3,7 @@
   xmlns="sap.m"
   xmlns:mvc="sap.ui.core.mvc"
   displayBlock="true"
->
+  >
   <Page title="{i18n>homePageTitle}">
     <content>
       <VBox class="sapUiMediumMargin" alignItems="Center">
@@ -19,7 +19,13 @@
           <Button text="Sales Order List" 
                   press="onSOListPress"
                   type="Default"
-                  icon="sap-icon://table-view"/>
+                  icon="sap-icon://table-view"
+                  class="sapUiMediumMarginEnd"/>
+          
+          <Button text="Sales Area List" 
+                  press="onSalesAreaListPress"
+                  type="Default"
+                  icon="sap-icon://map-2"/>
         </HBox>
       </VBox>
     </content>

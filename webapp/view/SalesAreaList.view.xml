@@ -1,0 +1,89 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.SalesAreaList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  height="100%">
+  
+  <Page 
+    id="salesAreaListPage"
+    title="{i18n>salesAreaPageTitle}" 
+    showNavButton="true" 
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin" height="100%">
+        
+        <!-- Toolbar with Search and Sync Button -->
+        <Toolbar>
+          <SearchField
+            id="searchField"
+            width="50%"
+            placeholder="{i18n>searchPlaceholder}"
+            search="onSearch"
+            liveChange="onSearch">
+          </SearchField>
+          <ToolbarSpacer />
+          <Button
+            id="syncButton"
+            text="{i18n>syncButtonText}"
+            icon="sap-icon://synchronize"
+            type="Emphasized"
+            press="onSyncData">
+          </Button>
+        </Toolbar>
+        
+        <!-- Sales Area Table -->
+        <Table
+          id="salesAreaTable"
+          items="{
+            path: 'salesAreaOData>/SalesAreas'
+          }"
+          mode="None"
+          growing="true"
+          growingThreshold="20"
+          growingScrollToLoad="true"
+          class="sapUiSmallMarginTop">
+          
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>salesAreaTableTitle}" level="H2"/>
+              <ToolbarSpacer/>
+              <Text text="{= ${salesAreaOData>/SalesAreas/$count} || 0 } {i18n>items}"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          
+          <columns>
+            <Column width="15%">
+              <Text text="{i18n>salesAreaIDLabel}"/>
+            </Column>
+            <Column width="25%">
+              <Text text="{i18n>salesAreaDescriptionLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>salesOrganizationLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>distributionChannelLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>divisionLabel}"/>
+            </Column>
+          </columns>
+          
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{salesAreaOData>ID}"/>
+                <Text text="{salesAreaOData>description}"/>
+                <Text text="{salesAreaOData>salesOrganization}"/>
+                <Text text="{salesAreaOData>distributionChannel}"/>
+                <Text text="{salesAreaOData>division}"/>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

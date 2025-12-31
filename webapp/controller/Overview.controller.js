@@ -11,6 +11,10 @@ sap.ui.define([
 
     onSOListPress: function () {
       this.getOwnerComponent().getRouter().navTo('list_so');
+    },
+
+    onSalesAreaListPress: function () {
+      this.getOwnerComponent().getRouter().navTo('sales_area_list');
     }
   });
 });
