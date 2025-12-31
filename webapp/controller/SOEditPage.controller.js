@@ -214,7 +214,7 @@ sap.ui.define([
         this.getView().setBusy(false);
       } catch (oError) {
         this.getView().setBusy(false);
-        MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
+        MessageBox.error(this._getText('failedToLoadSalesOrder', [oError.message]));
         this.onNavBack();
       }
     },
@@ -230,7 +230,7 @@ sap.ui.define([
         oEditModel.setProperty('/salesAreaList', aSalesAreas || []);
       } catch (oError) {
         console.error('Error loading sales areas:', oError);
-        MessageToast.show('Failed to load sales areas');
+        MessageToast.show(this._getText('failedToLoadSalesAreasMsg'));
       }
     },
 
@@ -570,12 +570,12 @@ sap.ui.define([
       const sSelectedPath = oEditModel.getProperty('/selectedLineItem');
 
       if (!sSelectedPath) {
-        MessageToast.show('Please select a line item to delete');
+        MessageToast.show(this._getText('pleaseSelectLineItemToDeleteMsg'));
 
         return;
       }
 
-      MessageBox.confirm('Are you sure you want to delete this line item?', {
+      MessageBox.confirm(this._getText('confirmDeleteLineItemMsg'), {
         onClose: (oAction) => {
           if (oAction === MessageBox.Action.OK) {
             const aItems = oEditModel.getProperty('/_Items');
@@ -588,7 +588,7 @@ sap.ui.define([
             oEditModel.setProperty('/hasSelectedLineItem', false);
 
             this._calculateTotals();
-            MessageToast.show('Line item deleted');
+            MessageToast.show(this._getText('lineItemDeletedMsg'));
           }
         }
       });
@@ -902,7 +902,7 @@ sap.ui.define([
       const aLineItems = oEditModel.getProperty('/_Items') || [];
 
       if (!aLineItems.length) {
-        MessageToast.show('At least one line item is required');
+        MessageToast.show(this._getText('atLeastOneLineItemRequiredMsg'));
 
         return false;
       }
@@ -950,7 +950,7 @@ sap.ui.define([
 
     // Footer button handlers
     onButtonCancelPress: function() {
-      MessageBox.confirm('Are you sure you want to cancel? All unsaved changes will be lost.', {
+      MessageBox.confirm(this._getText('confirmCancelUnsavedChanges'), {
         onClose: (oAction) => {
           if (oAction === MessageBox.Action.OK) {
             this.onNavBack();
@@ -966,7 +966,7 @@ sap.ui.define([
       const bValid = this._validateForm();
 
       if (!bValid) {
-        MessageBox.error('Please fill in all required fields correctly');
+        MessageBox.error(this._getText('pleaseFillRequiredFieldsMsg'));
 
         return;
       }
@@ -974,7 +974,7 @@ sap.ui.define([
       // Compare oEditModel with _oOriginalData to check for changes
       const oEditData = oEditModel.getData();
       if (JSON.stringify(oEditData) === JSON.stringify(this._oOriginalData)) {
-        MessageToast.show('No changes detected to save');
+        MessageToast.show(this._getText('noChangesDetectedMsg'));
 
         return;
       }
@@ -984,7 +984,7 @@ sap.ui.define([
 
       // Check if there are any changes to save
       if (Object.keys(oChangedFields).length === 0) {
-        MessageToast.show('No changes detected to save');
+        MessageToast.show(this._getText('noChangesDetectedMsg'));
 
         return;
       }
@@ -1000,7 +1000,7 @@ sap.ui.define([
         await this._updateSalesOrder(sSalesOrderId, oPayload);
 
         this.getView().setBusy(false);
-        MessageToast.show('Sales Order updated successfully');
+        MessageToast.show(this._getText('salesOrderUpdatedSuccessfullyMsg'));
 
         // Clear detail model to force refresh
         this.getOwnerComponent().setModel(null, 'detailModel');
@@ -1016,7 +1016,7 @@ sap.ui.define([
         }, true); // Replace history to force refresh
       } catch (error) {
         this.getView().setBusy(false);
-        MessageBox.error(`Failed to update Sales Order: ${error.message}`);
+        MessageBox.error(this._getText('failedToUpdateSalesOrder', [error.message]));
       }
     },
 
@@ -1167,7 +1167,7 @@ sap.ui.define([
           oEditModel.setProperty(`${sPath}/uomStateText`, '');
         }
       } catch (oError) {
-        MessageToast.show(`Failed to load UoM for selected material: ${oError.message}`);
+        MessageToast.show(this._getText('failedToLoadUomForMaterial', [oError.message]));
       } finally {
         oEditModel.setProperty(`${sPath}/inputUomLoading`, false);
       }
@@ -1200,7 +1200,7 @@ sap.ui.define([
           this._loadStorageLocationForPlant(sPath, oFirstPlant.name);
         }
       } catch (oError) {
-        MessageToast.show('Failed to load Plant for selected material:', oError.message);
+        MessageToast.show(this._getText('failedToLoadPlantForMaterial', [oError.message]));
       } finally {
         oEditModel.setProperty(`${sPath}/inputPlantLoading`, false);
       }
@@ -1230,7 +1230,7 @@ sap.ui.define([
           oEditModel.setProperty(`${sPath}/storageLocationStateText`, '');
         }
       } catch (oError) {
-        MessageToast.show('Failed to load Storage Location for selected plant:', oError.message);
+        MessageToast.show(this._getText('failedToLoadStorageLocationForPlant', [oError.message]));
       } finally {
         oEditModel.setProperty(`${sPath}/inputStorageLocationLoading`, false);
       }

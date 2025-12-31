@@ -35,9 +35,6 @@ sap.ui.define(
         this._bSoldToHasMore = true;
         this._aSoldToPartyData = [];
 
-        // // Initialize soldToParty model
-        // this.getView().setModel(new JSONModel([]), 'soldToParty');
-
         // Load Sold-to Party data
         this._loadSoldToPartyData();
 
@@ -170,7 +167,7 @@ sap.ui.define(
 
         } catch (oError) {
           console.error(oError);
-          MessageToast.show('Error loading Ship-to Party data');
+          MessageToast.show(this._getText('errorLoadingShipToParty'));
         } finally {
           this._bShipToLoading = false;
           if (this._oShipToValueHelpDialog) {
@@ -237,7 +234,7 @@ sap.ui.define(
 
         } catch (oError) {
           console.error(oError);
-          MessageToast.show('Error loading Sales Order Value Help data');
+          MessageToast.show(this._getText('failedToLoadSalesOrderValueHelp'));
         } finally {
           // Clear loading state
           this._bSOValueHelpLoading = false;
@@ -363,9 +360,6 @@ sap.ui.define(
       },
 
       _deleteSalesOrderById: function () {
-        // Delete logic here
-        MessageToast.show('Delete functionality will be implemented');
-
         // Hide detail panel with animation
         this._hideDetailPanel();
 
@@ -380,14 +374,14 @@ sap.ui.define(
       onEditDetailPress: function () {
         const oDetailModel = this.getView().getModel('detailModel');
         const sSalesOrder = oDetailModel.getProperty('/SalesOrder');
-        MessageToast.show(`Edit functionality for SO ${ sSalesOrder}`);
+        MessageToast.show(this._getText('editFunctionalityForSO', [sSalesOrder]));
       },
 
       onDeleteDetailPress: function () {
         const oDetailModel = this.getView().getModel('detailModel');
         const sId = oDetailModel.getProperty('/ID');
 
-        MessageBox.confirm(`Are you sure you want to delete Sales Order ${sId}?`, {
+        MessageBox.confirm(this._getText('confirmDeleteSOById', [sId]), {
           onOK: function () {
             this._deleteSalesOrderById(sId);
           }.bind(this),
@@ -395,9 +389,6 @@ sap.ui.define(
       },
 
       _deleteSalesOrderById: function () {
-        // Delete logic here
-        MessageToast.show('Delete functionality will be implemented');
-
         // Hide detail panel after delete
         this._hideDetailPanel();
 
@@ -539,7 +530,7 @@ sap.ui.define(
 
         if (oBinding) {
           oBinding.filter(aFilters);
-          MessageToast.show('Search completed');
+          MessageToast.show(this._getText('searchCompletedMsg'));
         }
       },
 
@@ -559,7 +550,7 @@ sap.ui.define(
           oBinding.filter([]);
         }
 
-        MessageToast.show('Filters cleared');
+        MessageToast.show(this._getText('filtersClearedMsg'));
       },
 
       onSoldToSuggest: function(oEvent) {
@@ -918,14 +909,14 @@ sap.ui.define(
         const oContext = oEvent.getSource().getBindingContext();
         const sSalesOrder = oContext.getProperty('SalesOrder');
 
-        MessageToast.show(`Edit SO: ${ sSalesOrder}`);
+        MessageToast.show(this._getText('editSOMsg', [sSalesOrder]));
       },
 
       onDeletePress: function (oEvent) {
         const oContext = oEvent.getSource().getBindingContext();
         const sSalesOrder = oContext.getProperty('SalesOrder');
 
-        MessageBox.confirm(`Are you sure you want to delete SO ${ sSalesOrder }?`, {
+        MessageBox.confirm(this._getText('confirmDeleteSO', [sSalesOrder]), {
           onClose: function (sAction) {
             if (sAction === MessageBox.Action.OK) {
               this._deleteSalesOrder(oContext);
@@ -939,16 +930,16 @@ sap.ui.define(
 
         oModel.delete(oContext.getPath(), {
           success: function () {
-            MessageToast.show('Sales Order deleted successfully');
-          },
+            MessageToast.show(this._getText('salesOrderDeletedSuccessfullyMsg'));
+          }.bind(this),
           error: function (oError) {
-            MessageBox.error(`Error deleting Sales Order: ${ oError.message}`);
-          },
+            MessageBox.error(this._getText('errorDeletingSO', [oError.message]));
+          }.bind(this),
         });
       },
 
       onExportPress: function () {
-        MessageToast.show('Export functionality to be implemented');
+        MessageToast.show(this._getText('exportFunctionalityTBIMsg'));
       },
 
       onNavBack: function () {
@@ -972,7 +963,7 @@ sap.ui.define(
           if (!this.isDeleteEnabled(nStatus)) {
             // Deselect the item
             oTable.setSelectedItem(oListItem, false);
-            MessageToast.show('This sales order cannot be selected due to its status');
+            MessageToast.show(this._getText('soCannotBeSelectedStatus'));
 
             // Re-get selected items after deselection
             const aValidSelectedItems = oTable.getSelectedItems();
@@ -1022,7 +1013,7 @@ sap.ui.define(
         const aSelectedIds = this._getSelectedSalesOrderIds();
 
         // Show detailed confirmation
-        const sMessage = `Submit ${aSelectedIds.length} sales order(s) for approval?\n\nThis action cannot be undo.`;
+        const sMessage = this._getText('confirmSubmitMultipleSO', [aSelectedIds.length]);
 
         MessageBox.confirm(sMessage, {
           title: 'Confirm Submission',
@@ -1054,7 +1045,7 @@ sap.ui.define(
 
           // Handle success response
           if (oResult.success) {
-            MessageToast.show(`Successfully submitted ${aIds.length} sales order(s) for approval`);
+            MessageToast.show(this._getText('successfullySubmittedMultipleSO', [aIds.length]));
 
             // Clear selection
             oTable.removeSelections();
@@ -1063,7 +1054,7 @@ sap.ui.define(
             // Refresh table to reflect updated status
             this._refreshTable();
           } else {
-            MessageBox.warning(`Unexpected response from server: ${JSON.stringify(oResult)}`);
+            MessageBox.warning(this._getText('unexpectedServerResponse', [JSON.stringify(oResult)]));
           }
 
         } catch (oError) {
@@ -1086,14 +1077,14 @@ sap.ui.define(
             } else {
               // Single error scenario
               sErrorMessage = oErrorObj.message || 'Failed to submit sales orders';
-              MessageBox.error(`Failed to submit sales orders: ${sErrorMessage}`);
+              MessageBox.error(this._getText('failedToSubmitSOWithMsg', [sErrorMessage]));
             }
           } else if (oError.message) {
             // Error object with message property
-            MessageBox.error(`Failed to submit sales orders: ${oError.message}`);
+            MessageBox.error(this._getText('failedToSubmitSOWithMsg', [oError.message]));
           } else {
             // Generic error
-            MessageBox.error('Failed to submit sales orders. Please try again later.');
+            MessageBox.error(this._getText('failedToSubmitSalesOrders'));
           }
 
         } finally {
@@ -1121,7 +1112,7 @@ sap.ui.define(
         const aSelectedIds = this._getSelectedSalesOrderIds();
 
         // Show detailed confirmation
-        const sMessage = `Delete ${aSelectedIds.length} sales order(s)?\n\nThis action cannot be undo.`;
+        const sMessage = this._getText('confirmDeleteMultipleSO', [aSelectedIds.length]);
 
         MessageBox.confirm(sMessage, {
           title: 'Confirm Deletion',
@@ -1153,7 +1144,7 @@ sap.ui.define(
 
           // Handle success response
           if (oResult.success) {
-            MessageToast.show(`Successfully deleted ${aIds.length} sales order(s)`);
+            MessageToast.show(this._getText('successfullyDeletedMultipleSO', [aIds.length]));
 
             // Clear selection
             oTable.removeSelections();
@@ -1162,11 +1153,11 @@ sap.ui.define(
             // Refresh table to reflect updated status
             this._refreshTable();
           } else {
-            MessageBox.warning(`Unexpected response from server: ${JSON.stringify(oResult)}`);
+            MessageBox.warning(this._getText('unexpectedServerResponse', [JSON.stringify(oResult)]));
           }
 
         } catch (oError) {
-          MessageBox.error(oError.message || 'Failed to delete sales orders. Please try again later.');
+          MessageBox.error(oError.message || this._getText('failedToDeleteSalesOrders'));
         } finally {
           oTable.setBusy(false);
         }
@@ -1190,7 +1181,7 @@ sap.ui.define(
 
         if (oBinding) {
           oBinding.refresh();
-          MessageToast.show('Table refreshed');
+          MessageToast.show(this._getText('tableRefreshed'));
         }
       },
 

@@ -4,9 +4,9 @@
     
     <SelectDialog
         id="soldToPartyDialog"
-        title="Select Sold-to Party"
+        title="{i18n>selectSoldToPartyTitle}"
         multiSelect="true"
-        noDataText="No data available"
+        noDataText="{i18n>noDataAvailable}"
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"

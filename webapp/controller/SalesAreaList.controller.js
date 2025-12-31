@@ -1,16 +1,16 @@
 // filepath: webapp/controller/SalesAreaList.controller.js
 sap.ui.define(
   [
-    'sap/ui/core/mvc/Controller',
+    './BaseController',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
     'sap/m/MessageToast',
     'sap/m/MessageBox'
   ],
-  function (Controller, Filter, FilterOperator, MessageToast, MessageBox) {
+  function (BaseController, Filter, FilterOperator, MessageToast, MessageBox) {
     'use strict';
 
-    return Controller.extend('com.internal.oof.controller.SalesAreaList', {
+    return BaseController.extend('com.internal.oof.controller.SalesAreaList', {
 
       onInit: function () {
         const oRouter = this.getOwnerComponent().getRouter();
@@ -97,9 +97,9 @@ sap.ui.define(
         oButton.setEnabled(false);
 
         MessageBox.confirm(
-          this.getView().getModel('i18n').getResourceBundle().getText('syncConfirmMessage'),
+          this._getText('syncConfirmMessage'),
           {
-            title: this.getView().getModel('i18n').getResourceBundle().getText('syncConfirmTitle'),
+            title: this._getText('syncConfirmTitle'),
             onClose: (oAction) => {
               if (oAction === MessageBox.Action.OK) {
                 // Show busy indicator
@@ -111,14 +111,12 @@ sap.ui.define(
                 oOperation.execute().then(() => {
                   oView.setBusy(false);
                   oButton.setEnabled(true);
-                  MessageToast.show(
-                    this.getView().getModel('i18n').getResourceBundle().getText('syncSuccessMessage')
-                  );
+                  MessageToast.show(this._getText('syncSuccessMessage'));
                   this._refreshTableData();
                 }).catch((oError) => {
                   oView.setBusy(false);
                   oButton.setEnabled(true);
-                  let sErrorMessage = this.getView().getModel('i18n').getResourceBundle().getText('syncErrorMessage');
+                  let sErrorMessage = this._getText('syncErrorMessage');
 
                   try {
                     if (oError.error && oError.error.message) {

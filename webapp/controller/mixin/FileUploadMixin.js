@@ -57,7 +57,7 @@ sap.ui.define([
 
       // Get file names from formatted files to ensure correct property access
       const fileNames = formattedFiles.map(f => f.filename || f.fileName).join(', ');
-      MessageToast.show(`Files "${fileNames}" added successfully`);
+      MessageToast.show(this._getText('filesAddedSuccessfully', [fileNames]));
     },
 
     _initializeFileUpload: function (oEvent, oConfig) {
@@ -81,7 +81,7 @@ sap.ui.define([
 
     _validateConfig: function (oConfig) {
       if (!oConfig || !oConfig.model || !oConfig.propertyPath) {
-        MessageBox.error('Invalid configuration for file upload');
+        MessageBox.error(this._getText('invalidFileUploadConfig'));
 
         return false;
       }
@@ -91,7 +91,7 @@ sap.ui.define([
 
     _exceedsMaxFiles: function (oFiles, aAttachedFiles, MAX_FILES, oFileUploader) {
       if (oFiles.length + aAttachedFiles.length > MAX_FILES) {
-        MessageBox.warning(`Maximum ${MAX_FILES} files allowed. Please remove some files first.`);
+        MessageBox.warning(this._getText('maxFilesExceeded', [MAX_FILES]));
         oFileUploader.clear();
 
         return true;
@@ -104,7 +104,7 @@ sap.ui.define([
       for (let i = 0; i < oFiles.length; i++) {
         if (oFiles[i].size > MAX_SIZE) {
           const maxSizeMB = (MAX_SIZE / (1024 * 1024)).toFixed(0);
-          MessageBox.error(`File "${oFiles[i].name}" exceeds the ${maxSizeMB}MB size limit. Please choose a smaller file.`);
+          MessageBox.error(this._getText('fileSizeExceeded', [oFiles[i].name, maxSizeMB]));
           oFileUploader.clear();
 
           return true;
@@ -124,7 +124,7 @@ sap.ui.define([
       });
 
       if (hasDuplicate) {
-        MessageBox.warning('A file with this name already exists. Please choose a different file.');
+        MessageBox.warning(this._getText('duplicateFileExists'));
         oFileUploader.clear();
 
         return true;
@@ -198,7 +198,7 @@ sap.ui.define([
     handleDeleteAttachment: function (oEvent, oConfig) {
       // Validate config
       if (!oConfig || !oConfig.model || !oConfig.propertyPath) {
-        MessageBox.error('Invalid configuration for delete attachment');
+        MessageBox.error(this._getText('invalidDeleteAttachmentConfig'));
 
         return;
       }
@@ -212,7 +212,7 @@ sap.ui.define([
       const oContext = oItem.getBindingContext() || oItem.getBindingContext('editModel');
 
       if (!oContext) {
-        MessageToast.show('Could not determine file to delete');
+        MessageToast.show(this._getText('couldNotDetermineFileToDelete'));
 
         return;
       }
@@ -220,8 +220,9 @@ sap.ui.define([
       const oFileData = oContext.getObject();
       const aAttachedFiles = oModel.getProperty(sPropertyPath);
       const sFileName = oFileData[sFileNameProperty] || oFileData.fileName || 'this file';
+      const that = this;
 
-      MessageBox.confirm(`Are you sure you want to remove "${sFileName}"?`, {
+      MessageBox.confirm(this._getText('confirmRemoveFile', [sFileName]), {
         onClose: function (oAction) {
           if (oAction === MessageBox.Action.OK) {
             // Find and remove file - support both id and fileName matching
@@ -245,9 +246,9 @@ sap.ui.define([
             if (iIndex >= 0) {
               aAttachedFiles.splice(iIndex, 1);
               oModel.setProperty(sPropertyPath, aAttachedFiles);
-              MessageToast.show('File removed successfully');
+              MessageToast.show(that._getText('fileRemovedSuccessfully'));
             } else {
-              MessageToast.show('Could not find file to remove');
+              MessageToast.show(that._getText('couldNotFindFileToRemove'));
             }
           }
         }

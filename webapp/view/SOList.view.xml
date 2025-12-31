@@ -9,7 +9,7 @@
     xmlns:mdcValueHelpContent="sap.ui.mdc.valuehelp.content"
 >
     
-    <Page title="Sales Orders" showNavButton="true" navButtonPress="onNavBack">
+    <Page title="{i18n>soListButtonText}" showNavButton="true" navButtonPress="onNavBack">
         <content>
             <layout:Splitter id="mainSplitter" 
                            orientation="Horizontal" 
@@ -24,7 +24,7 @@
 
                     <!-- Button check User info -->
                     <Button id="userInfoButton" 
-                        text="User Info" 
+                        text="{i18n>userInfoButtonText}" 
                         press="onUserInfoPress" 
                         type="Transparent" 
                         class="sapUiSmallMarginBottom" />
@@ -57,10 +57,10 @@
                                             suggestionRows="{idValueHelp>/}">
                                             <suggestionColumns>
                                                 <Column>
-                                                    <Label text="ID" />
+                                                    <Label text="{i18n>idColumnTitle}" />
                                                 </Column>
                                                 <Column>
-                                                    <Label text="Title" />
+                                                    <Label text="{i18n>titleColumnTitle}" />
                                                 </Column>
                                             </suggestionColumns>
                                             <suggestionRows>
@@ -87,10 +87,10 @@
                                             suggestionRows="{soValueHelp>/}">
                                             <suggestionColumns>
                                                 <Column>
-                                                    <Label text="Sales Order" />
+                                                    <Label text="{i18n>salesOrderColumnTitle}" />
                                                 </Column>
                                                 <Column>
-                                                    <Label text="Title" />
+                                                    <Label text="{i18n>titleColumnTitle}" />
                                                 </Column>
                                             </suggestionColumns>
                                             <suggestionRows>
@@ -117,10 +117,10 @@
                                             suggestionRows="{soldToParty>/}">
                                             <suggestionColumns>
                                                 <Column>
-                                                    <Label text="Code" />
+                                                    <Label text="{i18n>codeLabel}" />
                                                 </Column>
                                                 <Column>
-                                                    <Label text="Name" />
+                                                    <Label text="{i18n>nameLabel}" />
                                                 </Column>
                                             </suggestionColumns>
                                             <suggestionRows>
@@ -147,10 +147,10 @@
                                             suggestionRows="{shipToParty>/}">
                                             <suggestionColumns>
                                                 <Column>
-                                                    <Label text="Code" />
+                                                    <Label text="{i18n>codeLabel}" />
                                                 </Column>
                                                 <Column>
-                                                    <Label text="Name" />
+                                                    <Label text="{i18n>nameLabel}" />
                                                 </Column>
                                             </suggestionColumns>
                                             <suggestionRows>
@@ -176,10 +176,10 @@
                                             suggestionRows="{poValueHelp>/}">
                                             <suggestionColumns>
                                                 <Column>
-                                                    <Label text="Purchase Order" />
+                                                    <Label text="{i18n>poNumberLabel}" />
                                                 </Column>
                                                 <Column>
-                                                    <Label text="Title" />
+                                                    <Label text="{i18n>titleColumnTitle}" />
                                                 </Column>
                                             </suggestionColumns>
                                             <suggestionRows>
@@ -284,14 +284,14 @@
                         </headerToolbar>
                         
                         <columns>
-                            <Column><Text text="ID" /></Column>
-                            <Column><Text text="Title" /></Column>
-                            <Column><Text text="Sales Order" /></Column>
-                            <Column><Text text="Sold-to Party" /></Column>
-                            <Column><Text text="Ship-to Party" /></Column>
-                            <Column><Text text="Customer PO" /></Column>
-                            <Column><Text text="Status" /></Column>
-                            <Column><Text text="Total Amount" /></Column>
+                            <Column><Text text="{i18n>idColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>titleColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>salesOrderColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>soldToPartyColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>shipToPartyColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>customerPOColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>statusColumnTitle}" /></Column>
+                            <Column><Text text="{i18n>totalAmountColumnTitle}" /></Column>
                         </columns>
                         
                         <items>

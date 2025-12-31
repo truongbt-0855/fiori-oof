@@ -1,5 +1,5 @@
 sap.ui.define([
-  'sap/ui/core/mvc/Controller',
+  './BaseController',
   'sap/m/MessageToast',
   'sap/m/MessageBox',
   'sap/ui/core/ValueState',
@@ -11,10 +11,11 @@ sap.ui.define([
   '../utils/Config',
   './mixin/ValueHelpMixin',
   './mixin/FileUploadMixin'
-], (Controller, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin) => {
+], (BaseController, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin) => {
   'use strict';
 
-  return Controller.extend('com.internal.oof.controller.CreateSO', {
+  return BaseController.extend('com.internal.oof.controller.CreateSO', {
+
     onInit() {
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
 
@@ -146,7 +147,7 @@ sap.ui.define([
         oModel.setProperty('/salesAreaList', aSalesAreas || []);
       } catch (oError) {
         console.error('Error loading sales areas:', oError);
-        MessageToast.show('Failed to load sales areas');
+        MessageToast.show(this._getText('failedToLoadSalesAreasMsg'));
       }
     },
 
@@ -1132,7 +1133,7 @@ sap.ui.define([
       };
 
       // Show loading
-      MessageToast.show('Creating Sales Order...');
+      MessageToast.show(this._getText('creatingSalesOrder'));
 
       try {
         const oListBinding = oODataModel.bindList('/SalesOrders');
@@ -1144,7 +1145,7 @@ sap.ui.define([
 
         // If not submitting (Save only), show success and navigate
         if (!bSubmit) {
-          MessageBox.success('Sales Order created successfully!');
+          MessageBox.success(this._getText('salesOrderCreatedSuccess'));
           // Reset form
           this._resetForm();
           // Navigate back to Sales Order list
@@ -1160,7 +1161,7 @@ sap.ui.define([
 
     onButtonSubmitPress: async function() {
       if (!this._validateForm()) {
-        MessageToast.show('Please correct all validation errors before saving');
+        MessageToast.show(this._getText('pleaseCorrectValidationErrors'));
 
         return;
       }
@@ -1206,7 +1207,7 @@ sap.ui.define([
 
         // Handle success response
         if (oResult.success) {
-          MessageBox.success('Successfully submitted sales order for approval');
+          MessageBox.success(this._getText('successfullySubmittedForApproval'));
           // Reset form and navigate
           this._resetForm();
           this.navigateToSalesOrderList();

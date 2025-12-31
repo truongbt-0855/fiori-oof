@@ -7,22 +7,22 @@
   <Page title="{i18n>homePageTitle}">
     <content>
       <VBox class="sapUiMediumMargin" alignItems="Center">
-        <Title text="Sales Order Management" level="H2" class="sapUiMediumMarginBottom"/>
+        <Title text="{i18n>overviewTitle}" level="H2" class="sapUiMediumMarginBottom"/>
         
         <HBox class="sapUiMediumMarginTop">
-          <Button text="Create Sales Order" 
+          <Button text="{i18n>createSOButtonText}" 
                   press="onCreateSOPress"
                   type="Emphasized"
                   icon="sap-icon://add"
                   class="sapUiMediumMarginEnd"/>
           
-          <Button text="Sales Order List" 
+          <Button text="{i18n>soListButtonText}" 
                   press="onSOListPress"
                   type="Default"
                   icon="sap-icon://table-view"
                   class="sapUiMediumMarginEnd"/>
           
-          <Button text="Sales Area List" 
+          <Button text="{i18n>salesAreaListButtonText}" 
                   press="onSalesAreaListPress"
                   type="Default"
                   icon="sap-icon://map-2"/>

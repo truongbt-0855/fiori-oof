@@ -55,7 +55,7 @@ sap.ui.define([
         this.getView().setBusy(false);
       } catch (oError) {
         this.getView().setBusy(false);
-        MessageBox.error(`Failed to load Sales Order: ${ oError.message}`);
+        MessageBox.error(this._getText('failedToLoadSalesOrder', [oError.message]));
         this.onNavBack();
       }
     },
@@ -83,7 +83,7 @@ sap.ui.define([
       const that = this;
 
       MessageBox.confirm(
-        `Are you sure you want to delete Sales Order ${sId}?`,
+        that._getText('confirmDeleteSalesOrder', [sId]),
         function (oAction) {
           if (oAction === MessageBox.Action.OK) {
             // Call delete API function
@@ -92,9 +92,9 @@ sap.ui.define([
             return;
           }
 
-          MessageToast.show('Delete action cancelled');
+          MessageToast.show(that._getText('deleteActionCancelledMsg'));
         },
-        'Confirm Delete'
+        that._getText('confirmDeleteTitle')
       );
     },
 
@@ -102,7 +102,7 @@ sap.ui.define([
       const oODataModel = this.getOwnerComponent().getModel();
 
       // Show loading
-      MessageToast.show(`Deleting Sales Order ${ sId }...`);
+      MessageToast.show(this._getText('deletingSalesOrder', [sId]));
 
       try {
         const sPath = `/SalesOrders(${sId})`;
@@ -118,11 +118,11 @@ sap.ui.define([
         // Communicate back to parent controller
         const oEventBus = sap.ui.getCore().getEventBus();
         oEventBus.publish('SODetail', 'delete', { id: sId });
-        MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+        MessageToast.show(this._getText('salesOrderDeletedSuccess', [sId]));
         this.onNavBack();
       } catch (oError) {
         console.error('Error deleting sales order:', oError);
-        MessageBox.error(`Failed to delete sales order: ${ oError.message}`);
+        MessageBox.error(this._getText('failedToDeleteSalesOrderMsg', [oError.message]));
       }
     }
   });

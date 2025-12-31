@@ -4,8 +4,8 @@
 >
   <SelectDialog
     id="storageLocationDialog"
-    title="Select Storage Location"
-    noDataText="No data available"
+    title="{i18n>selectStorageLocationTitle}"
+    noDataText="{i18n>noDataAvailable}"
     growing="true"
     growingThreshold="15"
     busyIndicatorDelay="0"

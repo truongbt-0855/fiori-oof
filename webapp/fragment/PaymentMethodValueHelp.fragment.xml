@@ -4,9 +4,9 @@
     
     <SelectDialog
         id="paymentMethodDialog"
-        title="Select Payment Method"
+        title="{i18n>selectPaymentMethodTitle}"
         multiSelect="true"
-        noDataText="No data available"
+        noDataText="{i18n>noDataAvailable}"
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"

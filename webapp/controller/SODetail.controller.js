@@ -25,7 +25,7 @@ sap.ui.define([
       const nSalesOrderId = oDetailModel.getProperty('/ID');
 
       if (!nSalesOrderId) {
-        MessageBox.error('Sales Order ID not found');
+        MessageBox.error(this._getText('salesOrderIDNotFound'));
 
         return;
       }
@@ -65,7 +65,7 @@ sap.ui.define([
       const that = this;
 
       MessageBox.confirm(
-        `Are you sure you want to delete Sales Order ${sId}?`,
+        that._getText('confirmDeleteSalesOrder', [sId]),
         function(oAction) {
           if (oAction === MessageBox.Action.OK) {
             // Call delete API function
@@ -74,9 +74,9 @@ sap.ui.define([
             return;
           }
 
-          MessageToast.show('Delete action cancelled');
+          MessageToast.show(that._getText('deleteActionCancelledMsg'));
         },
-        'Confirm Delete'
+        that._getText('confirmDeleteTitle')
       );
     },
 
@@ -84,7 +84,7 @@ sap.ui.define([
       const oODataModel = this.getOwnerComponent().getModel();
 
       // Show loading
-      MessageToast.show(`Deleting Sales Order ${ sId }...`);
+      MessageToast.show(this._getText('deletingSalesOrder', [sId]));
 
       try {
         const sPath = `/SalesOrders(${sId})`;
@@ -100,9 +100,9 @@ sap.ui.define([
         // Communicate back to parent controller
         const oEventBus = sap.ui.getCore().getEventBus();
         oEventBus.publish('SODetail', 'delete', { id: sId });
-        MessageToast.show(`Sales Order ${ sId } deleted successfully!`);
+        MessageToast.show(this._getText('salesOrderDeletedSuccess', [sId]));
       } catch (error) {
-        MessageBox.error(`Failed to delete sales order: ${ error.message}`);
+        MessageBox.error(this._getText('failedToDeleteSalesOrderMsg', [error.message]));
       }
     },
 
@@ -131,10 +131,10 @@ sap.ui.define([
         oComponentModel.setData(data);
 
         this.byId('detailPanel').setBusy(false);
-        MessageToast.show('Sales Order details loaded');
+        MessageToast.show(this._getText('salesOrderDetailsLoaded'));
       } catch (error) {
         this.byId('detailPanel').setBusy(false);
-        MessageBox.error(`Failed to load sales order details: ${ error.message}`);
+        MessageBox.error(this._getText('failedToLoadSalesOrderDetails', [error.message]));
       }
     },
 

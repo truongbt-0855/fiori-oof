@@ -319,7 +319,7 @@ sap.ui.define([
         oEditModel.setProperty(`/${oConfig.listProperty}`, aUpdatedList);
         oEditModel.setProperty(`/${oConfig.hasMoreProperty}`, aNewData.length === iPageSize);
       } catch (error) {
-        MessageToast.show(`Failed to load ${sConfigKey}`);
+        MessageToast.show(this._getText('failedToLoadData', [sConfigKey]));
       } finally {
         oEditModel.setProperty(`/${oConfig.loadingProperty}`, false);
       }

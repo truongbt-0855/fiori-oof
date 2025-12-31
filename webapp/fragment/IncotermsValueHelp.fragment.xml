@@ -4,9 +4,9 @@
     
     <SelectDialog
         id="incotermsDialog"
-        title="Select Incoterms"
+        title="{i18n>selectIncotermsTitle}"
         multiSelect="true"
-        noDataText="No data available"
+        noDataText="{i18n>noDataAvailable}"
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"

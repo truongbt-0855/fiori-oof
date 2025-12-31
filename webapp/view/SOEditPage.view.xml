@@ -328,11 +328,11 @@
         >
         <content>
           <VBox class="sapUiMediumMargin">
-            <Label text="Upload Files (Max 5 files, 50MB each)" class="sapUiTinyMarginBottom" />
+            <Label text="{i18n>uploadFilesLabel}" class="sapUiTinyMarginBottom" />
             <HBox alignItems="Center" class="sapUiTinyMarginBottom">
               <unified:FileUploader
                 id="idFileUploader"
-                buttonText="Choose Files"
+                buttonText="{i18n>chooseFilesButtonText}"
                 placeholder="Select files to upload"
                 fileType="pdf,doc,docx,txt,jpg,png,xlsx"
                 maximumFilenameLength="100"
@@ -375,7 +375,7 @@
                         icon="sap-icon://delete" 
                         type="Transparent" 
                         press="onDeleteAttachmentPress"
-                        tooltip="Delete file" />
+                        tooltip="{i18n>deleteFileTooltip}" />
                     </HBox>
                   </HBox>
                 </content>
@@ -383,7 +383,7 @@
             </List>
             
             <Text
-              text="Supported formats: PDF, DOC, DOCX, TXT, JPG, PNG, XLSX" 
+              text="{i18n>supportedFormatsText}" 
               class="sapUiTinyText sapUiSmallMarginTop" />
           </VBox>
         </content>

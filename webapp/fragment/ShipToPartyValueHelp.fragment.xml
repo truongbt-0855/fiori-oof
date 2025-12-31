@@ -3,8 +3,8 @@
     xmlns:core="sap.ui.core">
     <SelectDialog
         id="shipToPartyDialog"
-        title="Select Ship-to Party"
-        noDataText="No data available"
+        title="{i18n>selectShipToPartyTitle}"
+        noDataText="{i18n>noDataAvailable}"
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"

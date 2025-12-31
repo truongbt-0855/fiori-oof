@@ -1,9 +1,9 @@
 sap.ui.define([
-  'sap/ui/core/mvc/Controller'
-], function (Controller) {
+  '../BaseController'
+], function (BaseController) {
   'use strict';
 
-  return Controller.extend('com.internal.oof.controller.base.SalesOrderBase', {
+  return BaseController.extend('com.internal.oof.controller.base.SalesOrderBase', {
 
     // Các hàm formatter chung
     formatStatus: function (sStatus) {

@@ -193,7 +193,7 @@
         </Panel>
         
         <!-- Error Message -->
-        <Panel headerText="Error Details" 
+        <Panel headerText="{i18n>errorDetailsHeader}" 
                visible="{= !!${detailModel>/Error}}"
                class="sapUiMediumMarginTop">
           <content>
@@ -239,14 +239,14 @@
         <!-- Action Buttons -->
         <HBox class="sapUiMediumMarginTop" justifyContent="End">
           <Button
-            text="Edit" 
+            text="{i18n>editButtonText}" 
             press="onEditPress" 
             type="Emphasized"
             icon="sap-icon://edit"
             class="sapUiMediumMarginEnd"
             />
           <Button
-            text="Delete" 
+            text="{i18n>deleteButtonText}" 
             press="onDeletePress" 
             type="Reject"
             icon="sap-icon://delete"

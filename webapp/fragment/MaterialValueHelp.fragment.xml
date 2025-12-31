@@ -4,8 +4,8 @@
 >
   <SelectDialog
     id="materialDialog"
-    title="Select Material"
-    noDataText="No data available"
+    title="{i18n>selectMaterialTitle}"
+    noDataText="{i18n>noDataAvailable}"
     growing="true"
     growingThreshold="15"
     busyIndicatorDelay="0"

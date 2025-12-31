@@ -17,12 +17,12 @@
            class="sapUiResponsiveMargin">
       <headerToolbar>
         <Toolbar>
-          <Title text="Sales Order Details" level="H3"/>
+          <Title text="{i18n>salesOrderDetailsTitle}" level="H3"/>
           <ToolbarSpacer />
           <Button icon="sap-icon://decline" 
                   press="onCloseDetailPress"
                   type="Transparent"
-                  tooltip="Close Details" />
+                  tooltip="{i18n>closeDetailsTooltip}" />
         </Toolbar>
       </headerToolbar>
       
@@ -106,7 +106,7 @@
           </form:SimpleForm>
           
           <!-- Error Message if exists -->
-          <Panel headerText="Error Details" 
+          <Panel headerText="{i18n>errorDetailsHeader}" 
                  visible="{= !!${detailModel>/Error}}"
                  class="sapUiMediumMarginTop">
             <content>
@@ -119,18 +119,18 @@
           <!-- Action Buttons -->
           <HBox class="sapUiMediumMarginTop" justifyContent="End">
             <Button
-              text="Detail" 
+              text="{i18n>detailButtonText}" 
               press="onDetailPress" 
               type="Emphasized"
               icon="sap-icon://detail-view"
               class="sapUiMediumMarginEnd" />
             <Button
-              text="Edit" 
+              text="{i18n>editButtonText}" 
               press="onEditDetailPress" 
               type="Emphasized"
               icon="sap-icon://edit"
               class="sapUiMediumMarginEnd" />
-            <Button text="Delete" 
+            <Button text="{i18n>deleteButtonText}" 
                     press="onDeleteDetailPress" 
                     type="Reject"
                     icon="sap-icon://delete"

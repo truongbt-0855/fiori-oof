@@ -1,9 +1,9 @@
 sap.ui.define([
-  'sap/ui/core/mvc/Controller'
-], function (Controller) {
+  './BaseController'
+], function (BaseController) {
   'use strict';
 
-  return Controller.extend('com.internal.oof.controller.Overview', {
+  return BaseController.extend('com.internal.oof.controller.Overview', {
 
     onCreateSOPress: function () {
       this.getOwnerComponent().getRouter().navTo('create_so');
