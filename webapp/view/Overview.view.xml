@@ -26,6 +26,12 @@
                   press="onSalesAreaListPress"
                   type="Default"
                   icon="sap-icon://map-2"/>
+          
+          <Button text="{i18n>userListButtonText}" 
+                  press="onUserListPress"
+                  type="Default"
+                  icon="sap-icon://employee-rejections"
+                  class="sapUiMediumMarginBegin"/>
         </HBox>
       </VBox>
     </content>

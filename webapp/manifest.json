@@ -86,6 +86,13 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "usersService": {
+        "uri": "/odata/v4/users-management/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -197,6 +204,13 @@
           "operationMode": "Server"
         }
       },
+      "usersOData": {
+        "dataSource": "usersService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
@@ -262,6 +276,11 @@
           "pattern": "sales-areas",
           "name": "sales_area_list",
           "target": "sales_area_list"
+        },
+        {
+          "pattern": "users",
+          "name": "user_list",
+          "target": "user_list"
         }
       ],
       "targets": {
@@ -288,6 +307,10 @@
         "sales_area_list": {
           "id": "sales_area_list",
           "name": "SalesAreaList"
+        },
+        "user_list": {
+          "id": "user_list",
+          "name": "UserList"
         }
       }
     }

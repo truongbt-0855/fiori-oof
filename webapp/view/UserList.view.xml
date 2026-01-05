@@ -1,0 +1,106 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.UserList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  height="100%">
+  
+  <Page 
+    id="userListPage"
+    title="{i18n>userPageTitle}" 
+    showNavButton="true" 
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin" height="100%">
+        
+        <!-- Toolbar with Search -->
+        <Toolbar>
+          <SearchField
+            id="searchField"
+            width="40%"
+            placeholder="{i18n>userSearchPlaceholder}"
+            search="onSearch"
+            liveChange="onSearch">
+          </SearchField>
+          <ToolbarSpacer />
+          <Label text="{i18n>filterByStatus}" class="sapUiTinyMarginEnd"/>
+          <ComboBox
+            id="statusFilter"
+            width="150px"
+            selectedKey="all"
+            selectionChange="onStatusFilterChange">
+            <items>
+              <core:Item key="all" text="{i18n>allStatus}"/>
+              <core:Item key="active" text="{i18n>activeText}"/>
+              <core:Item key="inactive" text="{i18n>inactiveText}"/>
+            </items>
+          </ComboBox>
+          <ToolbarSpacer />
+        </Toolbar>
+        
+        <!-- Users Table -->
+        <Table
+          id="usersTable"
+          items="{
+            path: 'usersOData>/Users',
+            parameters: {
+              $count: true
+            }
+          }"
+          mode="None"
+          growing="true"
+          growingThreshold="20"
+          growingScrollToLoad="true"
+          class="sapUiSmallMarginTop">
+          
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>userTableTitle}" level="H2"/>
+              <ToolbarSpacer/>
+              <Text text="{= ${usersOData>/Users/$count} || 0 } {i18n>items}"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          
+          <columns>
+            <Column width="25%">
+              <Text text="{i18n>emailLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>firstNameLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>lastNameLabel}"/>
+            </Column>
+            <Column width="15%">
+              <Text text="{i18n>isActiveLabel}"/>
+            </Column>
+            <Column width="20%">
+              <Text text="{i18n>createdAtLabel}"/>
+            </Column>
+          </columns>
+          
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{usersOData>email}"/>
+                <Text text="{usersOData>firstName}"/>
+                <Text text="{usersOData>lastName}"/>
+                <ObjectStatus
+                  text="{path: 'usersOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveStatus'}"
+                  state="{path: 'usersOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveState'}"/>
+                <Text text="{
+                  path: 'usersOData>createdAt',
+                  type: 'sap.ui.model.type.DateTime',
+                  formatOptions: {
+                    pattern: 'dd/MM/yyyy HH:mm'
+                  }
+                }"/>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>
