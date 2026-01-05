@@ -10,11 +10,10 @@
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"
-        search="._onSoldToDialogSearch"
-        liveChange="._onSoldToDialogLiveChange"
-        confirm="._onSoldToDialogConfirm"
-        cancel="._onSoldToDialogClose"
-        updateFinished="._onSoldToDialogUpdateFinished"
+        search=".onSoldToPartySearch"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        updateFinished=".onSoldToDialogUpdateFinished"
         items="{
             path: 'soldToParty>/'
         }">

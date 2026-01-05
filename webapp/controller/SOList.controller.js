@@ -1232,25 +1232,6 @@ sap.ui.define(
           failedIds: aFailedIds
         };
       },
-
-      onUserInfoPress: async function() {
-        const oModel = this.getView().getModel();
-
-        // Tạo context hướng tới function
-        // Nếu có tham số: /getUserInfo(param1='abc',param2=123)
-        const oOperation = oModel.bindContext('/getUserInfo(...)');
-
-        try {
-          await oOperation.execute(); // Gửi request xuống CAP
-
-          const oActionContext = oOperation.getBoundContext();
-          const oData = oActionContext.getObject(); // Lấy kết quả trả về
-
-          console.log('Dữ liệu user:', oData);
-        } catch (oError) {
-          console.error('Lỗi khi gọi function import:', oError);
-        }
-      }
     });
   }
 );
