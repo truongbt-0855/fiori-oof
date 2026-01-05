@@ -17,13 +17,13 @@ server:
       configuration:
         backend:
           - path: /odata/v4
-            url: https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/
+            url: http://localhost:4004/
             headers:
               "Access-Control-Allow-Origin": "*"
               "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
               "Access-Control-Allow-Headers": "Content-Type, Authorization"
           - path: /api
-            url: https://64f04010trial-dev-oof-backend-srv.cfapps.us10-001.hana.ondemand.com/
+            url: http://localhost:4004/
             headers:
               "Access-Control-Allow-Origin": "*"
               "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
