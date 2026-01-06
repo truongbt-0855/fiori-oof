@@ -201,8 +201,9 @@
                                         >
                                             <core:Item key="" text="{i18n>statusAll}"/>
                                             <core:Item key="1" text="{i18n>statusDraft}"/>
-                                            <core:Item key="2" text="{i18n>statusSubmitted}"/>
+                                            <!-- <core:Item key="2" text="{i18n>statusSubmitted}"/> -->
                                             <core:Item key="3" text="{i18n>statusSubmitFailed}"/>
+                                            <core:Item key="4" text="{i18n>statusInApproval}"/>
                                             <core:Item key="5" text="{i18n>statusRejected}"/>
                                             <core:Item key="6" text="{i18n>statusApproved}"/>
                                             <core:Item key="7" text="{i18n>statusCreatingInS4}"/>
