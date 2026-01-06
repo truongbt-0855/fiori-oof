@@ -19,6 +19,10 @@ sap.ui.define([
 
     onUserListPress: function () {
       this.getOwnerComponent().getRouter().navTo('user_list');
+    },
+
+    onRoleListPress: function () {
+      this.getOwnerComponent().getRouter().navTo('role_list');
     }
   });
 });

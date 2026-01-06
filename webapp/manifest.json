@@ -93,6 +93,13 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "rolesService": {
+        "uri": "/odata/v4/roles-management/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -211,6 +218,13 @@
           "operationMode": "Server"
         }
       },
+      "rolesOData": {
+        "dataSource": "rolesService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
@@ -281,6 +295,11 @@
           "pattern": "users",
           "name": "user_list",
           "target": "user_list"
+        },
+        {
+          "pattern": "roles",
+          "name": "role_list",
+          "target": "role_list"
         }
       ],
       "targets": {
@@ -311,6 +330,10 @@
         "user_list": {
           "id": "user_list",
           "name": "UserList"
+        },
+        "role_list": {
+          "id": "role_list",
+          "name": "RoleList"
         }
       }
     }

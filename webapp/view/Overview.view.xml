@@ -32,6 +32,12 @@
                   type="Default"
                   icon="sap-icon://employee-rejections"
                   class="sapUiMediumMarginBegin"/>
+          
+          <Button text="{i18n>roleListButtonText}" 
+                  press="onRoleListPress"
+                  type="Default"
+                  icon="sap-icon://role"
+                  class="sapUiMediumMarginBegin"/>
         </HBox>
       </VBox>
     </content>
