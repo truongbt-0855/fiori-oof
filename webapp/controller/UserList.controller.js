@@ -105,6 +105,14 @@ sap.ui.define(
       },
 
       /**
+       * Navigate to create user page
+       */
+      onCreateUser: function () {
+        const oRouter = this.getOwnerComponent().getRouter();
+        oRouter.navTo('create_user');
+      },
+
+      /**
        * Formatter for active status text
        * @param {string} bIsActive - The isActive string value
        * @returns {string} The formatted status text
