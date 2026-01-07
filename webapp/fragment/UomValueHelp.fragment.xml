@@ -9,7 +9,7 @@
     growing="true"
     growingThreshold="15"
     busyIndicatorDelay="0"
-    multiSelect="true"
+    multiSelect="false"
     confirm=".onValueHelpOkPress"
     cancel=".onValueHelpCancelPress"
     updateFinished=".onUomDialogUpdateFinished"

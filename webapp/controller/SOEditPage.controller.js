@@ -414,14 +414,6 @@ sap.ui.define([
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'incoterms');
     },
 
-    _onIncotermsDialogConfirm: function(oEvent) {
-      ValueHelpMixin.handleValueHelpConfirm.call(this, oEvent, 'incoterms', false);
-    },
-
-    _onIncotermsDialogClose: function() {
-      ValueHelpMixin.handleValueHelpCancel.call(this, 'incoterms');
-    },
-
     onPaymentMethodInputChange: function(oEvent) {
       const sValue = oEvent.getParameter('value');
       const oEditModel = this.getView().getModel('editModel');
@@ -695,7 +687,7 @@ sap.ui.define([
     },
 
     onPlantSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'plant', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'plant');
     },
 
     onPlantDialogUpdateFinished: function(oEvent) {
@@ -745,7 +737,7 @@ sap.ui.define([
     },
 
     onStorageLocationSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'storageLocation', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'storageLocation');
     },
 
     onStorageLocationDialogUpdateFinished: function(oEvent) {

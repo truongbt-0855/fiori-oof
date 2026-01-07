@@ -4,14 +4,9 @@ sap.ui.define([
   'sap/m/MessageBox',
   'sap/ui/core/ValueState',
   'sap/ui/model/json/JSONModel',
-  'sap/ui/core/Fragment',
-  'sap/ui/core/format/DateFormat',
-  'sap/ui/model/Filter',
-  'sap/ui/model/FilterOperator',
-  '../utils/Config',
   './mixin/ValueHelpMixin',
   './mixin/FileUploadMixin'
-], (BaseController, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin) => {
+], (BaseController, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin) => {
   'use strict';
 
   return BaseController.extend('com.internal.oof.controller.CreateSO', {
@@ -179,45 +174,12 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
     },
 
-    _onSoldToDialogSearch: function(oEvent) {
+    onSoldToPartySearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
     },
 
-    _onSoldToDialogUpdateFinished: function(oEvent) {
+    onSoldToDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'soldToParty');
-    },
-
-    _onSoldToDialogConfirm: async function(oEvent) {
-      const aSelectedItems = oEvent.getParameter('selectedItems');
-      if (!aSelectedItems || aSelectedItems.length === 0) {
-        return;
-      }
-
-      const oConfig = this._valueHelpConfig['soldToParty'];
-      const oSelectedItem = aSelectedItems[0];
-      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
-      const oData = oContext.getObject();
-      const oModel = this.getView().getModel();
-
-      // Set API property according to schema (db/schema.cds)
-      oModel.setProperty('/SoldToParty', oData.name);
-      oModel.setProperty('/SoldToPartyText', `${oData.name} - ${oData.description}`);
-      oModel.setProperty('/SoldToPartyState', ValueState.None);
-      oModel.setProperty('/SoldToPartyStateText', '');
-
-      // Clear search keyword
-      this._soldToSearchKeyword = null;
-
-      // Load currency based on selected Sold-to Party
-      if (oData.name) {
-        await this._setCurrencyBasedOnSoldTo(oData.name);
-      }
-
-      this._validateForm();
-    },
-
-    _onSoldToDialogClose: function() {
-      ValueHelpMixin.handleValueHelpCancel.call(this, 'soldToParty');
     },
 
     _setCurrencyBasedOnSoldTo: async function(sSoldToParty) {
@@ -256,40 +218,12 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'shipToParty');
     },
 
-    _onShipToDialogSearch: function(oEvent) {
+    onShipToPartySearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'shipToParty');
     },
 
-    _onShipToDialogUpdateFinished: function(oEvent) {
+    onShipToDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'shipToParty');
-    },
-
-    _onShipToDialogConfirm: function(oEvent) {
-      const aSelectedItems = oEvent.getParameter('selectedItems');
-      if (!aSelectedItems || aSelectedItems.length === 0) {
-        return;
-      }
-
-      const oConfig = this._valueHelpConfig['shipToParty'];
-      const oSelectedItem = aSelectedItems[0];
-      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
-      const oData = oContext.getObject();
-      const oModel = this.getView().getModel();
-
-      // Set API property according to schema (db/schema.cds)
-      oModel.setProperty('/PurchaseOrderByShipToParty', oData.name);
-      oModel.setProperty('/ShipToPartyText', `${oData.name} - ${oData.description}`);
-      oModel.setProperty('/PurchaseOrderByShipToPartyState', ValueState.None);
-      oModel.setProperty('/PurchaseOrderByShipToPartyStateText', '');
-
-      // Clear search keyword
-      this._shipToSearchKeyword = null;
-
-      this._validateForm();
-    },
-
-    _onShipToDialogClose: function() {
-      ValueHelpMixin.handleValueHelpCancel.call(this, 'shipToParty');
     },
 
     onPONumberInputChange: function() {
@@ -307,40 +241,12 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'incoterms');
     },
 
-    _onIncotermsDialogSearch: function(oEvent) {
+    onIncotermsSearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'incoterms');
     },
 
-    _onIncotermsDialogUpdateFinished: function(oEvent) {
+    onIncotermsDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'incoterms');
-    },
-
-    _onIncotermsDialogConfirm: function(oEvent) {
-      const aSelectedItems = oEvent.getParameter('selectedItems');
-      if (!aSelectedItems || aSelectedItems.length === 0) {
-        return;
-      }
-
-      const oConfig = this._valueHelpConfig['incoterms'];
-      const oSelectedItem = aSelectedItems[0];
-      const oContext = oSelectedItem.getBindingContext(oConfig.modelName);
-      const oData = oContext.getObject();
-      const oModel = this.getView().getModel();
-
-      // Set API property according to schema (db/schema.cds)
-      oModel.setProperty('/IncotermsClassification', oData.name);
-      oModel.setProperty('/IncotermsText', `${oData.name} - ${oData.description}`);
-      oModel.setProperty('/IncotermsClassificationState', ValueState.None);
-      oModel.setProperty('/IncotermsClassificationStateText', '');
-
-      // Clear search keyword
-      this._incotermsSearchKeyword = null;
-
-      this._validateForm();
-    },
-
-    _onIncotermsDialogClose: function() {
-      ValueHelpMixin.handleValueHelpCancel.call(this, 'incoterms');
     },
 
     // Line Items Management
@@ -456,25 +362,6 @@ sap.ui.define([
       this._calculateTotals();
     },
 
-    onLineItemUoMChange: function(oEvent) {
-      const oSource = oEvent.getSource();
-      const oContext = oSource.getBindingContext();
-      const sSelectedUom = oEvent.getParameter('selectedItem').getKey();
-      const oModel = this.getView().getModel();
-
-      // Get UoM list for this line item
-      const aUomList = oModel.getProperty(`${oContext.getPath() }/uomList`) || [];
-
-      // Find selected UoM data
-      const oSelectedUomData = aUomList.find(uom => uom.name === sSelectedUom);
-
-      if (oSelectedUomData) {
-        oModel.setProperty(`${oContext.getPath() }/uom`, oSelectedUomData.name);
-      }
-
-      this._validateForm();
-    },
-
     onLineItemPriceChange: function(oEvent) {
       const oSource = oEvent.getSource();
       const oContext = oSource.getBindingContext();
@@ -482,21 +369,6 @@ sap.ui.define([
       this._calculateLineItemTotal(oContext);
       this._validateForm();
       this._calculateTotals();
-    },
-
-    onLineItemPlantChange: function(oEvent) {
-      const oSource = oEvent.getSource();
-      const oContext = oSource.getBindingContext();
-      const sSelectedPlant = oEvent.getParameter('selectedItem').getKey();
-
-      // Load storage locations for selected plant
-      this._loadStorageLocationsForPlant(oContext, sSelectedPlant);
-
-      this._validateForm();
-    },
-
-    onLineItemStorageLocationChange: function() {
-      this._validateForm();
     },
 
     _calculateLineItemTotal: function(oContext) {
@@ -694,11 +566,11 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'material', { Language: 'EN' });
     },
 
-    _onMaterialDialogSearch: function(oEvent) {
+    onMaterialSearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'material');
     },
 
-    _onMaterialDialogUpdateFinished: function(oEvent) {
+    onMaterialDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'material');
     },
 
@@ -712,7 +584,7 @@ sap.ui.define([
       const sMaterial = oModel.getProperty(`${sPath}/materialID`);
 
       if (!sMaterial) {
-        MessageToast.show('Please select a material first');
+        MessageToast.show(this._getText('selectMaterialFirstMsg'));
 
         return;
       }
@@ -720,11 +592,7 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'uom', { Material: sMaterial, Language: 'EN' });
     },
 
-    _onUomDialogSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'uom');
-    },
-
-    _onUomDialogUpdateFinished: function(oEvent) {
+    onUomDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'uom');
     },
 
@@ -746,7 +614,7 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'plant', { Material: sMaterial });
     },
 
-    _onPlantDialogSearch: function(oEvent) {
+    onPlantSearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'plant');
     },
 
@@ -772,11 +640,11 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'storageLocation', { Plant: sPlant });
     },
 
-    _onStorageLocationDialogSearch: function(oEvent) {
+    onStorageLocationSearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'storageLocation');
     },
 
-    _onStorageLocationDialogUpdateFinished: function(oEvent) {
+    onStorageLocationDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'storageLocation');
     },
 
@@ -815,8 +683,18 @@ sap.ui.define([
         }
 
         this[this._valueHelpConfig[sConfigKey].searchKeywordRef] = null;
-      } else if (sConfigKey) {
+
+        return;
+      }
+
+      if (sConfigKey) {
         ValueHelpMixin.handleValueHelpConfirm.call(this, oEvent, sConfigKey, false);
+
+        if (sConfigKey === 'soldToParty') {
+          this._setCurrencyBasedOnSoldTo(
+            this.getView().getModel().getProperty('/SoldToParty')
+          );
+        }
       }
     },
 
@@ -1289,162 +1167,6 @@ sap.ui.define([
 
     onSalesAreaChange: function() {
       this._validateForm();
-    },
-
-    onSoldToComboBoxOpen: function() {
-      const oModel = this.getView().getModel();
-      const aSoldToPartyList = oModel.getProperty('/soldToPartyList') || [];
-
-      // Only load data if list is empty (not loaded yet)
-      if (!aSoldToPartyList.length) {
-        const oComboBox = this.byId('idSoldToComboBox');
-        oComboBox.close();
-
-        // Show loading after a short delay to ensure ComboBox closes
-        setTimeout(() => {
-          this.getView().setBusyIndicatorDelay(0);
-          this.getView().setBusy(true);
-          this._loadSoldToPartyData();
-        }, 50);
-      }
-    },
-
-    _loadSoldToPartyData: async function() {
-      const oModel = this.getView().getModel();
-      const oODataModel = this.getOwnerComponent().getModel('soldToOData');
-
-      try {
-        const oOperation = oODataModel.bindContext('/loadSoldToParty(...)');
-
-        await oOperation.execute();
-
-        const oResult = oOperation.getBoundContext().getObject();
-        const aData = oResult.soldToParty || [];
-
-        // Set sold-to party data to model
-        oModel.setProperty('/soldToPartyList', aData);
-
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageToast.show('Sold-to Party data loaded successfully');
-
-        // Open ComboBox again after loading
-        const oComboBox = this.byId('idSoldToComboBox');
-        oComboBox.open();
-
-      } catch (oError) {
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageBox.error('Failed to load Sold-to Party data:', oError.message);
-
-        // Set empty array as fallback
-        oModel.setProperty('/soldToPartyList', []);
-      }
-    },
-
-    onShipToComboBoxOpen: function() {
-      const oModel = this.getView().getModel();
-      const aShipToPartyList = oModel.getProperty('/shipToPartyList') || [];
-
-      // Only load data if list is empty (not loaded yet)
-      if (aShipToPartyList.length === 0) {
-        const oComboBox = this.byId('idShipToComboBox');
-        oComboBox.close();
-
-        // Show loading after a short delay to ensure ComboBox closes
-        setTimeout(() => {
-          this.getView().setBusyIndicatorDelay(0);
-          this.getView().setBusy(true);
-          this._loadShipToPartyData();
-        }, 50);
-      }
-    },
-
-    _loadShipToPartyData: async function() {
-      const oModel = this.getView().getModel();
-      const oODataModel = this.getOwnerComponent().getModel('shipToOData');
-
-      try {
-        const oOperation = oODataModel.bindContext('/loadShipToParty(...)');
-
-        await oOperation.execute();
-
-        const oResult = oOperation.getBoundContext().getObject();
-        const aData = oResult.shipToParty || [];
-
-        // Set ship-to party data to model
-        oModel.setProperty('/shipToPartyList', aData);
-
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageToast.show('Ship-to Party data loaded successfully');
-
-        // Open ComboBox again after loading
-        const oComboBox = this.byId('idShipToComboBox');
-        oComboBox.open();
-
-      } catch (oError) {
-        console.error(oError);
-
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageBox.error('Failed to load Ship-to Party data');
-
-        // Set empty array as fallback
-        oModel.setProperty('/shipToPartyList', []);
-      }
-    },
-
-    onIncotermsComboBoxOpen: function() {
-      const oModel = this.getView().getModel();
-      const aIncotermsList = oModel.getProperty('/incotermsList') || [];
-
-      // Only load data if list is empty (not loaded yet)
-      if (aIncotermsList.length === 0) {
-        const oComboBox = this.byId('idIncotermsComboBox');
-        oComboBox.close();
-        // Show loading after a short delay to ensure ComboBox closes
-        setTimeout(() => {
-          this.getView().setBusyIndicatorDelay(0);
-          this.getView().setBusy(true);
-          this._loadIncotermsData();
-        }, 50);
-      }
-    },
-
-    _loadIncotermsData: async function() {
-      const oModel = this.getView().getModel();
-      const oODataModel = this.getOwnerComponent().getModel('incotermsOData');
-
-      try {
-        const oOperation = oODataModel.bindContext('/loadIncotermsClassification(...)');
-
-        await oOperation.execute();
-
-        const oResult = oOperation.getBoundContext().getObject();
-        const aData = oResult.incoterms || [];
-
-        // Set incoterms data to model
-        oModel.setProperty('/incotermsList', aData);
-
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageToast.show('Incoterms data loaded successfully');
-
-        // Open ComboBox again after loading
-        const oComboBox = this.byId('idIncotermsComboBox');
-        oComboBox.open();
-
-      } catch (oError) {
-        console.error(oError);
-
-        // Hide loading
-        this.getView().setBusy(false);
-        MessageBox.error('Failed to load Incoterms data');
-
-        // Set empty array as fallback
-        oModel.setProperty('/incotermsList', []);
-      }
     },
 
     onFileUploaderChange: function(oEvent) {

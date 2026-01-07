@@ -197,7 +197,8 @@ sap.ui.define([
           odataResultKey: 'storageLocations',
           odataFunctionSearchValues: '/getStorageByName(...)',
           odataParamSearchValues: 'StorageLocations',
-          listSelectedProperty: 'selectedStorageLocations'
+          listSelectedProperty: 'selectedStorageLocations',
+          matchByFields: ['name', 'plant']
         }
       };
     },
@@ -550,6 +551,7 @@ sap.ui.define([
       }
 
       const valueField = oConfig.valueProperty;
+      const aMatchByFields = oConfig.matchByFields || ['name'];
 
       aItems.forEach((oItem, i) => {
         const sItemValue = oItem[valueField];
@@ -560,9 +562,21 @@ sap.ui.define([
         }
 
         // Find matching data from API response
-        const oMatchedData = aData.find(d => d.name === sItemValue);
+        // Support matching by multiple fields (e.g., name and plant for storage location)
+        const oMatchedData = aData.find(d => {
+          return aMatchByFields.every(sField => {
+            const sDataFieldValue = d[sField];
+            const sItemFieldValue = sField === 'name'
+              ? sItemValue
+              : oItem[ValueHelpMixin._getItemFieldName(sConfigKey, sField)];
+
+            return sDataFieldValue === sItemFieldValue;
+          });
+        });
+
+
         if (!oMatchedData) {
-          console.warn(`No matching data found for ${sConfigKey} value:`, sItemValue);
+          console.warn(`No matching data found for ${sConfigKey} value:`, sItemValue, 'item:', oItem);
 
           return;
         }
@@ -571,6 +585,21 @@ sap.ui.define([
         const sText = `${oMatchedData.name} - ${oMatchedData.description}`;
         oEditModel.setProperty(`/_Items/${i}/${oConfig.textProperty}`, sText);
       });
+    },
+
+    /**
+     * Get item field name for matching
+     * @private
+     */
+    _getItemFieldName: function(sConfigKey, sField) {
+      // Map config key and field to actual item property name
+      const fieldMap = {
+        storageLocation: {
+          plant: 'Plant'
+        }
+      };
+
+      return fieldMap[sConfigKey] && fieldMap[sConfigKey][sField] || sField;
     }
   };
 

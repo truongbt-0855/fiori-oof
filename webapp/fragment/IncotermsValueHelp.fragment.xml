@@ -10,11 +10,10 @@
         growing="true"
         growingThreshold="15"
         busyIndicatorDelay="0"
-        search="._onIncotermsDialogSearch"
-        liveChange="._onIncotermsDialogLiveChange"
-        confirm="._onIncotermsDialogConfirm"
-        cancel="._onIncotermsDialogClose"
-        updateFinished="._onIncotermsDialogUpdateFinished"
+        search=".onIncotermsSearch"
+        confirm=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        updateFinished=".onIncotermsDialogUpdateFinished"
         items="{
             path: 'incoterms>/'
         }">
