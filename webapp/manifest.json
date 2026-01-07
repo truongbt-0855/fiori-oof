@@ -302,6 +302,11 @@
           "target": "create_user"
         },
         {
+          "pattern": "users/{userId}",
+          "name": "edit_user",
+          "target": "edit_user"
+        },
+        {
           "pattern": "roles",
           "name": "role_list",
           "target": "role_list"
@@ -339,6 +344,10 @@
         "create_user": {
           "id": "create_user",
           "name": "CreateUser"
+        },
+        "edit_user": {
+          "id": "edit_user",
+          "name": "EditUser"
         },
         "role_list": {
           "id": "role_list",

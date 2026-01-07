@@ -1,0 +1,98 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.EditUser"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:core="sap.ui.core"
+  height="100%">
+  
+  <Page 
+    id="editUserPage"
+    title="{i18n>editUserPageTitle}" 
+    showNavButton="true" 
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin">
+        <form:SimpleForm
+          id="editUserForm"
+          editable="true"
+          layout="ResponsiveGridLayout"
+          labelSpanXL="3"
+          labelSpanL="3"
+          labelSpanM="3"
+          labelSpanS="12"
+          emptySpanXL="4"
+          emptySpanL="4"
+          emptySpanM="4"
+          emptySpanS="0"
+          columnsXL="1"
+          columnsL="1"
+          columnsM="1"
+          singleContainerFullSize="false">
+          
+          <form:content>
+            <core:Title text="{i18n>userInformationTitle}"/>
+            
+            <!-- Email -->
+            <Label 
+              text="{i18n>emailLabel}" 
+              required="true"
+              labelFor="emailInput"/>
+            <Input
+              id="emailInput"
+              value="{/email}"
+              type="Email"
+              placeholder="{i18n>emailPlaceholder}"
+              valueState="{/emailState}"
+              valueStateText="{/emailStateText}"
+              liveChange="onEmailChange"
+              required="true"/>
+            
+            <!-- First Name -->
+            <Label 
+              text="{i18n>firstNameLabel}" 
+              required="true"
+              labelFor="firstNameInput"/>
+            <Input
+              id="firstNameInput"
+              value="{/firstName}"
+              placeholder="{i18n>firstNamePlaceholder}"
+              valueState="{/firstNameState}"
+              valueStateText="{/firstNameStateText}"
+              liveChange="onFirstNameChange"
+              required="true"/>
+            
+            <!-- Last Name -->
+            <Label 
+              text="{i18n>lastNameLabel}" 
+              required="true"
+              labelFor="lastNameInput"/>
+            <Input
+              id="lastNameInput"
+              value="{/lastName}"
+              placeholder="{i18n>lastNamePlaceholder}"
+              valueState="{/lastNameState}"
+              valueStateText="{/lastNameStateText}"
+              liveChange="onLastNameChange"
+              required="true"/>
+            
+          </form:content>
+        </form:SimpleForm>
+      </VBox>
+    </content>
+    
+    <footer>
+      <OverflowToolbar>
+        <ToolbarSpacer/>
+        <Button
+          text="{i18n>cancelButtonText}"
+          press="onCancel"/>
+        <Button
+          text="{i18n>saveButtonText}"
+          type="Emphasized"
+          press="onSave"/>
+      </OverflowToolbar>
+    </footer>
+  </Page>
+</mvc:View>

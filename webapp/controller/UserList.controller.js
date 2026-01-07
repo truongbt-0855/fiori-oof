@@ -113,6 +113,20 @@ sap.ui.define(
       },
 
       /**
+       * Navigate to edit user page
+       * @param {sap.ui.base.Event} oEvent - The button press event
+       */
+      onEditUser: function (oEvent) {
+        const oRouter = this.getOwnerComponent().getRouter();
+        const oItem = oEvent.getSource().getBindingContext('usersOData');
+        const sUserId = oItem.getProperty('ID');
+
+        oRouter.navTo('edit_user', {
+          userId: sUserId
+        });
+      },
+
+      /**
        * Formatter for active status text
        * @param {string} bIsActive - The isActive string value
        * @returns {string} The formatted status text

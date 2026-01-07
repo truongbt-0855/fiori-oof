@@ -68,20 +68,23 @@
           </headerToolbar>
           
           <columns>
-            <Column width="25%">
+            <Column width="23%">
               <Text text="{i18n>emailLabel}"/>
             </Column>
-            <Column width="20%">
+            <Column width="18%">
               <Text text="{i18n>firstNameLabel}"/>
             </Column>
-            <Column width="20%">
+            <Column width="18%">
               <Text text="{i18n>lastNameLabel}"/>
             </Column>
-            <Column width="15%">
+            <Column width="13%">
               <Text text="{i18n>isActiveLabel}"/>
             </Column>
-            <Column width="20%">
+            <Column width="18%">
               <Text text="{i18n>createdAtLabel}"/>
+            </Column>
+            <Column width="10%" hAlign="Center">
+              <Text text="{i18n>actionsLabel}"/>
             </Column>
           </columns>
           
@@ -95,6 +98,11 @@
                   text="{path: 'usersOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveStatus'}"
                   state="{path: 'usersOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveState'}"/>
                 <Text text="{path: 'usersOData>createdAt'}"/>  
+                <Button
+                  icon="sap-icon://edit"
+                  type="Transparent"
+                  press="onEditUser"
+                  tooltip="{i18n>editUserTooltip}"/>
               </cells>
             </ColumnListItem>
           </items>
