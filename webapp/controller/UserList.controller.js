@@ -4,8 +4,10 @@ sap.ui.define(
     './BaseController',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
+    'sap/m/MessageBox',
+    'sap/m/MessageToast'
   ],
-  function (BaseController, Filter, FilterOperator) {
+  function (BaseController, Filter, FilterOperator, MessageBox, MessageToast) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.UserList', {
@@ -124,6 +126,61 @@ sap.ui.define(
         oRouter.navTo('edit_user', {
           userId: sUserId
         });
+      },
+
+      /**
+       * Delete user
+       * @param {sap.ui.base.Event} oEvent - The button press event
+       */
+      onDeleteUser: function (oEvent) {
+        const that = this;
+        const oContext = oEvent.getSource().getBindingContext('usersOData');
+        const sUserEmail = oContext.getProperty('email');
+        const oBundle = this.getView().getModel('i18n').getResourceBundle();
+
+        // Confirm deletion
+        MessageBox.confirm(
+          oBundle.getText('confirmDeleteUser', [sUserEmail]),
+          {
+            title: oBundle.getText('confirmDeleteTitle'),
+            onClose: function (oAction) {
+              if (oAction === MessageBox.Action.OK) {
+                that._deleteUser(oContext);
+              }
+            }
+          }
+        );
+      },
+
+      /**
+       * Delete user from backend
+       * @private
+       * @param {sap.ui.model.odata.v4.Context} oContext - The context to delete
+       */
+      _deleteUser: function (oContext) {
+        const that = this;
+        const oBundle = this.getView().getModel('i18n').getResourceBundle();
+
+        // Show busy indicator
+        this.getView().setBusy(true);
+
+        // Delete the context
+        oContext.delete('$auto')
+          .then(function () {
+            that.getView().setBusy(false);
+            MessageToast.show(oBundle.getText('userDeletedSuccess'));
+            that._refreshTableData();
+          })
+          .catch(function (oError) {
+            that.getView().setBusy(false);
+
+            let sErrorMessage = oBundle.getText('userDeletedError');
+            if (oError && oError.message) {
+              sErrorMessage = oError.message;
+            }
+
+            MessageBox.error(sErrorMessage);
+          });
       },
 
       /**
