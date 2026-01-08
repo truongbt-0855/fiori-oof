@@ -3,6 +3,8 @@
   xmlns:mvc="sap.ui.core.mvc"
   xmlns="sap.m"
   xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout"
+  xmlns:f="sap.ui.layout.form"
   height="100%">
   
   <Page 
@@ -12,78 +14,204 @@
     navButtonPress="onNavBack">
     
     <content>
-      <VBox class="sapUiMediumMargin" height="100%">
+      <layout:Splitter 
+        id="mainSplitter" 
+        orientation="Horizontal" 
+        width="100%" 
+        height="100%">
         
-        <!-- Toolbar with Search and Sync Button -->
-        <Toolbar>
-          <SearchField
-            id="searchField"
-            width="50%"
-            placeholder="{i18n>searchPlaceholder}"
-            search="onSearch"
-            liveChange="onSearch">
-          </SearchField>
-          <ToolbarSpacer />
-          <Button
-            id="syncButton"
-            text="{i18n>syncButtonText}"
-            icon="sap-icon://synchronize"
-            type="Emphasized"
-            press="onSyncData">
-          </Button>
-        </Toolbar>
+        <!-- Left Panel - Sales Area List -->
+        <VBox class="sapUiMediumMargin">
+          <layoutData>
+            <layout:SplitterLayoutData id="leftPanelLayoutData" size="100%" resizable="true" />
+          </layoutData>
+          
+          <!-- Toolbar with Search and Sync Button -->
+          <Toolbar>
+            <SearchField
+              id="searchField"
+              width="50%"
+              placeholder="{i18n>searchPlaceholder}"
+              search="onSearch"
+              liveChange="onSearch">
+            </SearchField>
+            <ToolbarSpacer />
+            <Button
+              id="syncButton"
+              text="{i18n>syncButtonText}"
+              icon="sap-icon://synchronize"
+              type="Emphasized"
+              press="onSyncData">
+            </Button>
+          </Toolbar>
+          
+          <!-- Sales Area Table -->
+          <Table
+            id="salesAreaTable"
+            items="{
+              path: 'salesAreaOData>/SalesAreas'
+            }"
+            mode="SingleSelectMaster"
+            selectionChange="onItemPress"
+            growing="true"
+            growingThreshold="20"
+            growingScrollToLoad="true"
+            class="sapUiSmallMarginTop">
+            
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>salesAreaTableTitle}" level="H2"/>
+                <ToolbarSpacer/>
+                <Text text="{= ${salesAreaOData>/SalesAreas/$count} || 0 } {i18n>items}"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            
+            <columns>
+              <Column width="15%">
+                <Text text="{i18n>salesAreaIDLabel}"/>
+              </Column>
+              <Column width="25%">
+                <Text text="{i18n>salesAreaDescriptionLabel}"/>
+              </Column>
+              <Column width="20%">
+                <Text text="{i18n>salesOrganizationLabel}"/>
+              </Column>
+              <Column width="20%">
+                <Text text="{i18n>distributionChannelLabel}"/>
+              </Column>
+              <Column width="20%">
+                <Text text="{i18n>divisionLabel}"/>
+              </Column>
+            </columns>
+            
+            <items>
+              <ColumnListItem type="Navigation">
+                <cells>
+                  <Text text="{salesAreaOData>ID}"/>
+                  <Text text="{salesAreaOData>description}"/>
+                  <Text text="{salesAreaOData>salesOrganization}"/>
+                  <Text text="{salesAreaOData>distributionChannel}"/>
+                  <Text text="{salesAreaOData>division}"/>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
         
-        <!-- Sales Area Table -->
-        <Table
-          id="salesAreaTable"
-          items="{
-            path: 'salesAreaOData>/SalesAreas'
-          }"
-          mode="None"
-          growing="true"
-          growingThreshold="20"
-          growingScrollToLoad="true"
-          class="sapUiSmallMarginTop">
+        <!-- Right Panel - Sales Area Detail -->
+        <VBox id="detailPanel" class="sapUiMediumMargin" visible="{= ${detailModel>/ID} !== undefined }">
+          <layoutData>
+            <layout:SplitterLayoutData id="rightPanelLayoutData" size="0%" resizable="true" />
+          </layoutData>
           
-          <headerToolbar>
-            <OverflowToolbar>
-              <Title text="{i18n>salesAreaTableTitle}" level="H2"/>
-              <ToolbarSpacer/>
-              <Text text="{= ${salesAreaOData>/SalesAreas/$count} || 0 } {i18n>items}"/>
-            </OverflowToolbar>
-          </headerToolbar>
-          
-          <columns>
-            <Column width="15%">
-              <Text text="{i18n>salesAreaIDLabel}"/>
-            </Column>
-            <Column width="25%">
-              <Text text="{i18n>salesAreaDescriptionLabel}"/>
-            </Column>
-            <Column width="20%">
-              <Text text="{i18n>salesOrganizationLabel}"/>
-            </Column>
-            <Column width="20%">
-              <Text text="{i18n>distributionChannelLabel}"/>
-            </Column>
-            <Column width="20%">
-              <Text text="{i18n>divisionLabel}"/>
-            </Column>
-          </columns>
-          
-          <items>
-            <ColumnListItem>
-              <cells>
-                <Text text="{salesAreaOData>ID}"/>
-                <Text text="{salesAreaOData>description}"/>
-                <Text text="{salesAreaOData>salesOrganization}"/>
-                <Text text="{salesAreaOData>distributionChannel}"/>
-                <Text text="{salesAreaOData>division}"/>
-              </cells>
-            </ColumnListItem>
-          </items>
-        </Table>
-      </VBox>
+          <Panel
+            headerText="{i18n>salesAreaDetailTitle}"
+            expandable="false"
+            expanded="true">
+            
+            <headerToolbar>
+              <Toolbar>
+                <Title text="{i18n>salesAreaDetailTitle}" />
+                <ToolbarSpacer />
+                <Button
+                  icon="sap-icon://decline"
+                  type="Transparent"
+                  press="onCloseDetailPanel"
+                  tooltip="{i18n>closeTooltip}" />
+              </Toolbar>
+            </headerToolbar>
+            
+            <content>
+              <VBox>
+                <!-- Basic Information -->
+                <f:SimpleForm
+                  editable="false"
+                  layout="ResponsiveGridLayout"
+                  labelSpanXL="4"
+                  labelSpanL="4"
+                  labelSpanM="4"
+                  labelSpanS="12"
+                  adjustLabelSpan="false"
+                  emptySpanXL="0"
+                  emptySpanL="0"
+                  emptySpanM="0"
+                  emptySpanS="0"
+                  columnsXL="1"
+                  columnsL="1"
+                  columnsM="1"
+                  singleContainerFullSize="false">
+                  
+                  <f:content>
+                    <Label text="{i18n>salesAreaIDLabel}" />
+                    <Text text="{detailModel>/ID}" />
+                    
+                    <Label text="{i18n>salesAreaDescriptionLabel}" />
+                    <Text text="{detailModel>/description}" />
+                    
+                    <Label text="{i18n>salesOrganizationLabel}" />
+                    <Text text="{detailModel>/salesOrganization}" />
+                    
+                    <Label text="{i18n>distributionChannelLabel}" />
+                    <Text text="{detailModel>/distributionChannel}" />
+                    
+                    <Label text="{i18n>divisionLabel}" />
+                    <Text text="{detailModel>/division}" />
+                  </f:content>
+                </f:SimpleForm>
+                
+                <!-- Sales Representatives -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Title text="{i18n>salesRepTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <List
+                    items="{detailModel>/sales_rep}">
+                    <StandardListItem
+                      title="{detailModel>firstName} {detailModel>lastName}"
+                      description="{detailModel>email}"
+                      icon="sap-icon://employee" />
+                  </List>
+                </VBox>
+                
+                <!-- Sales Managers -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Title text="{i18n>salesManagerTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <List
+                    items="{detailModel>/sales_manager}">
+                    <StandardListItem
+                      title="{detailModel>firstName} {detailModel>lastName}"
+                      description="{detailModel>email}"
+                      icon="sap-icon://employee" />
+                  </List>
+                </VBox>
+                
+                <!-- Finance Officers -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Title text="{i18n>financeOfficerTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <List
+                    items="{detailModel>/finance_officer}">
+                    <StandardListItem
+                      title="{detailModel>firstName} {detailModel>lastName}"
+                      description="{detailModel>email}"
+                      icon="sap-icon://employee" />
+                  </List>
+                </VBox>
+                
+                <!-- Credit Officers -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Title text="{i18n>creditOfficerTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <List
+                    items="{detailModel>/credit_officer}">
+                    <StandardListItem
+                      title="{detailModel>firstName} {detailModel>lastName}"
+                      description="{detailModel>email}"
+                      icon="sap-icon://employee" />
+                  </List>
+                </VBox>
+              </VBox>
+            </content>
+          </Panel>
+        </VBox>
+        
+      </layout:Splitter>
     </content>
   </Page>
 </mvc:View>

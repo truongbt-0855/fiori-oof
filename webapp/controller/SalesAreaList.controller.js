@@ -4,10 +4,11 @@ sap.ui.define(
     './BaseController',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
+    'sap/ui/model/json/JSONModel',
     'sap/m/MessageToast',
     'sap/m/MessageBox'
   ],
-  function (BaseController, Filter, FilterOperator, MessageToast, MessageBox) {
+  function (BaseController, Filter, FilterOperator, JSONModel, MessageToast, MessageBox) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.SalesAreaList', {
@@ -19,6 +20,12 @@ sap.ui.define(
         // Get the salesAreaOData model
         const oSalesAreaModel = this.getOwnerComponent().getModel('salesAreaOData');
         this.getView().setModel(oSalesAreaModel, 'salesAreaOData');
+
+        // Initialize detail model with undefined ID to hide detail panel initially
+        const oDetailModel = new JSONModel({
+          ID: undefined
+        });
+        this.getView().setModel(oDetailModel, 'detailModel');
       },
 
       _onRouteMatched: function () {
@@ -144,6 +151,80 @@ sap.ui.define(
 
         if (oBinding) {
           oBinding.refresh();
+        }
+      },
+
+      onItemPress: function (oEvent) {
+        const oItem = oEvent.getParameter('listItem');
+        const oContext = oItem.getBindingContext('salesAreaOData');
+
+        if (!oContext) {
+          return;
+        }
+
+        const sPath = oContext.getPath();
+        this._loadSalesAreaDetail(sPath);
+      },
+
+      _loadSalesAreaDetail: function (sPath) {
+        const oView = this.getView();
+        const oSalesAreaModel = oView.getModel('salesAreaOData');
+
+        oView.setBusy(true);
+
+        // Request the context with the specific path
+        const oContext = oSalesAreaModel.bindContext(sPath);
+
+        oContext.requestObject().then((oData) => {
+          const oDetailModel = oView.getModel('detailModel');
+          oDetailModel.setData(oData);
+
+          // Resize panels to show detail
+          this._resizePanels('60%', '40%');
+
+          oView.setBusy(false);
+        }).catch((oError) => {
+          oView.setBusy(false);
+          let sErrorMessage = this._getText('loadDetailErrorMessage') || 'Error loading sales area details';
+
+          try {
+            if (oError.error && oError.error.message) {
+              sErrorMessage = oError.error.message;
+            } else if (oError.message) {
+              sErrorMessage = oError.message;
+            }
+          } catch (e) {
+            // Use default error message
+          }
+
+          MessageBox.error(sErrorMessage);
+        });
+      },
+
+      onCloseDetailPanel: function () {
+        // Clear detail model to hide the panel
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData({
+          ID: undefined
+        });
+
+        // Resize panels back to default
+        this._resizePanels('100%', '0%');
+
+        // Deselect the item in the table
+        const oTable = this.byId('salesAreaTable');
+        oTable.removeSelections(true);
+      },
+
+      _resizePanels: function (sLeftSize, sRightSize) {
+        const oLeftLayoutData = this.byId('leftPanelLayoutData');
+        const oRightLayoutData = this.byId('rightPanelLayoutData');
+
+        if (oLeftLayoutData) {
+          oLeftLayoutData.setSize(sLeftSize);
+        }
+        if (oRightLayoutData) {
+          oRightLayoutData.setSize(sRightSize);
         }
       }
     });
