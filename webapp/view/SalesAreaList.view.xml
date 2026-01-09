@@ -114,6 +114,11 @@
                 <Title text="{i18n>salesAreaDetailTitle}" />
                 <ToolbarSpacer />
                 <Button
+                  text="{i18n>editButtonText}"
+                  icon="sap-icon://edit"
+                  type="Emphasized"
+                  press="onEditSalesArea" />
+                <Button
                   icon="sap-icon://decline"
                   type="Transparent"
                   press="onCloseDetailPanel"

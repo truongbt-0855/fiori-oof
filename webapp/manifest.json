@@ -292,6 +292,11 @@
           "target": "sales_area_list"
         },
         {
+          "pattern": "sales-areas/{salesAreaId}/edit",
+          "name": "edit_sales_area",
+          "target": "edit_sales_area"
+        },
+        {
           "pattern": "users",
           "name": "user_list",
           "target": "user_list"
@@ -336,6 +341,10 @@
         "sales_area_list": {
           "id": "sales_area_list",
           "name": "SalesAreaList"
+        },
+        "edit_sales_area": {
+          "id": "edit_sales_area",
+          "name": "EditSalesArea"
         },
         "user_list": {
           "id": "user_list",

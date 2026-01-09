@@ -29,6 +29,9 @@ sap.ui.define(
       },
 
       _onRouteMatched: function () {
+        // Close detail panel when returning to list
+        this._closeDetailPanel();
+
         // Refresh data when route is matched
         this._refreshTableData();
       },
@@ -202,7 +205,10 @@ sap.ui.define(
       },
 
       onCloseDetailPanel: function () {
-        // Clear detail model to hide the panel
+        this._closeDetailPanel();
+      },
+
+      _closeDetailPanel: function () {
         const oDetailModel = this.getView().getModel('detailModel');
         oDetailModel.setData({
           ID: undefined
@@ -225,6 +231,18 @@ sap.ui.define(
         }
         if (oRightLayoutData) {
           oRightLayoutData.setSize(sRightSize);
+        }
+      },
+
+      onEditSalesArea: function () {
+        const oDetailModel = this.getView().getModel('detailModel');
+        const sSalesAreaId = oDetailModel.getProperty('/ID');
+
+        if (sSalesAreaId) {
+          const oRouter = this.getOwnerComponent().getRouter();
+          oRouter.navTo('edit_sales_area', {
+            salesAreaId: sSalesAreaId
+          });
         }
       }
     });

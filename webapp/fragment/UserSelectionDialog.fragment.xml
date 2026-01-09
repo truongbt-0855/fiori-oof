@@ -1,0 +1,32 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+  
+  <SelectDialog
+    id="userSelectionDialog"
+    title="{i18n>selectUsersTitle}"
+    noDataText="{i18n>noUsersAvailable}"
+    growing="true"
+    growingThreshold="20"
+    items="{
+      path: 'usersOData>/Users',
+      filters: [
+        {
+          path: 'isActive',
+          operator: 'EQ',
+          value1: true
+        }
+      ]
+    }"
+    search="onUserDialogSearch"
+    confirm="onUserDialogConfirm"
+    cancel="onUserDialogCancel"
+    multiSelect="true">
+    
+    <StandardListItem
+      title="{usersOData>firstName} {usersOData>lastName}"
+      description="{usersOData>email}"
+      icon="sap-icon://employee"
+      type="Active" />
+  </SelectDialog>
+</core:FragmentDefinition>

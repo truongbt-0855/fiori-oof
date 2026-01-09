@@ -47,7 +47,8 @@
               valueState="{/emailState}"
               valueStateText="{/emailStateText}"
               liveChange="onEmailChange"
-              required="true"/>
+              required="true"
+              enabled="false"/>
             
             <!-- First Name -->
             <Label 

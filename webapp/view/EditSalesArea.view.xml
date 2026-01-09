@@ -1,0 +1,193 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.EditSalesArea"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:core="sap.ui.core"
+  height="100%">
+  
+  <Page 
+    id="editSalesAreaPage"
+    title="{i18n>editSalesAreaTitle}"
+    showNavButton="true" 
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin">
+        
+        <!-- Basic Information -->
+        <Panel headerText="{i18n>basicInformationTitle}">
+          <f:SimpleForm
+            editable="true"
+            layout="ResponsiveGridLayout"
+            labelSpanXL="3"
+            labelSpanL="3"
+            labelSpanM="3"
+            labelSpanS="12"
+            adjustLabelSpan="false"
+            emptySpanXL="4"
+            emptySpanL="4"
+            emptySpanM="4"
+            emptySpanS="0"
+            columnsXL="1"
+            columnsL="1"
+            columnsM="1"
+            singleContainerFullSize="false">
+            
+            <f:content>
+              <Label text="{i18n>salesAreaIDLabel}" />
+              <Text text="{editModel>/ID}" />
+              
+              <Label text="{i18n>salesOrganizationLabel}" />
+              <Text text="{editModel>/salesOrganization}" />
+              
+              <Label text="{i18n>distributionChannelLabel}" />
+              <Text text="{editModel>/distributionChannel}" />
+              
+              <Label text="{i18n>divisionLabel}" />
+              <Text text="{editModel>/division}" />
+              
+              <Label text="{i18n>salesAreaDescriptionLabel}" required="true" />
+              <TextArea
+                value="{editModel>/description}"
+                valueState="{editModel>/descriptionState}"
+                valueStateText="{editModel>/descriptionStateText}"
+                rows="3"
+                width="100%" />
+            </f:content>
+          </f:SimpleForm>
+        </Panel>
+        
+        <!-- Sales Representatives -->
+        <Panel headerText="{i18n>salesRepTitle}" class="sapUiSmallMarginTop">
+          <headerToolbar>
+            <Toolbar>
+              <Title text="{i18n>salesRepTitle}" />
+              <ToolbarSpacer />
+              <Button
+                text="{i18n>addUserButtonText}"
+                icon="sap-icon://add"
+                press="onAddUser"
+                type="Transparent">
+                <customData>
+                  <core:CustomData key="role" value="sales_rep" />
+                </customData>
+              </Button>
+            </Toolbar>
+          </headerToolbar>
+          <List
+            items="{editModel>/sales_rep}"
+            noDataText="{i18n>noUsersAssigned}"
+            mode="Delete"
+            delete="onDeleteUser">
+            <StandardListItem
+              title="{editModel>firstName} {editModel>lastName}"
+              description="{editModel>email}"
+              icon="sap-icon://employee" />
+          </List>
+        </Panel>
+        
+        <!-- Sales Managers -->
+        <Panel headerText="{i18n>salesManagerTitle}" class="sapUiSmallMarginTop">
+          <headerToolbar>
+            <Toolbar>
+              <Title text="{i18n>salesManagerTitle}" />
+              <ToolbarSpacer />
+              <Button
+                text="{i18n>addUserButtonText}"
+                icon="sap-icon://add"
+                press="onAddUser"
+                type="Transparent">
+                <customData>
+                  <core:CustomData key="role" value="sales_manager" />
+                </customData>
+              </Button>
+            </Toolbar>
+          </headerToolbar>
+          <List
+            items="{editModel>/sales_manager}"
+            noDataText="{i18n>noUsersAssigned}"
+            mode="Delete"
+            delete="onDeleteUser">
+            <StandardListItem
+              title="{editModel>firstName} {editModel>lastName}"
+              description="{editModel>email}"
+              icon="sap-icon://employee" />
+          </List>
+        </Panel>
+        
+        <!-- Finance Officers -->
+        <Panel headerText="{i18n>financeOfficerTitle}" class="sapUiSmallMarginTop">
+          <headerToolbar>
+            <Toolbar>
+              <Title text="{i18n>financeOfficerTitle}" />
+              <ToolbarSpacer />
+              <Button
+                text="{i18n>addUserButtonText}"
+                icon="sap-icon://add"
+                press="onAddUser"
+                type="Transparent">
+                <customData>
+                  <core:CustomData key="role" value="finance_officer" />
+                </customData>
+              </Button>
+            </Toolbar>
+          </headerToolbar>
+          <List
+            items="{editModel>/finance_officer}"
+            noDataText="{i18n>noUsersAssigned}"
+            mode="Delete"
+            delete="onDeleteUser">
+            <StandardListItem
+              title="{editModel>firstName} {editModel>lastName}"
+              description="{editModel>email}"
+              icon="sap-icon://employee" />
+          </List>
+        </Panel>
+        
+        <!-- Credit Officers -->
+        <Panel headerText="{i18n>creditOfficerTitle}" class="sapUiSmallMarginTop">
+          <headerToolbar>
+            <Toolbar>
+              <Title text="{i18n>creditOfficerTitle}" />
+              <ToolbarSpacer />
+              <Button
+                text="{i18n>addUserButtonText}"
+                icon="sap-icon://add"
+                press="onAddUser"
+                type="Transparent">
+                <customData>
+                  <core:CustomData key="role" value="credit_officer" />
+                </customData>
+              </Button>
+            </Toolbar>
+          </headerToolbar>
+          <List
+            items="{editModel>/credit_officer}"
+            noDataText="{i18n>noUsersAssigned}"
+            mode="Delete"
+            delete="onDeleteUser">
+            <StandardListItem
+              title="{editModel>firstName} {editModel>lastName}"
+              description="{editModel>email}"
+              icon="sap-icon://employee" />
+          </List>
+        </Panel>
+        
+      </VBox>
+    </content>
+    
+    <footer>
+      <Toolbar>
+        <ToolbarSpacer />
+        <Button
+          text="{i18n>cancelButtonText}"
+          press="onCancel" />
+        <Button
+          text="{i18n>saveButtonText}"
+          type="Emphasized"
+          press="onSave" />
+      </Toolbar>
+    </footer>
+  </Page>
+</mvc:View>
