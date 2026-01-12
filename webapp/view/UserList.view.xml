@@ -3,6 +3,8 @@
   xmlns:mvc="sap.ui.core.mvc"
   xmlns="sap.m"
   xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout"
+  xmlns:f="sap.ui.layout.form"
   height="100%">
   
   <Page 
@@ -12,47 +14,58 @@
     navButtonPress="onNavBack">
     
     <content>
-      <VBox class="sapUiMediumMargin" height="100%">
+      <layout:Splitter 
+        id="mainSplitter" 
+        orientation="Horizontal" 
+        width="100%" 
+        height="100%">
         
-        <!-- Toolbar with Search -->
-        <Toolbar>
-          <SearchField
-            id="searchField"
-            width="40%"
-            placeholder="{i18n>userSearchPlaceholder}"
-            search="onSearch"
-            liveChange="onSearch">
-          </SearchField>
-          <ToolbarSpacer />
-          <Label text="{i18n>filterByStatus}" class="sapUiTinyMarginEnd"/>
-          <ComboBox
-            id="statusFilter"
-            width="150px"
-            selectedKey="all"
-            selectionChange="onStatusFilterChange">
-            <items>
-              <core:Item key="all" text="{i18n>allStatus}"/>
-              <core:Item key="active" text="{i18n>activeText}"/>
-              <core:Item key="inactive" text="{i18n>inactiveText}"/>
-            </items>
-          </ComboBox>
-          <ToolbarSpacer />
-        </Toolbar>
-        
-        <!-- Users Table -->
-        <Table
-          id="usersTable"
-          items="{
-            path: 'usersOData>/Users',
-            parameters: {
-              $count: true
-            }
-          }"
-          mode="None"
-          growing="true"
-          growingThreshold="20"
-          growingScrollToLoad="true"
-          class="sapUiSmallMarginTop">
+        <!-- Left Panel - User List -->
+        <VBox class="sapUiMediumMargin">
+          <layoutData>
+            <layout:SplitterLayoutData id="leftPanelLayoutData" size="100%" resizable="true" />
+          </layoutData>
+          
+          <!-- Toolbar with Search -->
+          <Toolbar>
+            <SearchField
+              id="searchField"
+              width="40%"
+              placeholder="{i18n>userSearchPlaceholder}"
+              search="onSearch"
+              liveChange="onSearch">
+            </SearchField>
+            <ToolbarSpacer />
+            <Label text="{i18n>filterByStatus}" class="sapUiTinyMarginEnd"/>
+            <ComboBox
+              id="statusFilter"
+              width="150px"
+              selectedKey="all"
+              selectionChange="onStatusFilterChange">
+              <items>
+                <core:Item key="all" text="{i18n>allStatus}"/>
+                <core:Item key="active" text="{i18n>activeText}"/>
+                <core:Item key="inactive" text="{i18n>inactiveText}"/>
+              </items>
+            </ComboBox>
+            <ToolbarSpacer />
+          </Toolbar>
+          
+          <!-- Users Table -->
+          <Table
+            id="usersTable"
+            items="{
+              path: 'usersOData>/Users',
+              parameters: {
+                $count: true
+              }
+            }"
+            mode="SingleSelectMaster"
+            selectionChange="onItemPress"
+            growing="true"
+            growingThreshold="20"
+            growingScrollToLoad="true"
+            class="sapUiSmallMarginTop">
           
           <headerToolbar>
             <OverflowToolbar>
@@ -93,7 +106,7 @@
           </columns>
           
           <items>
-            <ColumnListItem>
+            <ColumnListItem type="Navigation">
               <cells>
                 <Text text="{usersOData>email}"/>
                 <Text text="{usersOData>firstName}"/>
@@ -119,6 +132,143 @@
           </items>
         </Table>
       </VBox>
+      
+      <!-- Right Panel - User Detail -->
+      <VBox id="detailPanel" class="sapUiMediumMargin" visible="{= ${detailModel>/ID} !== undefined }">
+        <layoutData>
+          <layout:SplitterLayoutData id="rightPanelLayoutData" size="0%" resizable="true" />
+        </layoutData>
+        
+        <Panel
+          headerText="{i18n>userDetailTitle}"
+          expandable="false"
+          expanded="true">
+          
+          <headerToolbar>
+            <Toolbar>
+              <Title text="{i18n>userDetailTitle}" />
+              <ToolbarSpacer />
+              <Button
+                text="{i18n>editButtonText}"
+                icon="sap-icon://edit"
+                type="Emphasized"
+                press="onEditUserFromDetail" />
+              <Button
+                icon="sap-icon://decline"
+                type="Transparent"
+                press="onCloseDetailPanel"
+                tooltip="{i18n>closeTooltip}" />
+            </Toolbar>
+          </headerToolbar>
+          
+          <content>
+            <VBox>
+              <!-- Basic Information -->
+              <f:SimpleForm
+                editable="false"
+                layout="ResponsiveGridLayout"
+                labelSpanXL="4"
+                labelSpanL="4"
+                labelSpanM="4"
+                labelSpanS="12"
+                adjustLabelSpan="false"
+                emptySpanXL="0"
+                emptySpanL="0"
+                emptySpanM="0"
+                emptySpanS="0"
+                columnsXL="1"
+                columnsL="1"
+                columnsM="1"
+                singleContainerFullSize="false">
+                
+                <f:content>
+                  <Label text="{i18n>emailLabel}" />
+                  <Text text="{detailModel>/email}" />
+                  
+                  <Label text="{i18n>firstNameLabel}" />
+                  <Text text="{detailModel>/firstName}" />
+                  
+                  <Label text="{i18n>lastNameLabel}" />
+                  <Text text="{detailModel>/lastName}" />
+                  
+                  <Label text="{i18n>isActiveLabel}" />
+                  <ObjectStatus
+                    text="{= ${detailModel>/isActive} ? ${i18n>activeText} : ${i18n>inactiveText}}"
+                    state="{= ${detailModel>/isActive} ? 'Success' : 'Error'}"/>
+                </f:content>
+              </f:SimpleForm>
+              
+              <!-- User Roles -->
+              <VBox class="sapUiSmallMarginTop">
+                <Title text="{i18n>userRolesTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                <List
+                  items="{detailModel>/userRoles}">
+                  <CustomListItem>
+                    <VBox class="sapUiSmallMarginBottom">
+                      <HBox>
+                        <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd"/>
+                        <Text text="{detailModel>role/name}" class="sapUiSmallMarginBottom"/>
+                      </HBox>
+                      
+                      <!-- Sales Areas for roles with userSalesAreas -->
+                      <VBox visible="{= ${detailModel>userSalesAreas} !== undefined &amp;&amp;  ${detailModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginStart">
+                        <Label text="{i18n>salesAreasLabel}" class="sapUiTinyMarginTop"/>
+                        <List
+                          items="{detailModel>userSalesAreas}"
+                          showNoData="false">
+                          <ObjectListItem
+                            title="{detailModel>salesArea/ID}"
+                            icon="sap-icon://org-chart">
+                            <attributes>
+                              <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${detailModel>salesArea/salesOrganization}}"/>
+                              <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${detailModel>salesArea/distributionChannel}}"/>
+                              <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${detailModel>salesArea/division}}"/>
+                            </attributes>
+                          </ObjectListItem>
+                        </List>
+                      </VBox>
+                      
+                      <!-- Sold To Party ID for Customer role -->
+                      <VBox visible="{= ${detailModel>soldToPartyId} !== undefined }" class="sapUiTinyMarginStart">
+                        <Label text="{i18n>soldToPartyIdLabel}" class="sapUiTinyMarginTop"/>
+                        <Text text="{detailModel>soldToPartyId}" class="sapUiTinyMarginTop"/>
+                      </VBox>
+                      
+                      <!-- Dealer IDs for Customer role -->
+                      <VBox visible="{= ${detailModel>dealerIds} !== undefined &amp;&amp; ${detailModel>dealerIds}.length > 0 }" class="sapUiTinyMarginStart">
+                        <Label text="{i18n>dealerIdsLabel}" class="sapUiTinyMarginTop"/>
+                        <List
+                          items="{detailModel>dealerIds}"
+                          showNoData="false">
+                          <StandardListItem
+                            title="{detailModel>firstName} {detailModel>lastName}"
+                            description="{detailModel>email}"
+                            icon="sap-icon://employee" />
+                        </List>
+                      </VBox>
+                      
+                      <!-- Customer IDs for Dealer role -->
+                      <VBox visible="{= ${detailModel>customerIds} !== undefined &amp;&amp; ${detailModel>customerIds}.length > 0 }" class="sapUiTinyMarginStart">
+                        <Label text="{i18n>customerIdsLabel}" class="sapUiTinyMarginTop"/>
+                        <List
+                          items="{detailModel>customerIds}"
+                          showNoData="false">
+                          <StandardListItem
+                            title="{detailModel>firstName} {detailModel>lastName}"
+                            description="{detailModel>email}"
+                            icon="sap-icon://employee" />
+                        </List>
+                      </VBox>
+                    </VBox>
+                  </CustomListItem>
+                </List>
+              </VBox>
+            </VBox>
+          </content>
+        </Panel>
+      </VBox>
+      
+    </layout:Splitter>
     </content>
   </Page>
 </mvc:View>

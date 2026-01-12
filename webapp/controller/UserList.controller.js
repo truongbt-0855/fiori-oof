@@ -4,10 +4,11 @@ sap.ui.define(
     './BaseController',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
+    'sap/ui/model/json/JSONModel',
     'sap/m/MessageBox',
     'sap/m/MessageToast'
   ],
-  function (BaseController, Filter, FilterOperator, MessageBox, MessageToast) {
+  function (BaseController, Filter, FilterOperator, JSONModel, MessageBox, MessageToast) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.UserList', {
@@ -19,9 +20,18 @@ sap.ui.define(
         // Get the usersOData model
         const oUsersModel = this.getOwnerComponent().getModel('usersOData');
         this.getView().setModel(oUsersModel, 'usersOData');
+
+        // Initialize detail model with undefined ID to hide detail panel initially
+        const oDetailModel = new JSONModel({
+          ID: undefined
+        });
+        this.getView().setModel(oDetailModel, 'detailModel');
       },
 
       _onRouteMatched: function () {
+        // Close detail panel when returning to list
+        this._closeDetailPanel();
+
         // Refresh data when route is matched
         this._refreshTableData();
       },
@@ -103,6 +113,137 @@ sap.ui.define(
 
         if (oBinding) {
           oBinding.refresh();
+        }
+      },
+
+      onItemPress: function (oEvent) {
+        const oItem = oEvent.getParameter('listItem');
+        const oContext = oItem.getBindingContext('usersOData');
+
+        if (!oContext) {
+          return;
+        }
+
+        const sPath = oContext.getPath();
+        this._loadUserDetail(sPath);
+      },
+
+      _loadUserDetail: function (sPath) {
+        const oView = this.getView();
+        const oUsersModel = oView.getModel('usersOData');
+
+        oView.setBusy(true);
+
+        // Request the context with expand for nested data
+        const oContext = oUsersModel.bindContext(sPath);
+
+        oContext.requestObject().then((oData) => {
+          // Sort userRoles according to predefined order and ensure all roles are present
+          if (oData.userRoles) {
+            oData.userRoles = this._sortUserRoles(oData.userRoles);
+          } else {
+            // If no roles, create empty list with all roles
+            oData.userRoles = this._sortUserRoles([]);
+          }
+
+          const oDetailModel = oView.getModel('detailModel');
+          oDetailModel.setData(oData);
+
+          // Resize panels to show detail
+          this._resizePanels('60%', '40%');
+
+          oView.setBusy(false);
+        }).catch((oError) => {
+          oView.setBusy(false);
+          let sErrorMessage = this._getText('loadDetailErrorMessage');
+
+          try {
+            if (oError.error && oError.error.message) {
+              sErrorMessage = oError.error.message;
+            } else if (oError.message) {
+              sErrorMessage = oError.message;
+            }
+          } catch {
+            // Use default error message
+          }
+
+          MessageBox.error(sErrorMessage);
+        });
+      },
+
+      onCloseDetailPanel: function () {
+        this._closeDetailPanel();
+      },
+
+      _closeDetailPanel: function () {
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData({
+          ID: undefined
+        });
+
+        // Resize panels back to default
+        this._resizePanels('100%', '0%');
+
+        // Deselect the item in the table
+        const oTable = this.byId('usersTable');
+        oTable.removeSelections(true);
+      },
+
+      _resizePanels: function (sLeftSize, sRightSize) {
+        const oLeftLayoutData = this.byId('leftPanelLayoutData');
+        const oRightLayoutData = this.byId('rightPanelLayoutData');
+
+        if (oLeftLayoutData) {
+          oLeftLayoutData.setSize(sLeftSize);
+        }
+        if (oRightLayoutData) {
+          oRightLayoutData.setSize(sRightSize);
+        }
+      },
+
+      _sortUserRoles: function (aUserRoles) {
+        // Define the predefined order - always display all roles
+        const aRoleOrder = ['Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'];
+
+        // Create a map of existing user roles for quick lookup
+        const oUserRolesMap = {};
+        aUserRoles.forEach((oUserRole) => {
+          if (oUserRole.role && oUserRole.role.name) {
+            oUserRolesMap[oUserRole.role.name] = oUserRole;
+          }
+        });
+
+        // Create full list with all roles in predefined order
+        const aFullRoleList = aRoleOrder.map((sRoleName) => {
+          if (oUserRolesMap[sRoleName]) {
+            // User has this role, return the actual data
+            return oUserRolesMap[sRoleName];
+          }
+
+          // User doesn't have this role, create empty placeholder
+          return {
+            role: {
+              name: sRoleName
+            },
+            userSalesAreas: [],
+            dealerIds: [],
+            customerIds: [],
+            soldToPartyId: undefined
+          };
+        });
+
+        return aFullRoleList;
+      },
+
+      onEditUserFromDetail: function () {
+        const oDetailModel = this.getView().getModel('detailModel');
+        const sUserId = oDetailModel.getProperty('/ID');
+
+        if (sUserId) {
+          const oRouter = this.getOwnerComponent().getRouter();
+          oRouter.navTo('edit_user', {
+            userId: sUserId
+          });
         }
       },
 
