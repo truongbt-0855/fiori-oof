@@ -107,6 +107,43 @@ sap.ui.define(
       },
 
       /**
+       * Synchronize users data
+       */
+      onSyncUsers: function () {
+        const that = this;
+        const oBundle = this.getView().getModel('i18n').getResourceBundle();
+        const oModel = this.getView().getModel('usersOData');
+
+        // Show busy indicator
+        this.getView().setBusy(true);
+
+        // Call synchronize action
+        const oContextBinding = oModel.bindContext('/synchronize(...)');
+        oContextBinding.execute()
+          .then(function () {
+            that.getView().setBusy(false);
+            const oResponse = oContextBinding.getBoundContext().getObject();
+
+            if (oResponse && oResponse.success) {
+              MessageToast.show(oBundle.getText('syncUsersSuccess'));
+              that._refreshTableData();
+
+              return;
+            }
+
+            MessageBox.error(oResponse.message || oBundle.getText('syncUsersError'));
+          })
+          .catch(function (oError) {
+            that.getView().setBusy(false);
+            let sErrorMessage = oBundle.getText('syncUsersError');
+            if (oError && oError.message) {
+              sErrorMessage = oError.message;
+            }
+            MessageBox.error(sErrorMessage);
+          });
+      },
+
+      /**
        * Navigate to create user page
        */
       onCreateUser: function () {

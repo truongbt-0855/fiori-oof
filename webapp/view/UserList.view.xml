@@ -60,6 +60,10 @@
               <ToolbarSpacer/>
               <Text text="{= ${usersOData>/Users/$count} || 0 } {i18n>items}"/>
               <Button
+                text="{i18n>syncUserButtonText}"
+                icon="sap-icon://synchronize"
+                press="onSyncUsers"/>
+              <Button
                 text="{i18n>createUserButtonText}"
                 type="Emphasized"
                 icon="sap-icon://add"
