@@ -981,7 +981,11 @@ sap.ui.define(
           // Get base URL from OData model
           const oUsersModel = this.getView().getModel('usersOData');
           const sServiceUrl = oUsersModel.getServiceUrl();
-          const sBaseUrl = sServiceUrl.replace('/users-management', '');
+
+          // Remove trailing slash and '/users-management' to get base URL
+          const sBaseUrl = sServiceUrl.replace(/\/+$/, '').replace('/users-management', '');
+
+          // Construct URL with proper path
           const sUrl = `${sBaseUrl}/user-roles-management/assignRolesToUser`;
 
           // Make authenticated request with CSRF token
@@ -1051,7 +1055,6 @@ sap.ui.define(
       },
 
       _addCustomerRoleData: function (oRolePayload, oRole) {
-        console.log('_addCustomerRoleData', oRolePayload, oRole);
         if (oRole.soldToPartyId) {
           oRolePayload.soldToPartyId = oRole.soldToPartyId;
         }
