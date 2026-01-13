@@ -4,8 +4,8 @@ sap.ui.define([
   'sap/m/MessageBox',
   'sap/ui/core/ValueState',
   'sap/ui/model/json/JSONModel',
-  './mixin/ValueHelpMixin',
-  './mixin/FileUploadMixin'
+  '../mixin/ValueHelpMixin',
+  '../mixin/FileUploadMixin'
 ], (BaseController, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin) => {
   'use strict';
 

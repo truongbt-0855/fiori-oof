@@ -10,8 +10,9 @@ sap.ui.define([
   'sap/ui/model/FilterOperator',
   '../utils/Config',
   '../controller/mixin/ValueHelpMixin',
-  './mixin/FileUploadMixin'
-], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin) => {
+  '../mixin/FileUploadMixin',
+  '../mixin/CsrfMixin'
+], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin, CsrfMixin) => {
   'use strict';
 
   return SalesOrderBase.extend('com.internal.oof.controller.SOEditPage', {
@@ -1081,7 +1082,7 @@ sap.ui.define([
     },
 
     /**
-     * Update Sales Order using OData v4 with fetch and relative URL
+     * Update Sales Order using OData v4 with CSRF token
      * @param {string} sSalesOrderId - Sales Order ID
      * @param {object} oPayload - Data to update
      * @returns {Promise} Promise that resolves when update is complete
@@ -1095,40 +1096,9 @@ sap.ui.define([
         const sServiceUrl = oODataModel.getServiceUrl();
         const sUrl = `${sServiceUrl}SalesOrders(${sSalesOrderId})`;
 
-        // Fetch CSRF token first (required for BTP deployment)
-        const tokenResponse = await fetch(sServiceUrl, {
-          method: 'HEAD',
-          headers: {
-            'X-CSRF-Token': 'Fetch'
-          },
-          credentials: 'include'
-        });
+        // Make authenticated PATCH request with CSRF token
+        return await CsrfMixin.makeAuthenticatedRequest(sUrl, 'PATCH', sServiceUrl, oPayload);
 
-        const sCsrfToken = tokenResponse.headers.get('X-CSRF-Token');
-
-        const oHeaders = {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        };
-
-        // Add CSRF token if available
-        if (sCsrfToken) {
-          oHeaders['X-CSRF-Token'] = sCsrfToken;
-        }
-
-        const response = await fetch(sUrl, {
-          method: 'PATCH',
-          headers: oHeaders,
-          body: JSON.stringify(oPayload),
-          credentials: 'include' // Include cookies for authentication
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`HTTP error! status: ${response.status}, ${errorText}`);
-        }
-
-        return await response.json();
       } catch (oError) {
         console.error('Error updating sales order:', oError);
         throw oError;

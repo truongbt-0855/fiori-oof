@@ -5,9 +5,14 @@ sap.ui.define(
     'sap/ui/model/json/JSONModel',
     'sap/m/MessageBox',
     'sap/m/MessageToast',
-    'sap/ui/core/ValueState'
+    'sap/ui/core/ValueState',
+    'sap/ui/model/Filter',
+    'sap/ui/model/FilterOperator',
+    'sap/ui/core/Fragment',
+    '../mixin/UserRolesMixin',
+    '../mixin/CsrfMixin'
   ],
-  function (BaseController, JSONModel, MessageBox, MessageToast, ValueState) {
+  function (BaseController, JSONModel, MessageBox, MessageToast, ValueState, Filter, FilterOperator, Fragment, UserRolesMixin, CsrfMixin) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.EditUser', {
@@ -19,6 +24,16 @@ sap.ui.define(
         // Get the usersOData model
         const oUsersModel = this.getOwnerComponent().getModel('usersOData');
         this.getView().setModel(oUsersModel, 'usersOData');
+
+        // Get the salesAreaOData model
+        const oSalesAreaModel = this.getOwnerComponent().getModel('salesAreaOData');
+        this.getView().setModel(oSalesAreaModel, 'salesAreaOData');
+
+        // Initialize roles model
+        const oRolesModel = new JSONModel({
+          userRoles: []
+        });
+        this.getView().setModel(oRolesModel, 'rolesModel');
 
         // Attach route matched event
         const oRouter = this.getOwnerComponent().getRouter();
@@ -43,6 +58,7 @@ sap.ui.define(
 
       _onRouteMatched: function (oEvent) {
         const sUserId = oEvent.getParameter('arguments').userId;
+        this._sCurrentUserId = sUserId;
         this._loadUserData(sUserId);
       },
 
@@ -55,6 +71,7 @@ sap.ui.define(
         const that = this;
         const oUsersModel = this.getView().getModel('usersOData');
         const oModel = this.getView().getModel();
+        const oRolesModel = this.getView().getModel('rolesModel');
 
         this.getView().setBusy(true);
 
@@ -77,9 +94,39 @@ sap.ui.define(
           oModel.setProperty('/firstNameStateText', '');
           oModel.setProperty('/lastNameState', ValueState.None);
           oModel.setProperty('/lastNameStateText', '');
-        }).catch(function (oError) {
+
+          // Sort and set roles
+          let aUserRoles = oUserData.userRoles || [];
+          aUserRoles = UserRolesMixin.sortUserRoles(aUserRoles);
+
+          // Initialize selectedKeys for each role
+          aUserRoles.forEach((oRole) => {
+            // Initialize selected sales area IDs
+            if (oRole.userSalesAreas && oRole.userSalesAreas.length > 0) {
+              oRole.selectedSalesAreaIds = oRole.userSalesAreas.map((item) => item.salesArea.ID);
+            } else {
+              oRole.selectedSalesAreaIds = [];
+            }
+
+            // Initialize selected dealer IDs
+            if (oRole.dealerIds && oRole.dealerIds.length > 0) {
+              oRole.selectedDealerIds = oRole.dealerIds.map((dealer) => dealer.ID);
+            } else {
+              oRole.selectedDealerIds = [];
+            }
+
+            // Initialize selected customer IDs
+            if (oRole.customerIds && oRole.customerIds.length > 0) {
+              oRole.selectedCustomerIds = oRole.customerIds.map((customer) => customer.ID);
+            } else {
+              oRole.selectedCustomerIds = [];
+            }
+          });
+
+          oRolesModel.setProperty('/userRoles', aUserRoles);
+        }).catch(function () {
           that.getView().setBusy(false);
-          MessageBox.error(that.getView().getModel('i18n').getResourceBundle().getText('userLoadError'));
+          MessageBox.error(that._getText('userLoadError'));
           that.onNavBack();
         });
       },
@@ -92,7 +139,7 @@ sap.ui.define(
       onCancel: function () {
         const that = this;
         MessageBox.confirm(
-          this.getView().getModel('i18n').getResourceBundle().getText('confirmCancelMessage'),
+          this._getText('confirmCancelMessage'),
           {
             onClose: function (oAction) {
               if (oAction === MessageBox.Action.OK) {
@@ -138,14 +185,13 @@ sap.ui.define(
       _validateField: function (fieldName, sValue, validationRules) {
         const oModel = this.getView().getModel();
         const sFieldValue = sValue !== undefined ? sValue : oModel.getProperty(`/${fieldName}`);
-        const oBundle = this.getView().getModel('i18n').getResourceBundle();
 
         // Check each validation rule
         for (const rule of validationRules) {
           const result = rule.validate(sFieldValue);
           if (!result.isValid) {
             oModel.setProperty(`/${fieldName}State`, ValueState.Error);
-            oModel.setProperty(`/${fieldName}StateText`, oBundle.getText(rule.errorKey));
+            oModel.setProperty(`/${fieldName}StateText`, this._getText(rule.errorKey));
 
             return false;
           }
@@ -231,13 +277,12 @@ sap.ui.define(
       /**
        * Save user changes
        */
-      onSave: function () {
+      onSaveBasicInfo: function () {
         const that = this;
-        const oBundle = this.getView().getModel('i18n').getResourceBundle();
 
         // Validate form
         if (!this._validateForm()) {
-          MessageToast.show(oBundle.getText('formValidationError'));
+          MessageToast.show(this._getText('formValidationError'));
 
           return;
         }
@@ -273,20 +318,766 @@ sap.ui.define(
           })
           .then(function () {
             that.getView().setBusy(false);
-            MessageToast.show(oBundle.getText('userUpdatedSuccess'));
-            that.onNavBack();
+            MessageToast.show(that._getText('userUpdatedSuccess'));
           })
           .catch(function (oError) {
-            console.error(oError);
             that.getView().setBusy(false);
 
-            let sErrorMessage = oBundle.getText('userUpdatedError');
+            let sErrorMessage = that._getText('userUpdatedError');
             if (oError && oError.message) {
               sErrorMessage = oError.message;
             }
 
             MessageBox.error(sErrorMessage);
           });
+      },
+
+      /**
+       * Handle sales area selection change
+       * @param {sap.ui.base.Event} oEvent - Selection change event
+       */
+      onSalesAreaSelectionChange: function (oEvent) {
+        const oMultiComboBox = oEvent.getSource();
+        const aSelectedKeys = oMultiComboBox.getSelectedKeys();
+        const oContext = oMultiComboBox.getBindingContext('rolesModel');
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = oContext.getPath();
+
+        oRolesModel.setProperty(`${sPath}/selectedSalesAreaIds`, aSelectedKeys);
+      },
+
+      /**
+       * Handle sales area value help request
+       * @param {sap.ui.base.Event} oEvent - Value help event
+       */
+      onSalesAreaValueHelp: function (oEvent) {
+        const oInput = oEvent.getSource();
+        this._currentRoleContext = oInput.getBindingContext('rolesModel');
+        this._openSalesAreaSelectionDialog();
+      },
+
+      /**
+       * Handle sold to party value help request
+       * @param {sap.ui.base.Event} oEvent - Value help event
+       */
+      onSoldToPartyValueHelp: function (oEvent) {
+        const oInput = oEvent.getSource();
+        this._currentRoleContext = oInput.getBindingContext('rolesModel');
+        this._openSoldToPartyDialog();
+      },
+
+      /**
+       * Open sold to party dialog from fragment
+       * @private
+       */
+      _openSoldToPartyDialog: function () {
+        const that = this;
+
+        // Initialize pagination state
+        this._soldToPartyCurrentPage = 0;
+        this._soldToPartyPageSize = 15;
+        this._soldToPartyHasMore = true;
+
+        if (!this._soldToPartyDialog) {
+          Fragment.load({
+            id: this.getView().getId(),
+            name: 'com.internal.oof.fragment.SoldToPartyValueHelp',
+            controller: this
+          }).then(function (oDialog) {
+            that._soldToPartyDialog = oDialog;
+            that.getView().addDependent(oDialog);
+
+            // Set single selection mode for Edit User
+            that._soldToPartyDialog.setMultiSelect(false);
+
+            // Initialize soldToParty model if not exists
+            if (!that.getView().getModel('soldToParty')) {
+              const oSoldToPartyModel = new JSONModel([]);
+              that.getView().setModel(oSoldToPartyModel, 'soldToParty');
+            }
+
+            // Load sold to party data
+            that._loadSoldToPartyData();
+            that._soldToPartyDialog.open();
+          });
+
+          return;
+        }
+
+        // Set single selection mode for Edit User
+        this._soldToPartyDialog.setMultiSelect(false);
+
+        this._loadSoldToPartyData();
+        this._soldToPartyDialog.open();
+      },
+
+      /**
+       * Load sold to party data from OData service
+       * @private
+       * @param {string} sSearchTerm - Optional search term to filter results
+       */
+      _loadSoldToPartyData: function (sSearchTerm) {
+        const that = this;
+        const oSoldToPartyModel = this.getView().getModel('soldToParty');
+
+        // Get soldToOData model
+        const oSoldToODataModel = this.getOwnerComponent().getModel('soldToOData');
+        if (!oSoldToODataModel) {
+          console.error('soldToOData model not found');
+          MessageToast.show('Failed to load Sold To Party data');
+
+          return;
+        }
+
+        // Show busy indicator
+        if (this._soldToPartyDialog) {
+          this._soldToPartyDialog.setBusy(true);
+        }
+
+        // Reset pagination and load first page
+        this._soldToPartyCurrentPage = 1;
+
+        // Bind to OData function for loading sold to party
+        const oOperation = oSoldToODataModel.bindContext('/loadSoldToParty(...)');
+        oOperation.setParameter('CurrentPage', this._soldToPartyCurrentPage);
+        oOperation.setParameter('PageSize', this._soldToPartyPageSize);
+
+        // Add search parameter if provided
+        if (sSearchTerm) {
+          oOperation.setParameter('SoldTo', sSearchTerm);
+        }
+
+        oOperation.execute()
+          .then(function () {
+            const oResult = oOperation.getBoundContext().getObject();
+            const aSoldToPartyData = oResult.soldToParty || [];
+
+            // Set initial data
+            oSoldToPartyModel.setData(aSoldToPartyData);
+
+            // Check if there are more items
+            that._soldToPartyHasMore = aSoldToPartyData.length === that._soldToPartyPageSize;
+
+            // Set selected item after data is loaded
+            that._setSelectedSoldToParty();
+          })
+          .catch(function (oError) {
+            MessageToast.show(that._getText('failedToLoadSoldToParty'));
+          })
+          .finally(function () {
+            if (that._soldToPartyDialog) {
+              that._soldToPartyDialog.setBusy(false);
+            }
+          });
+      },
+
+      /**
+       * Load more sold to party data (pagination)
+       * @private
+       */
+      _loadMoreSoldToPartyData: function () {
+        // Don't load if there's no more data or already loading
+        if (!this._soldToPartyHasMore || (this._soldToPartyDialog && this._soldToPartyDialog.getBusy())) {
+          return;
+        }
+
+        const that = this;
+        const oSoldToPartyModel = this.getView().getModel('soldToParty');
+        const aCurrentData = oSoldToPartyModel.getData() || [];
+
+        // Get soldToOData model
+        const oSoldToODataModel = this.getOwnerComponent().getModel('soldToOData');
+        if (!oSoldToODataModel) {
+          return;
+        }
+
+        // Show busy indicator
+        if (this._soldToPartyDialog) {
+          this._soldToPartyDialog.setBusy(true);
+        }
+
+        // Load next page
+        this._soldToPartyCurrentPage++;
+
+        // Bind to OData function for loading sold to party
+        const oOperation = oSoldToODataModel.bindContext('/loadSoldToParty(...)');
+        oOperation.setParameter('CurrentPage', this._soldToPartyCurrentPage);
+        oOperation.setParameter('PageSize', this._soldToPartyPageSize);
+
+        // Add search parameter if exists
+        if (this._soldToPartySearchTerm) {
+          oOperation.setParameter('SoldTo', this._soldToPartySearchTerm);
+        }
+
+        oOperation.execute()
+          .then(function () {
+            const oResult = oOperation.getBoundContext().getObject();
+            const aNewData = oResult.soldToParty || [];
+
+            // Append new data to existing data
+            const aCombinedData = aCurrentData.concat(aNewData);
+            oSoldToPartyModel.setData(aCombinedData);
+
+            // Check if there are more items
+            that._soldToPartyHasMore = aNewData.length === that._soldToPartyPageSize;
+
+            // Re-apply selection after loading more
+            that._setSelectedSoldToParty();
+          })
+          .catch(function (oError) {
+            console.error('Error loading more sold to party data:', oError);
+            // Revert page counter on error
+            that._soldToPartyCurrentPage--;
+          })
+          .finally(function () {
+            if (that._soldToPartyDialog) {
+              that._soldToPartyDialog.setBusy(false);
+            }
+          });
+      },
+
+      /**
+       * Set selected sold to party in dialog
+       * @private
+       */
+      _setSelectedSoldToParty: function () {
+        if (!this._soldToPartyDialog || !this._currentRoleContext) {
+          return;
+        }
+
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+        const sSoldToPartyId = oRolesModel.getProperty(`${sPath}/soldToPartyId`);
+
+        if (!sSoldToPartyId) {
+          return;
+        }
+
+        // Wait for items to be loaded
+        setTimeout(function () {
+          const aItems = this._soldToPartyDialog.getItems();
+          aItems.forEach(function (oItem) {
+            const oContext = oItem.getBindingContext('soldToParty');
+            if (oContext) {
+              const sItemId = oContext.getProperty('name');
+              if (sItemId === sSoldToPartyId) {
+                oItem.setSelected(true);
+              }
+            }
+          });
+        }.bind(this), 100);
+      },
+
+      /**
+       * Handle sold to party dialog update finished
+       * @param {sap.ui.base.Event} oEvent - Update finished event
+       */
+      onSoldToDialogUpdateFinished: function (oEvent) {
+        // Check if this is a growing event (user scrolled to load more)
+        const sReason = oEvent.getParameter('reason');
+        if (sReason === 'Growing') {
+          this._loadMoreSoldToPartyData();
+        } else {
+          this._setSelectedSoldToParty();
+        }
+      },
+
+      /**
+       * Handle search in sold to party dialog
+       * @param {sap.ui.base.Event} oEvent - Search event
+       */
+      onSoldToPartySearch: function (oEvent) {
+        const sValue = oEvent.getParameter('value');
+
+        // Store search term for pagination
+        this._soldToPartySearchTerm = sValue || null;
+
+        // Load data from API with search term
+        this._loadSoldToPartyData(sValue || null);
+      },
+
+      /**
+       * Handle value help OK press (for sold to party)
+       * @param {sap.ui.base.Event} oEvent - Confirm event
+       */
+      onValueHelpOkPress: function (oEvent) {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+
+        // Check if dialog is in single select mode
+        const bMultiSelect = this._soldToPartyDialog.getMultiSelect();
+        let oSelectedItem;
+
+        if (bMultiSelect) {
+          // Multi-select mode: get first item from selectedItems
+          const aSelectedItems = oEvent.getParameter('selectedItems');
+          if (aSelectedItems && aSelectedItems.length > 0) {
+            oSelectedItem = aSelectedItems[0];
+          }
+        } else {
+          // Single select mode: get selectedItem
+          oSelectedItem = oEvent.getParameter('selectedItem');
+        }
+
+        if (oSelectedItem) {
+          const oContext = oSelectedItem.getBindingContext('soldToParty');
+          const sSoldToPartyId = oContext.getProperty('name');
+
+          // Update the role model with selected sold to party ID
+          oRolesModel.setProperty(`${sPath}/soldToPartyId`, sSoldToPartyId);
+        }
+
+        // Clear search term
+        this._soldToPartySearchTerm = null;
+      },
+
+      /**
+       * Handle value help cancel press (for sold to party)
+       */
+      onValueHelpCancelPress: function () {
+        // Clear search term
+        this._soldToPartySearchTerm = null;
+      },
+
+      /**
+       * Open sales area selection dialog from fragment
+       * @private
+       */
+      _openSalesAreaSelectionDialog: function () {
+        const that = this;
+
+        if (!this._salesAreaDialog) {
+          Fragment.load({
+            id: this.getView().getId(),
+            name: 'com.internal.oof.fragment.SalesAreaSelectionDialog',
+            controller: this
+          }).then(function (oDialog) {
+            that._salesAreaDialog = oDialog;
+            that.getView().addDependent(oDialog);
+            that._setSelectedSalesAreasInDialog();
+            that._salesAreaDialog.open();
+          });
+
+          return;
+        }
+
+        this._setSelectedSalesAreasInDialog();
+        this._salesAreaDialog.open();
+      },
+
+      /**
+       * Set selected sales areas in dialog based on current role data
+       * @private
+       */
+      _setSelectedSalesAreasInDialog: function () {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+        const aSelectedSalesAreaIds = oRolesModel.getProperty(`${sPath}/selectedSalesAreaIds`) || [];
+
+        // Store selected sales area IDs for later use
+        this._selectedSalesAreaIds = aSelectedSalesAreaIds;
+
+        // Detach previous handler if exists
+        if (this._salesAreaUpdateFinishedHandler) {
+          this._salesAreaDialog.detachUpdateFinished(this._salesAreaUpdateFinishedHandler);
+        }
+
+        // Attach handler to SelectDialog's updateFinished event
+        const that = this;
+        this._salesAreaUpdateFinishedHandler = function () {
+          that._applySelectionToSalesAreaItems();
+        };
+        this._salesAreaDialog.attachUpdateFinished(this._salesAreaUpdateFinishedHandler);
+
+        // Apply selection immediately for already loaded items
+        this._applySelectionToSalesAreaItems();
+      },
+
+      /**
+       * Apply selection to sales area items based on stored selected IDs
+       * @private
+       */
+      _applySelectionToSalesAreaItems: function () {
+        if (!this._selectedSalesAreaIds || this._selectedSalesAreaIds.length === 0) {
+          return;
+        }
+
+        const aItems = this._salesAreaDialog.getItems();
+
+        // Set selected property for each matching item
+        aItems.forEach(function (oItem) {
+          const oContext = oItem.getBindingContext('salesAreaOData');
+          if (oContext) {
+            const sSalesAreaId = oContext.getProperty('ID');
+            if (this._selectedSalesAreaIds.indexOf(sSalesAreaId) !== -1) {
+              oItem.setSelected(true);
+            }
+          }
+        }.bind(this));
+      },
+
+      /**
+       * Handle search in sales area selection dialog
+       * @param {sap.ui.base.Event} oEvent - Search event
+       */
+      onSalesAreaDialogSearch: function (oEvent) {
+        const sValue = oEvent.getParameter('value');
+        const oFilter = new Filter({
+          filters: [
+            new Filter('ID', FilterOperator.Contains, sValue),
+            new Filter('description', FilterOperator.Contains, sValue)
+          ],
+          and: false
+        });
+
+        oEvent.getSource().getBinding('items').filter([oFilter]);
+      },
+
+      /**
+       * Handle confirm in sales area selection dialog
+       * @param {sap.ui.base.Event} oEvent - Confirm event
+       */
+      onSalesAreaDialogConfirm: function (oEvent) {
+        const aSelectedItems = oEvent.getParameter('selectedItems');
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+
+        if (aSelectedItems && aSelectedItems.length > 0) {
+          const aSelectedSalesAreas = aSelectedItems.map(function (oItem) {
+            const oContext = oItem.getBindingContext('salesAreaOData');
+
+            return oContext.getObject();
+          });
+
+          // Extract sales area IDs
+          const aSelectedSalesAreaIds = aSelectedSalesAreas.map(function (oSalesArea) {
+            return oSalesArea.ID;
+          });
+
+          // Update the role model with selected sales areas and their IDs
+          oRolesModel.setProperty(`${sPath}/userSalesAreas`, aSelectedSalesAreas.map(function (oSalesArea) {
+            return { salesArea: oSalesArea };
+          }));
+          oRolesModel.setProperty(`${sPath}/selectedSalesAreaIds`, aSelectedSalesAreaIds);
+        }
+      },
+
+      /**
+       * Handle cancel in sales area selection dialog
+       */
+      onSalesAreaDialogCancel: function () {
+        // Just close the dialog
+      },
+
+      /**
+       * Handle dealer value help request
+       * @param {sap.ui.base.Event} oEvent - Value help event
+       */
+      onDealerValueHelp: function (oEvent) {
+        const oInput = oEvent.getSource();
+        this._currentRoleContext = oInput.getBindingContext('rolesModel');
+        this._currentUserType = 'dealer';
+        this._openUserSelectionDialog();
+      },
+
+      /**
+       * Handle customer value help request
+       * @param {sap.ui.base.Event} oEvent - Value help event
+       */
+      onCustomerValueHelp: function (oEvent) {
+        const oInput = oEvent.getSource();
+        this._currentRoleContext = oInput.getBindingContext('rolesModel');
+        this._currentUserType = 'customer';
+        this._openUserSelectionDialog();
+      },
+
+      /**
+       * Open user selection dialog from fragment
+       * @private
+       */
+      _openUserSelectionDialog: function () {
+        const that = this;
+
+        if (!this._userSelectionDialog) {
+          Fragment.load({
+            id: this.getView().getId(),
+            name: 'com.internal.oof.fragment.UserSelectionDialog',
+            controller: this
+          }).then(function (oDialog) {
+            that._userSelectionDialog = oDialog;
+            that.getView().addDependent(oDialog);
+            that._setSelectedItemsInDialog();
+            that._userSelectionDialog.open();
+          });
+
+          return;
+        }
+
+        this._setSelectedItemsInDialog();
+        this._userSelectionDialog.open();
+      },
+
+      /**
+       * Set selected items in dialog based on current role data
+       * @private
+       */
+      _setSelectedItemsInDialog: function () {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+        const sPropertyName = this._currentUserType === 'dealer' ? 'dealerIds' : 'customerIds';
+        const aSelectedUsers = oRolesModel.getProperty(`${sPath}/${sPropertyName}`) || [];
+
+        // Store selected user IDs for later use
+        this._selectedUserIds = aSelectedUsers.map(function (oUser) {
+          return oUser.ID;
+        });
+
+        // Detach previous handler if exists
+        if (this._updateFinishedHandler) {
+          this._userSelectionDialog.detachUpdateFinished(this._updateFinishedHandler);
+        }
+
+        // Attach handler to SelectDialog's updateFinished event - fires on initial load, growing, and search
+        const that = this;
+        this._updateFinishedHandler = function () {
+          that._applySelectionToItems();
+        };
+        this._userSelectionDialog.attachUpdateFinished(this._updateFinishedHandler);
+
+        // Apply selection immediately for already loaded items
+        this._applySelectionToItems();
+      },
+
+      /**
+       * Apply selection to items based on stored selected IDs
+       * @private
+       */
+      _applySelectionToItems: function () {
+        if (!this._selectedUserIds || this._selectedUserIds.length === 0) {
+          return;
+        }
+
+        const aItems = this._userSelectionDialog.getItems();
+
+        // Set selected property for each matching item
+        aItems.forEach(function (oItem) {
+          const oContext = oItem.getBindingContext('usersOData');
+          if (oContext) {
+            const sUserId = oContext.getProperty('ID');
+            if (this._selectedUserIds.indexOf(sUserId) !== -1) {
+              oItem.setSelected(true);
+            }
+          }
+        }.bind(this));
+      },
+
+      /**
+       * Handle search in user selection dialog
+       * @param {sap.ui.base.Event} oEvent - Search event
+       */
+      onUserDialogSearch: function (oEvent) {
+        const sValue = oEvent.getParameter('value');
+        const oFilter = new Filter({
+          filters: [
+            new Filter('firstName', FilterOperator.Contains, sValue),
+            new Filter('lastName', FilterOperator.Contains, sValue),
+            new Filter('email', FilterOperator.Contains, sValue)
+          ],
+          and: false
+        });
+
+        oEvent.getSource().getBinding('items').filter([oFilter]);
+      },
+
+      /**
+       * Formatter to display user names
+       * @param {Array} aUsers - Array of user objects
+       * @returns {string} Formatted user names
+       */
+      formatUserNames: function (aUsers) {
+        if (!aUsers || aUsers.length === 0) {
+          return '';
+        }
+
+        return aUsers.map(function (oUser) {
+          return `${oUser.firstName } ${ oUser.lastName}`;
+        }).join(', ');
+      },
+
+      /**
+       * Formatter to display sales area names
+       * @param {Array} aUserSalesAreas - Array of user sales area objects
+       * @returns {string} Formatted sales area names
+       */
+      formatSalesAreaNames: function (aUserSalesAreas) {
+        if (!aUserSalesAreas || aUserSalesAreas.length === 0) {
+          return '';
+        }
+
+        return aUserSalesAreas.map(function (oUserSalesArea) {
+          return oUserSalesArea.salesArea.ID;
+        }).join(', ');
+      },
+
+      /**
+       * Handle confirm in user selection dialog
+       * @param {sap.ui.base.Event} oEvent - Confirm event
+       */
+      onUserDialogConfirm: function (oEvent) {
+        const aSelectedItems = oEvent.getParameter('selectedItems');
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const sPath = this._currentRoleContext.getPath();
+
+        if (aSelectedItems && aSelectedItems.length > 0) {
+          const aSelectedUsers = aSelectedItems.map(function (oItem) {
+            const oContext = oItem.getBindingContext('usersOData');
+
+            return oContext.getObject();
+          });
+
+          // Extract user IDs
+          const aSelectedUserIds = aSelectedUsers.map(function (oUser) {
+            return oUser.ID;
+          });
+
+          // Update the role model with selected users and their IDs
+          if (this._currentUserType === 'dealer') {
+            oRolesModel.setProperty(`${sPath}/dealerIds`, aSelectedUsers);
+            oRolesModel.setProperty(`${sPath}/selectedDealerIds`, aSelectedUserIds);
+          } else {
+            oRolesModel.setProperty(`${sPath}/customerIds`, aSelectedUsers);
+            oRolesModel.setProperty(`${sPath}/selectedCustomerIds`, aSelectedUserIds);
+          }
+        }
+      },
+
+      /**
+       * Handle cancel in user selection dialog
+       */
+      onUserDialogCancel: function () {
+        // Just close the dialog
+      },
+
+      /**
+       * Save all roles at once
+       */
+      onSaveRoles: async function () {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const aUserRoles = oRolesModel.getProperty('/userRoles');
+
+        // Prepare roles data for API
+        const aRolesPayload = this._prepareRolesPayload(aUserRoles);
+
+        // Prepare full payload with userID
+        const oPayload = {
+          userID: this._sCurrentUserId,
+          roles: aRolesPayload
+        };
+
+        // Show busy indicator
+        this.getView().setBusy(true);
+
+        try {
+          // Get base URL from OData model
+          const oUsersModel = this.getView().getModel('usersOData');
+          const sServiceUrl = oUsersModel.getServiceUrl();
+          const sBaseUrl = sServiceUrl.replace('/users-management', '');
+          const sUrl = `${sBaseUrl}/user-roles-management/assignRolesToUser`;
+
+          // Make authenticated request with CSRF token
+          await CsrfMixin.makeAuthenticatedRequest(sUrl, 'POST', sServiceUrl, oPayload);
+
+          this.getView().setBusy(false);
+          MessageToast.show(this._getText('rolesUpdatedSuccess'));
+
+          // Reload user data to refresh roles display
+          this._loadUserData(this._sCurrentUserId);
+
+        } catch (oError) {
+          this.getView().setBusy(false);
+
+          let sErrorMessage = this._getText('rolesUpdatedError');
+          if (oError && oError.message) {
+            sErrorMessage = oError.message;
+          }
+
+          MessageBox.error(sErrorMessage);
+        }
+      },
+
+      /**
+       * Prepare roles payload for API
+       * @private
+       * @param {Array} aUserRoles - User roles array
+       * @returns {Array} Prepared roles payload
+       */
+      _prepareRolesPayload: function (aUserRoles) {
+        const aRolesPayload = [];
+
+        aUserRoles.forEach((oRole) => {
+          const oRolePayload = this._prepareRolePayload(oRole);
+          aRolesPayload.push(oRolePayload);
+        });
+
+        return aRolesPayload;
+      },
+
+      /**
+       * Prepare single role payload
+       * @private
+       * @param {object} oRole - Role object
+       * @returns {object} Prepared role payload
+       */
+      _prepareRolePayload: function (oRole) {
+        const sRoleName = oRole.role.name;
+        const oRolePayload = {
+          roleName: sRoleName
+        };
+
+        // Handle Customer role
+        if (sRoleName === 'Customer') {
+          this._addCustomerRoleData(oRolePayload, oRole);
+        }
+        // Handle Dealer role
+        else if (sRoleName === 'Dealer') {
+          this._addDealerRoleData(oRolePayload, oRole);
+        }
+        // Handle roles with sales areas
+        else if (['SalesManager', 'SalesRep', 'FinanceOfficer', 'CreditOfficer'].includes(sRoleName)) {
+          this._addSalesAreaRoleData(oRolePayload, oRole);
+        }
+
+        return oRolePayload;
+      },
+
+      _addCustomerRoleData: function (oRolePayload, oRole) {
+        console.log('_addCustomerRoleData', oRolePayload, oRole);
+        if (oRole.soldToPartyId) {
+          oRolePayload.soldToPartyId = oRole.soldToPartyId;
+        }
+        if (oRole.selectedDealerIds && oRole.selectedDealerIds.length > 0) {
+          oRolePayload.dealerIds = oRole.selectedDealerIds;
+        }
+      },
+
+      _addDealerRoleData: function (oRolePayload, oRole) {
+        if (oRole.selectedCustomerIds && oRole.selectedCustomerIds.length > 0) {
+          oRolePayload.customerIds = oRole.selectedCustomerIds;
+
+          return;
+        }
+
+        oRolePayload.customerIds = [];
+      },
+
+      _addSalesAreaRoleData: function (oRolePayload, oRole) {
+        if (oRole.selectedSalesAreaIds && oRole.selectedSalesAreaIds.length > 0) {
+          oRolePayload.salesAreas = oRole.selectedSalesAreaIds;
+
+          return;
+        }
+
+        oRolePayload.salesAreas = [];
       }
     });
   }

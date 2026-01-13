@@ -4,6 +4,7 @@
   xmlns="sap.m"
   xmlns:form="sap.ui.layout.form"
   xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form"
   height="100%">
   
   <Page 
@@ -14,86 +15,202 @@
     
     <content>
       <VBox class="sapUiMediumMargin">
-        <form:SimpleForm
-          id="editUserForm"
-          editable="true"
-          layout="ResponsiveGridLayout"
-          labelSpanXL="3"
-          labelSpanL="3"
-          labelSpanM="3"
-          labelSpanS="12"
-          emptySpanXL="4"
-          emptySpanL="4"
-          emptySpanM="4"
-          emptySpanS="0"
-          columnsXL="1"
-          columnsL="1"
-          columnsM="1"
-          singleContainerFullSize="false">
+        
+        <!-- Basic Information Section -->
+        <Panel
+          headerText="{i18n>basicInformationTitle}"
+          expandable="true"
+          expanded="true"
+          class="sapUiResponsiveMargin">
+          <form:SimpleForm
+            id="editUserForm"
+            editable="true"
+            layout="ResponsiveGridLayout"
+            labelSpanXL="3"
+            labelSpanL="3"
+            labelSpanM="3"
+            labelSpanS="12"
+            emptySpanXL="4"
+            emptySpanL="4"
+            emptySpanM="4"
+            emptySpanS="0"
+            columnsXL="1"
+            columnsL="1"
+            columnsM="1"
+            singleContainerFullSize="false">
+            
+            <form:content>
+              <!-- Email -->
+              <Label 
+                text="{i18n>emailLabel}" 
+                required="true"
+                labelFor="emailInput"/>
+              <Input
+                id="emailInput"
+                value="{/email}"
+                type="Email"
+                placeholder="{i18n>emailPlaceholder}"
+                valueState="{/emailState}"
+                valueStateText="{/emailStateText}"
+                liveChange="onEmailChange"
+                required="true"
+                enabled="false"/>
+              
+              <!-- First Name -->
+              <Label 
+                text="{i18n>firstNameLabel}" 
+                required="true"
+                labelFor="firstNameInput"/>
+              <Input
+                id="firstNameInput"
+                value="{/firstName}"
+                placeholder="{i18n>firstNamePlaceholder}"
+                valueState="{/firstNameState}"
+                valueStateText="{/firstNameStateText}"
+                liveChange="onFirstNameChange"
+                required="true"/>
+              
+              <!-- Last Name -->
+              <Label 
+                text="{i18n>lastNameLabel}" 
+                required="true"
+                labelFor="lastNameInput"/>
+              <Input
+                id="lastNameInput"
+                value="{/lastName}"
+                placeholder="{i18n>lastNamePlaceholder}"
+                valueState="{/lastNameState}"
+                valueStateText="{/lastNameStateText}"
+                liveChange="onLastNameChange"
+                required="true"/>
+              
+            </form:content>
+          </form:SimpleForm>
           
-          <form:content>
-            <core:Title text="{i18n>userInformationTitle}"/>
-            
-            <!-- Email -->
-            <Label 
-              text="{i18n>emailLabel}" 
-              required="true"
-              labelFor="emailInput"/>
-            <Input
-              id="emailInput"
-              value="{/email}"
-              type="Email"
-              placeholder="{i18n>emailPlaceholder}"
-              valueState="{/emailState}"
-              valueStateText="{/emailStateText}"
-              liveChange="onEmailChange"
-              required="true"
-              enabled="false"/>
-            
-            <!-- First Name -->
-            <Label 
-              text="{i18n>firstNameLabel}" 
-              required="true"
-              labelFor="firstNameInput"/>
-            <Input
-              id="firstNameInput"
-              value="{/firstName}"
-              placeholder="{i18n>firstNamePlaceholder}"
-              valueState="{/firstNameState}"
-              valueStateText="{/firstNameStateText}"
-              liveChange="onFirstNameChange"
-              required="true"/>
-            
-            <!-- Last Name -->
-            <Label 
-              text="{i18n>lastNameLabel}" 
-              required="true"
-              labelFor="lastNameInput"/>
-            <Input
-              id="lastNameInput"
-              value="{/lastName}"
-              placeholder="{i18n>lastNamePlaceholder}"
-              valueState="{/lastNameState}"
-              valueStateText="{/lastNameStateText}"
-              liveChange="onLastNameChange"
-              required="true"/>
-            
-          </form:content>
-        </form:SimpleForm>
+          <Toolbar>
+            <ToolbarSpacer/>
+            <Button
+              text="{i18n>saveBasicInfoButtonText}"
+              type="Emphasized"
+              press="onSaveBasicInfo"
+              icon="sap-icon://save"/>
+          </Toolbar>
+        </Panel>
+        
+        <!-- Roles Section -->
+        <Panel
+          headerText="{i18n>rolesTitle}"
+          expandable="true"
+          expanded="true"
+          class="sapUiResponsiveMargin">
+          <VBox class="sapUiSmallMargin">
+            <List
+              items="{rolesModel>/userRoles}">
+              <CustomListItem>
+                <VBox class="sapUiSmallMarginBottom">
+                  <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                    <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd"/>
+                    <Text text="{rolesModel>role/name}" class="sapThemeHighlight-asColor"/>
+                  </HBox>
+                  
+                  <!-- Sales Areas for SalesManager, SalesRep, FinanceOfficer -->
+                  <VBox visible="{= ${rolesModel>role/name} === 'SalesManager' || ${rolesModel>role/name} === 'SalesRep' || ${rolesModel>role/name} === 'FinanceOfficer' || ${rolesModel>role/name} === 'CreditOfficer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
+                    <Label text="{i18n>salesAreasLabel}" class="sapUiTinyMarginBottom"/>
+                    <Input
+                      id="salesAreaInput"
+                      value="{ path: 'rolesModel>userSalesAreas', formatter: '.formatSalesAreaNames' }"
+                      showValueHelp="true"
+                      valueHelpRequest="onSalesAreaValueHelp"/>
+                    
+                    <!-- Display selected sales areas -->
+                    <VBox visible="{= ${rolesModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginTop">
+                      <List
+                        items="{rolesModel>userSalesAreas}"
+                        showNoData="false">
+                        <ObjectListItem
+                          title="{rolesModel>salesArea/ID}"
+                          icon="sap-icon://org-chart">
+                          <attributes>
+                            <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${rolesModel>salesArea/salesOrganization}}"/>
+                            <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${rolesModel>salesArea/distributionChannel}}"/>
+                            <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${rolesModel>salesArea/division}}"/>
+                          </attributes>
+                        </ObjectListItem>
+                      </List>
+                    </VBox>
+                  </VBox>
+                  
+                  <!-- Sold To Party ID for Customer role -->
+                  <VBox visible="{= ${rolesModel>role/name} === 'Customer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
+                    <Label text="{i18n>soldToPartyIdLabel}" class="sapUiTinyMarginBottom"/>
+                    <Input
+                      id="soldToPartyInput"
+                      value="{rolesModel>soldToPartyId}"
+                      showValueHelp="true"
+                      valueHelpRequest="onSoldToPartyValueHelp"
+                      placeholder="{i18n>soldToPartyIdPlaceholder}"/>
+                  </VBox>
+                  
+                  <!-- Dealer IDs for Customer role -->
+                  <VBox visible="{= ${rolesModel>role/name} === 'Customer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
+                    <Label text="{i18n>dealerIdsLabel}" class="sapUiTinyMarginBottom"/>
+                    <Input
+                      id="dealerInput"
+                      value="{ path: 'rolesModel>dealerIds', formatter: '.formatUserNames' }"
+                      showValueHelp="true"
+                      valueHelpRequest="onDealerValueHelp"/>
+                    
+                    <!-- Display selected dealers -->
+                    <VBox visible="{= ${rolesModel>dealerIds} !== undefined &amp;&amp; ${rolesModel>dealerIds}.length > 0 }" class="sapUiTinyMarginTop">
+                      <List
+                        items="{rolesModel>dealerIds}"
+                        showNoData="false">
+                        <StandardListItem
+                          title="{rolesModel>firstName} {rolesModel>lastName}"
+                          description="{rolesModel>email}"
+                          icon="sap-icon://employee" />
+                      </List>
+                    </VBox>
+                  </VBox>
+                  
+                  <!-- Customer IDs for Dealer role -->
+                  <VBox visible="{= ${rolesModel>role/name} === 'Dealer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
+                    <Label text="{i18n>customerIdsLabel}" class="sapUiTinyMarginBottom"/>
+                    <Input
+                      id="customerInput"
+                      value="{ path: 'rolesModel>customerIds', formatter: '.formatUserNames' }"
+                      showValueHelp="true"
+                      valueHelpRequest="onCustomerValueHelp"/>
+                    
+                    <!-- Display selected customers -->
+                    <VBox visible="{= ${rolesModel>customerIds} !== undefined &amp;&amp; ${rolesModel>customerIds}.length > 0 }" class="sapUiTinyMarginTop">
+                      <List
+                        items="{rolesModel>customerIds}"
+                        showNoData="false">
+                        <StandardListItem
+                          title="{rolesModel>firstName} {rolesModel>lastName}"
+                          description="{rolesModel>email}"
+                          icon="sap-icon://employee" />
+                      </List>
+                    </VBox>
+                  </VBox>
+                </VBox>
+              </CustomListItem>
+            </List>
+          </VBox>
+          
+          <Toolbar>
+            <ToolbarSpacer/>
+            <Button
+              text="{i18n>saveRolesButtonText}"
+              type="Emphasized"
+              press="onSaveRoles"
+              icon="sap-icon://save"/>
+          </Toolbar>
+        </Panel>
+        
       </VBox>
     </content>
     
-    <footer>
-      <OverflowToolbar>
-        <ToolbarSpacer/>
-        <Button
-          text="{i18n>cancelButtonText}"
-          press="onCancel"/>
-        <Button
-          text="{i18n>saveButtonText}"
-          type="Emphasized"
-          press="onSave"/>
-      </OverflowToolbar>
-    </footer>
   </Page>
 </mvc:View>

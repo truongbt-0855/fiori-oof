@@ -5,9 +5,10 @@ sap.ui.define(
     'sap/ui/model/json/JSONModel',
     'sap/m/MessageBox',
     'sap/m/MessageToast',
-    'sap/ui/core/ValueState'
+    'sap/ui/core/ValueState',
+    '../mixin/CsrfMixin'
   ],
-  function (BaseController, JSONModel, MessageBox, MessageToast, ValueState) {
+  function (BaseController, JSONModel, MessageBox, MessageToast, ValueState, CsrfMixin) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.EditSalesArea', {
@@ -167,46 +168,15 @@ sap.ui.define(
         oView.setBusy(true);
 
         try {
-          // Get the service URL and make direct HTTP request
+          // Get the service URL
           const sServiceUrl = oSalesAreaModel.getServiceUrl();
           const sUrl = `${sServiceUrl}/SalesAreas/${sSalesAreaId}`;
 
-          // Fetch CSRF token first (required for BTP deployment)
-          const tokenResponse = await fetch(sServiceUrl, {
-            method: 'HEAD',
-            headers: {
-              'X-CSRF-Token': 'Fetch'
-            },
-            credentials: 'include'
-          });
-
-          const sCsrfToken = tokenResponse.headers.get('X-CSRF-Token');
-
-          const oHeaders = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          };
-
-          // Add CSRF token if available
-          if (sCsrfToken) {
-            oHeaders['X-CSRF-Token'] = sCsrfToken;
-          }
-
-          const response = await fetch(sUrl, {
-            method: 'PATCH',
-            headers: oHeaders,
-            credentials: 'include',
-            body: JSON.stringify(oUpdateData)
-          });
-
-          if (!response.ok) {
-            throw new Error(this._getText('updateSalesAreaError'));
-          }
+          // Make authenticated PATCH request with CSRF token
+          await CsrfMixin.makeAuthenticatedRequest(sUrl, 'PATCH', sServiceUrl, oUpdateData);
 
           MessageToast.show(this._getText('salesAreaUpdated'));
           this.onNavBack();
-
-          return await response.json();
 
         } catch (error) {
           MessageBox.error(`${this._getText('updateSalesAreaError')}: ${error.message}`);

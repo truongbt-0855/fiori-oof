@@ -6,9 +6,10 @@ sap.ui.define(
     'sap/ui/model/FilterOperator',
     'sap/ui/model/json/JSONModel',
     'sap/m/MessageBox',
-    'sap/m/MessageToast'
+    'sap/m/MessageToast',
+    '../mixin/UserRolesMixin'
   ],
-  function (BaseController, Filter, FilterOperator, JSONModel, MessageBox, MessageToast) {
+  function (BaseController, Filter, FilterOperator, JSONModel, MessageBox, MessageToast, UserRolesMixin) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.UserList', {
@@ -140,10 +141,10 @@ sap.ui.define(
         oContext.requestObject().then((oData) => {
           // Sort userRoles according to predefined order and ensure all roles are present
           if (oData.userRoles) {
-            oData.userRoles = this._sortUserRoles(oData.userRoles);
+            oData.userRoles = UserRolesMixin.sortUserRoles(oData.userRoles);
           } else {
             // If no roles, create empty list with all roles
-            oData.userRoles = this._sortUserRoles([]);
+            oData.userRoles = UserRolesMixin.sortUserRoles([]);
           }
 
           const oDetailModel = oView.getModel('detailModel');
@@ -199,40 +200,6 @@ sap.ui.define(
         if (oRightLayoutData) {
           oRightLayoutData.setSize(sRightSize);
         }
-      },
-
-      _sortUserRoles: function (aUserRoles) {
-        // Define the predefined order - always display all roles
-        const aRoleOrder = ['Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'];
-
-        // Create a map of existing user roles for quick lookup
-        const oUserRolesMap = {};
-        aUserRoles.forEach((oUserRole) => {
-          if (oUserRole.role && oUserRole.role.name) {
-            oUserRolesMap[oUserRole.role.name] = oUserRole;
-          }
-        });
-
-        // Create full list with all roles in predefined order
-        const aFullRoleList = aRoleOrder.map((sRoleName) => {
-          if (oUserRolesMap[sRoleName]) {
-            // User has this role, return the actual data
-            return oUserRolesMap[sRoleName];
-          }
-
-          // User doesn't have this role, create empty placeholder
-          return {
-            role: {
-              name: sRoleName
-            },
-            userSalesAreas: [],
-            dealerIds: [],
-            customerIds: [],
-            soldToPartyId: undefined
-          };
-        });
-
-        return aFullRoleList;
       },
 
       onEditUserFromDetail: function () {
