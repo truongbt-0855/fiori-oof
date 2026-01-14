@@ -9,7 +9,7 @@ sap.ui.define([
   'sap/ui/model/Filter',
   'sap/ui/model/FilterOperator',
   '../utils/Config',
-  '../controller/mixin/ValueHelpMixin',
+  '../mixin/ValueHelpMixin',
   '../mixin/FileUploadMixin',
   '../mixin/CsrfMixin'
 ], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, Fragment, DateFormat, Filter, FilterOperator, Config, ValueHelpMixin, FileUploadMixin, CsrfMixin) => {
