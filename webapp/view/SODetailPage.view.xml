@@ -86,8 +86,11 @@
             <Label text="{i18n>incotermsLabel}" />
             <Text text="{detailModel>/IncotermsClassification}" />
             
-            <Label text="{i18n>paymentTermsLabel}" />
-            <Text text="{detailModel>/PaymentMethod}" />
+            <Label text="{i18n>paymentMethodLabel}" />
+            <Text text="{detailModel>/PaymentMethod}"/>
+            
+            <Label text="{i18n>paymentTermLabel}" />
+            <Text text="{detailModel>/PaymentTerm}"/>
             
           </form:content>
         </form:SimpleForm>
