@@ -139,6 +139,32 @@
             required="true"
           />
 
+          <!-- Payment Method -->
+          <Label text="{i18n>paymentMethodLabel}" required="true" />
+          <Input
+            id="idPaymentMethodInput"
+            value="{/PaymentMethodText}"
+            placeholder="{i18n>paymentMethodPlaceholder}"
+            valueState="{/paymentMethodState}"
+            valueStateText="{/paymentMethodStateText}"
+            showValueHelp="true"
+            valueHelpRequest="onPaymentMethodValueHelpRequest"
+            required="true"
+          />
+
+          <!-- Payment Term -->
+          <Label text="{i18n>paymentTermLabel}" required="true" />
+          <Input
+            id="idPaymentTermInput"
+            value="{/PaymentTermText}"
+            placeholder="{i18n>paymentTermPlaceholder}"
+            valueState="{/paymentTermsState}"
+            valueStateText="{/paymentTermsStateText}"
+            showValueHelp="true"
+            valueHelpRequest="onPaymentTermValueHelpRequest"
+            required="true"
+          />
+
         </f:content>
       </f:SimpleForm>
       <!-- Line Items Table -->

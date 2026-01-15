@@ -80,6 +80,13 @@
           "odataVersion": "4.0"
         }
       },
+      "paymentTermService": {
+        "uri": "/odata/v4/payment-term/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
       "salesAreaService": {
         "uri": "/odata/v4/sales-areas-management/",
         "type": "OData",
@@ -199,6 +206,13 @@
       },
       "paymentMethodOData": {
         "dataSource": "paymentMethodService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server"
+        }
+      },
+      "paymentTermOData": {
+        "dataSource": "paymentTermService",
         "settings": {
           "synchronizationMode": "None",
           "operationMode": "Server"

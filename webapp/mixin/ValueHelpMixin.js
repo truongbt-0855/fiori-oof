@@ -106,6 +106,26 @@ sap.ui.define([
           odataParamName: 'PaymentMethod',
           odataResultKey: 'paymentMethods'
         },
+        paymentTerm: {
+          fragmentName: 'com.internal.oof.fragment.PaymentTermValueHelp',
+          modelName: 'paymentTerm',
+          listProperty: 'paymentTermList',
+          currentPageProperty: 'paymentTermCurrentPage',
+          pageSizeProperty: 'paymentTermPageSize',
+          hasMoreProperty: 'paymentTermHasMore',
+          loadingProperty: 'paymentTermLoading',
+          valueProperty: 'PaymentTerm',
+          textProperty: 'PaymentTermText',
+          stateProperty: 'paymentTermsState',
+          stateTextProperty: 'paymentTermsStateText',
+          dialogRef: '_paymentTermDialog',
+          searchKeywordRef: '_paymentTermSearchKeyword',
+          multiSelect: false,
+          odataModel: 'paymentTermOData',
+          odataFunction: '/loadPaymentTerms(...)',
+          odataParamName: 'PaymentTerm',
+          odataResultKey: 'paymentTerms'
+        },
         material: {
           fragmentName: 'com.internal.oof.fragment.MaterialValueHelp',
           modelName: 'material',

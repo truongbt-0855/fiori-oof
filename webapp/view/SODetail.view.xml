@@ -129,12 +129,14 @@
               press="onEditDetailPress" 
               type="Emphasized"
               icon="sap-icon://edit"
-              class="sapUiMediumMarginEnd" />
-            <Button text="{i18n>deleteButtonText}" 
-                    press="onDeleteDetailPress" 
-                    type="Reject"
-                    icon="sap-icon://delete"
-                    enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}" />
+              class="sapUiMediumMarginEnd"
+              enabled="{path: 'detailModel>/Status', formatter: '.isEditEnabled'}" />
+            <Button
+              text="{i18n>deleteButtonText}" 
+              press="onDeleteDetailPress" 
+              type="Reject"
+              icon="sap-icon://delete"
+              enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}" />
           </HBox>
           
         </VBox>

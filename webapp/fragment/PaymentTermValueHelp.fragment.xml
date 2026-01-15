@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+  
+  <SelectDialog
+    id="paymentTermDialog"
+    title="{i18n>selectPaymentTermTitle}"
+    multiSelect="true"
+    noDataText="{i18n>noDataAvailable}"
+    growing="true"
+    growingThreshold="15"
+    busyIndicatorDelay="0"
+    search=".onPaymentTermSearch"
+    confirm=".onValueHelpOkPress"
+    cancel=".onValueHelpCancelPress"
+    updateFinished=".onPaymentTermDialogUpdateFinished"
+    items="{
+      path: 'paymentTerm>/'
+    }">
+    <StandardListItem
+      title="{paymentTerm>name}"
+      description="{paymentTerm>description}"
+      type="Active" />
+  </SelectDialog>
+  
+</core:FragmentDefinition>

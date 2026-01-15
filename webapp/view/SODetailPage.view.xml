@@ -244,6 +244,7 @@
             type="Emphasized"
             icon="sap-icon://edit"
             class="sapUiMediumMarginEnd"
+            enabled="{path: 'detailModel>/Status', formatter: '.isEditEnabled'}"
             />
           <Button
             text="{i18n>deleteButtonText}" 

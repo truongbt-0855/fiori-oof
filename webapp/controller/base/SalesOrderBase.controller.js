@@ -43,6 +43,18 @@ sap.ui.define([
     },
 
     /**
+     * Formatter to check if Edit button should be enabled
+     * Only allow edit for status 1, 3, 5, 9
+     * @param {number} nStatus - Status of the sales order
+     * @returns {boolean} - true if edit is allowed, false otherwise
+     */
+    isEditEnabled: function (nStatus) {
+      const aAllowedStatuses = [1, 3, 5, 9];
+
+      return aAllowedStatuses.includes(nStatus);
+    },
+
+    /**
      * Formatter to check if Delete button should be enabled
      * Only allow delete for status 1, 3, 4, 5
      * @param {number} nStatus - Status of the sales order

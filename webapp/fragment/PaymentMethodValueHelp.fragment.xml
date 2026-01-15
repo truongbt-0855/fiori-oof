@@ -1,27 +1,26 @@
 <core:FragmentDefinition
-    xmlns="sap.m"
-    xmlns:core="sap.ui.core">
-    
-    <SelectDialog
-        id="paymentMethodDialog"
-        title="{i18n>selectPaymentMethodTitle}"
-        multiSelect="true"
-        noDataText="{i18n>noDataAvailable}"
-        growing="true"
-        growingThreshold="15"
-        busyIndicatorDelay="0"
-        search="._onPaymentMethodDialogSearch"
-        liveChange="._onPaymentMethodDialogLiveChange"
-        confirm="._onPaymentMethodDialogConfirm"
-        cancel="._onPaymentMethodDialogClose"
-        updateFinished="._onPaymentMethodDialogUpdateFinished"
-        items="{
-            path: 'paymentMethod>/'
-        }">
-        <StandardListItem
-            title="{paymentMethod>name}"
-            description="{paymentMethod>description}"
-            type="Active" />
-    </SelectDialog>
-    
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+  
+  <SelectDialog
+    id="paymentMethodDialog"
+    title="{i18n>selectPaymentMethodTitle}"
+    multiSelect="true"
+    noDataText="{i18n>noDataAvailable}"
+    growing="true"
+    growingThreshold="15"
+    busyIndicatorDelay="0"
+    search=".onPaymentMethodSearch"
+    confirm=".onValueHelpOkPress"
+    cancel=".onValueHelpCancelPress"
+    updateFinished=".onPaymentMethodDialogUpdateFinished"
+    items="{
+      path: 'paymentMethod>/'
+    }">
+    <StandardListItem
+      title="{paymentMethod>name}"
+      description="{paymentMethod>description}"
+      type="Active" />
+  </SelectDialog>
+  
 </core:FragmentDefinition>

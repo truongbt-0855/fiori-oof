@@ -25,6 +25,21 @@ sap.ui.define([
 
       // Initialize master data
       this._loadSalesAreas();
+
+      // Attach route matched event to reset form when navigating back
+      const oRouter = this.getOwnerComponent().getRouter();
+      oRouter.getRoute('create_so').attachPatternMatched(this._onRouteMatched, this);
+    },
+
+    _onRouteMatched: function() {
+      // Reset form to initial state when navigating to this page
+      this._resetFormToInitialState();
+
+      // Set minimum delivery date to today
+      this._setMinimumDeliveryDate();
+
+      // Reload sales areas
+      this._loadSalesAreas();
     },
 
     _initializeModel: function() {
@@ -41,6 +56,10 @@ sap.ui.define([
         requestDeliveryDate: '',
         IncotermsClassification: '',
         IncotermsText: '',
+        PaymentMethod: '',
+        PaymentMethodText: '',
+        PaymentTerm: '',
+        PaymentTermText: '',
 
         // Line Items
         lineItems: [],
@@ -73,6 +92,18 @@ sap.ui.define([
         incotermsPageSize: 20,
         incotermsHasMore: true,
         incotermsLoading: false,
+
+        paymentMethodList: [],
+        paymentMethodCurrentPage: 1,
+        paymentMethodPageSize: 20,
+        paymentMethodHasMore: true,
+        paymentMethodLoading: false,
+
+        paymentTermList: [],
+        paymentTermCurrentPage: 1,
+        paymentTermPageSize: 20,
+        paymentTermHasMore: true,
+        paymentTermLoading: false,
 
         materialList: [],
         materialCurrentPage: 1,
@@ -118,7 +149,11 @@ sap.ui.define([
         requestDeliveryDateState: ValueState.None,
         requestDeliveryDateStateText: '',
         IncotermsClassificationState: ValueState.None,
-        IncotermsClassificationStateText: ''
+        IncotermsClassificationStateText: '',
+        paymentMethodState: ValueState.None,
+        paymentMethodStateText: '',
+        paymentTermsState: ValueState.None,
+        paymentTermsStateText: ''
       });
 
       this.getView().setModel(oModel, 'editModel');
@@ -247,6 +282,32 @@ sap.ui.define([
 
     onIncotermsDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'incoterms');
+    },
+
+    // Payment Method Value Help
+    onPaymentMethodValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentMethod');
+    },
+
+    onPaymentMethodSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'paymentMethod');
+    },
+
+    onPaymentMethodDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'paymentMethod');
+    },
+
+    // Payment Term Value Help
+    onPaymentTermValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentTerm');
+    },
+
+    onPaymentTermSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'paymentTerm');
+    },
+
+    onPaymentTermDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'paymentTerm');
     },
 
     // Line Items Management
@@ -748,6 +809,8 @@ sap.ui.define([
       const bPONumberValid = this._validatePONumber();
       const bRequestDeliveryDateValid = this._validateRequestDeliveryDate();
       const bIncotermsValid = this._validateIncoterms();
+      const bPaymentMethodValid = this._validatePaymentMethod();
+      const bPaymentTermValid = this._validatePaymentTerm();
       const bLineItemsValid = this._validateAllLineItems();
 
       const bFormValid = bTitleValid
@@ -757,6 +820,8 @@ sap.ui.define([
         && bPONumberValid
         && bRequestDeliveryDateValid
         && bIncotermsValid
+        && bPaymentMethodValid
+        && bPaymentTermValid
         && bLineItemsValid;
 
       const oModel = this.getView().getModel();
@@ -838,6 +903,24 @@ sap.ui.define([
         (value) => ({
           valid: !!value,
           message: 'Incoterms is required'
+        })
+      );
+    },
+
+    _validatePaymentMethod: function() {
+      return this._validateField('/PaymentMethod', '/paymentMethodState', '/paymentMethodStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Payment Method is required'
+        })
+      );
+    },
+
+    _validatePaymentTerm: function() {
+      return this._validateField('/PaymentTerm', '/paymentTermsState', '/paymentTermsStateText',
+        (value) => ({
+          valid: !!value,
+          message: 'Payment Term is required'
         })
       );
     },
@@ -993,6 +1076,8 @@ sap.ui.define([
         PurchaseOrderByCustomer: oData.poNumber,
         RequestedDeliveryDate: oData.requestDeliveryDate,
         IncotermsClassification: oData.IncotermsClassification,
+        PaymentMethod: oData.PaymentMethod,
+        PaymentTerm: oData.PaymentTerm,
         TransactionCurrency: oData.currency,
         TotalNetAmount: oData.netAmount,
         salesArea_ID: oData.salesArea_ID,
@@ -1153,12 +1238,112 @@ sap.ui.define([
         requestDeliveryDate: '',
         IncotermsClassification: '',
         IncotermsText: '',
+        PaymentMethod: '',
+        PaymentMethodText: '',
+        PaymentTerm: '',
+        PaymentTermText: '',
         currency: '',
         netAmount: 0,
         lineItems: [],
         selectedLineItemIndex: -1,
         attachedFiles: []
       });
+    },
+
+    _resetFormToInitialState: function() {
+      const oModel = this.getView().getModel();
+
+      // Reset all form data and states
+      oModel.setProperty('/title', '');
+      oModel.setProperty('/description', '');
+      oModel.setProperty('/salesArea_ID', '');
+      oModel.setProperty('/SoldToParty', '');
+      oModel.setProperty('/SoldToPartyText', '');
+      oModel.setProperty('/PurchaseOrderByShipToParty', '');
+      oModel.setProperty('/ShipToPartyText', '');
+      oModel.setProperty('/poNumber', '');
+      oModel.setProperty('/requestDeliveryDate', '');
+      oModel.setProperty('/IncotermsClassification', '');
+      oModel.setProperty('/IncotermsText', '');
+      oModel.setProperty('/PaymentMethod', '');
+      oModel.setProperty('/PaymentMethodText', '');
+      oModel.setProperty('/PaymentTerm', '');
+      oModel.setProperty('/PaymentTermText', '');
+      oModel.setProperty('/currency', '');
+      oModel.setProperty('/netAmount', 0);
+      oModel.setProperty('/totalAmount', 0);
+      oModel.setProperty('/lineItems', []);
+      oModel.setProperty('/selectedLineItemIndex', -1);
+      oModel.setProperty('/attachedFiles', []);
+
+      // Reset validation states
+      oModel.setProperty('/titleState', ValueState.None);
+      oModel.setProperty('/titleStateText', '');
+      oModel.setProperty('/salesAreaState', ValueState.None);
+      oModel.setProperty('/salesAreaStateText', '');
+      oModel.setProperty('/SoldToPartyState', ValueState.None);
+      oModel.setProperty('/SoldToPartyStateText', '');
+      oModel.setProperty('/PurchaseOrderByShipToPartyState', ValueState.None);
+      oModel.setProperty('/PurchaseOrderByShipToPartyStateText', '');
+      oModel.setProperty('/poNumberState', ValueState.None);
+      oModel.setProperty('/poNumberStateText', '');
+      oModel.setProperty('/requestDeliveryDateState', ValueState.None);
+      oModel.setProperty('/requestDeliveryDateStateText', '');
+      oModel.setProperty('/IncotermsClassificationState', ValueState.None);
+      oModel.setProperty('/IncotermsClassificationStateText', '');
+      oModel.setProperty('/paymentMethodState', ValueState.None);
+      oModel.setProperty('/paymentMethodStateText', '');
+      oModel.setProperty('/paymentTermsState', ValueState.None);
+      oModel.setProperty('/paymentTermsStateText', '');
+
+      // Reset pagination for all value help lists
+      oModel.setProperty('/soldToCurrentPage', 1);
+      oModel.setProperty('/soldToHasMore', true);
+      oModel.setProperty('/soldToLoading', false);
+      oModel.setProperty('/soldToPartyList', []);
+
+      oModel.setProperty('/shipToCurrentPage', 1);
+      oModel.setProperty('/shipToHasMore', true);
+      oModel.setProperty('/shipToLoading', false);
+      oModel.setProperty('/shipToPartyList', []);
+
+      oModel.setProperty('/incotermsCurrentPage', 1);
+      oModel.setProperty('/incotermsHasMore', true);
+      oModel.setProperty('/incotermsLoading', false);
+      oModel.setProperty('/incotermsList', []);
+
+      oModel.setProperty('/paymentMethodCurrentPage', 1);
+      oModel.setProperty('/paymentMethodHasMore', true);
+      oModel.setProperty('/paymentMethodLoading', false);
+      oModel.setProperty('/paymentMethodList', []);
+
+      oModel.setProperty('/paymentTermCurrentPage', 1);
+      oModel.setProperty('/paymentTermHasMore', true);
+      oModel.setProperty('/paymentTermLoading', false);
+      oModel.setProperty('/paymentTermList', []);
+
+      oModel.setProperty('/materialCurrentPage', 1);
+      oModel.setProperty('/materialHasMore', true);
+      oModel.setProperty('/materialLoading', false);
+      oModel.setProperty('/materialList', []);
+
+      oModel.setProperty('/uomCurrentPage', 1);
+      oModel.setProperty('/uomHasMore', true);
+      oModel.setProperty('/uomLoading', false);
+      oModel.setProperty('/uomList', []);
+
+      oModel.setProperty('/plantCurrentPage', 1);
+      oModel.setProperty('/plantHasMore', true);
+      oModel.setProperty('/plantLoading', false);
+      oModel.setProperty('/plantList', []);
+
+      oModel.setProperty('/storageLocationCurrentPage', 1);
+      oModel.setProperty('/storageLocationHasMore', true);
+      oModel.setProperty('/storageLocationLoading', false);
+      oModel.setProperty('/storageLocationList', []);
+
+      // Reset form validity
+      oModel.setProperty('/formValid', false);
     },
 
     onTitleInputChange: function() {
