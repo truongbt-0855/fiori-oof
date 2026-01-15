@@ -164,7 +164,7 @@
           />
 
           <!-- Payment Method -->
-          <!-- <Label text="{i18n>paymentMethodLabel}" />
+          <Label text="{i18n>paymentMethodLabel}" required="true" />
           <Input
             id="idPaymentMethodInput"
             placeholder="{i18n>paymentMethodPlaceholder}"
@@ -172,9 +172,26 @@
             valueState="{editModel>/paymentMethodState}"
             valueStateText="{editModel>/paymentMethodStateText}"
             valueHelpRequest="onPaymentMethodValueHelpRequest"
+            change="onPaymentMethodInputChange"
             showValueHelp="true"
+            required="true"
             editable="true"
-          /> -->
+          />
+
+          <!-- Payment Term -->
+          <Label text="{i18n>paymentTermLabel}" required="true" />
+          <Input
+            id="idPaymentTermInput"
+            placeholder="{i18n>paymentTermPlaceholder}"
+            value="{editModel>/PaymentTermText}"
+            valueState="{editModel>/paymentTermState}"
+            valueStateText="{editModel>/paymentTermStateText}"
+            valueHelpRequest="onPaymentTermValueHelpRequest"
+            change="onPaymentTermInputChange"
+            showValueHelp="true"
+            required="true"
+            editable="true"
+          />
 
         </f:content>
       </f:SimpleForm>

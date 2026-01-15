@@ -52,6 +52,8 @@ sap.ui.define([
         incoterms: '',
         IncotermsClassification: '',
         PaymentMethod: '',
+        PaymentTerm: '',
+        PaymentTermText: '',
         TransactionCurrency: '',
         TotalNetAmount: 0,
 
@@ -68,6 +70,7 @@ sap.ui.define([
         shipToPartyList: [],
         incotermsList: [],
         paymentMethodList: [],
+        paymentTermList: [],
 
         // Pagination for Sold-to Party
         soldToCurrentPage: 1,
@@ -92,6 +95,13 @@ sap.ui.define([
         paymentMethodPageSize: 15,
         paymentMethodHasMore: true,
         paymentMethodLoading: false,
+
+        // Pagination for Payment Term
+        paymentTermCurrentPage: 1,
+        paymentTermPageSize: 15,
+        paymentTermHasMore: true,
+        paymentTermLoading: false,
+        paymentTermList: [],
 
         // Pagination for Material
         materialCurrentPage: 1,
@@ -296,20 +306,12 @@ sap.ui.define([
       ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
     },
 
-    _onSoldToDialogUpdateFinished: function(oEvent) {
+    onSoldToDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'soldToParty');
     },
 
-    _onSoldToDialogSearch: function(oEvent) {
+    onSoldToPartySearch: function(oEvent) {
       ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
-    },
-
-    _onSoldToDialogConfirm: function(oEvent) {
-      ValueHelpMixin.handleValueHelpConfirm.call(this, oEvent, 'soldToParty', true);
-    },
-
-    _onSoldToDialogClose: function() {
-      ValueHelpMixin.handleValueHelpCancel.call(this, 'soldToParty');
     },
 
     onShipToInputChange: function(oEvent) {
@@ -427,15 +429,44 @@ sap.ui.define([
     },
 
     onPaymentMethodValueHelpRequest: function() {
-      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentMethod');
+      const oModel = this.getView().getModel('editModel');
+      const sSoldToParty = oModel.getProperty('/SoldToParty');
+
+      // Pass SoldToParty as additional parameter
+      const oAdditionalParams = sSoldToParty ? { SoldTo: sSoldToParty } : {};
+
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentMethod', oAdditionalParams);
     },
 
     onPaymentMethodSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'paymentMethod', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'paymentMethod');
     },
 
     onPaymentMethodDialogUpdateFinished: function(oEvent) {
       ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'paymentMethod');
+    },
+
+    onPaymentTermInputChange: function(oEvent) {
+      const sValue = oEvent.getParameter('value');
+      const oEditModel = this.getView().getModel('editModel');
+
+      if (!sValue || sValue.trim() === '') {
+        oEditModel.setProperty('/PaymentTerm', '');
+      }
+
+      this._validateForm();
+    },
+
+    onPaymentTermValueHelpRequest: function() {
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentTerm');
+    },
+
+    onPaymentTermSearch: function(oEvent) {
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'paymentTerm');
+    },
+
+    onPaymentTermDialogUpdateFinished: function(oEvent) {
+      ValueHelpMixin.handleDialogUpdateFinished.call(this, oEvent, 'paymentTerm');
     },
 
     // Load master data
@@ -445,6 +476,7 @@ sap.ui.define([
       const sShipToParty = oEditModel.getProperty('/PurchaseOrderByShipToParty');
       const sIncoterms = oEditModel.getProperty('/IncotermsClassification');
       const sPaymentMethod = oEditModel.getProperty('/PaymentMethod');
+      const sPaymentTerm = oEditModel.getProperty('/PaymentTerm');
 
       // Load selected items if they exist (for edit mode)
       if (sSoldToParty) {
@@ -461,6 +493,10 @@ sap.ui.define([
 
       // if (sPaymentMethod) {
       //   ValueHelpMixin.loadSelectedItems.call(this, 'paymentMethod', [sPaymentMethod]);
+      // }
+
+      // if (sPaymentTerm) {
+      //   ValueHelpMixin.loadSelectedItems.call(this, 'paymentTerm', [sPaymentTerm]);
       // }
 
       // Initial load of master data lists for item fields
@@ -665,7 +701,7 @@ sap.ui.define([
     },
 
     onUomSearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, 'uom', oEvent);
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'uom');
     },
 
     onUomDialogUpdateFinished: function(oEvent) {
@@ -1045,6 +1081,7 @@ sap.ui.define([
         'RequestedDeliveryDate',
         'IncotermsClassification',
         'PaymentMethod',
+        'PaymentTerm',
         'TransactionCurrency',
         'TotalNetAmount',
       ];
@@ -1243,6 +1280,7 @@ sap.ui.define([
         'RequestedDeliveryDate',
         'IncotermsClassification',
         'PaymentMethod',
+        'PaymentTerm',
         'TransactionCurrency',
         'TotalNetAmount',
       ];

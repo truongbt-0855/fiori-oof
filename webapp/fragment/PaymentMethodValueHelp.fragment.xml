@@ -17,10 +17,12 @@
     items="{
       path: 'paymentMethod>/'
     }">
-    <StandardListItem
+    <ObjectListItem
       title="{paymentMethod>name}"
-      description="{paymentMethod>description}"
-      type="Active" />
+      number="{paymentMethod>country}"
+      type="Active">
+      <ObjectAttribute text="{paymentMethod>description}" />
+    </ObjectListItem>
   </SelectDialog>
   
 </core:FragmentDefinition>

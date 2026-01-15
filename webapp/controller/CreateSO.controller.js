@@ -286,7 +286,13 @@ sap.ui.define([
 
     // Payment Method Value Help
     onPaymentMethodValueHelpRequest: function() {
-      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentMethod');
+      const oModel = this.getView().getModel();
+      const sSoldToParty = oModel.getProperty('/SoldToParty');
+
+      // Pass SoldToParty as additional parameter
+      const oAdditionalParams = sSoldToParty ? { SoldTo: sSoldToParty } : {};
+
+      ValueHelpMixin.handleValueHelpRequest.call(this, 'paymentMethod', oAdditionalParams);
     },
 
     onPaymentMethodSearch: function(oEvent) {
