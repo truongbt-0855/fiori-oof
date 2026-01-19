@@ -36,9 +36,128 @@ npm install
 
 ### 1.3. Chạy CAP server
 
+* Copy nội dung file .env với nội dung dạng như sau:
+```
+CIS_CREDENDITAL=
+CIS_URL_TOKEN=
+CIS_URL_USER=
+CPI_CLIENT_ID=
+CPI_CLIENT_SECRET=
+CPI_CREATE_SO_URL=
+FOLDERID=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+GOOGLE_REFRESH_TOKEN=
+BPA_TRIGGER_APPROVAL_DEFINITION_ID=
+ACCESS_URL_TOKEN=
+ACCESS_ID=
+ACCESS_SECRET=
+ACCESS_URL=
+OOF_APP_ID=
+```
+Các giá trị thì liên hệ với team CAP để lấy chính xác.
+* Thêm file `.cdsrc-private.json` với nội dung:
+```
+{
+  "requires": {
+    "[hybrid]": {
+      "db": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "64f04010trial",
+          "space": "dev",
+          "instance": "OOF-backend-db",
+          "key": "OOF-backend-db-key"
+        },
+        "kind": "hana",
+        "vcap": {
+          "name": "db"
+        }
+      },
+      "CREATE_SO_TO_S4": {
+        "credentials": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "64f04010trial",
+          "space": "dev",
+          "instance": "cap-oof-destination-service",
+          "key": "cap-oof-destination-service-key",
+          "destination": "sap_create_so"
+        },
+        "kind": "rest",
+        "vcap": {
+          "name": "destinations"
+        }
+      },
+      "GET_LIST_DATA": {
+        "credentials": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "64f04010trial",
+          "space": "dev",
+          "instance": "cap-oof-destination-service",
+          "key": "cap-oof-destination-service-key",
+          "destination": "get_list_data"
+        },
+        "kind": "rest",
+        "vcap": {
+          "name": "destinations"
+        }
+      },
+      "BUILD_PROCESS_AUTOMATION": {
+        "credentials": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "64f04010trial",
+          "space": "dev",
+          "instance": "cap-oof-destination-service",
+          "key": "cap-oof-destination-service-key",
+          "destination": "sap_process_automation_service_workflow_rest"
+        },
+        "kind": "rest",
+        "vcap": {
+          "name": "destinations"
+        }
+      }
+    },
+    "destinations": {
+      "binding": {
+        "type": "cf",
+        "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+        "org": "64f04010trial",
+        "space": "dev",
+        "instance": "cap-oof-destination-service",
+        "key": "cap-oof-destination-service-key"
+      },
+      "kind": "destinations",
+      "vcap": {
+        "name": "destinations"
+      }
+    }
+  }
+}
+```
+Nội dung file cũng là của bên CAP cung cấp.
+
 **Cách 1: Sử dụng npx (Khuyến nghị)**
+Sử dụng câu lệnh này thì sẽ tương đương với việc kết nối trực tiếp đến resource của CAP server trên BTP.
 ```powershell
-npx cds watch
+npx cds watch --profile hybrid
+```
+
+
+Trường hợp báo lỗi sau:
+
+```
+Command failed: cf "oauth-token"
+The token expired, was revoked, or the token ID is incorrect. Please log back in to re-authenticate
+```
+
+Thực hiện script sau để login và chạy lại:
+```
+cf login
 ```
 
 **Cách 2: Sử dụng npm script**
@@ -175,6 +294,15 @@ mbt build
 cd fiori-oof
 npm run build:mta
 ```
+
+### 5.4. Deploy Frontend
+#### 5.4.1. Script
+```powershell
+cd fiori-oof
+npm run deploy
+```
+#### 5.4.2. Cập nhật nội dung trên SAP Build Work Zone
+Truy cập SAP Build Work Zone, chọn Channel Manager. Ở cột Action, chọn icon Update Content.
 
 ---
 
