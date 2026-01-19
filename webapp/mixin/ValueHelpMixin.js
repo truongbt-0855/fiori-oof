@@ -104,7 +104,10 @@ sap.ui.define([
           odataModel: 'paymentMethodOData',
           odataFunction: '/loadPaymentMethod(...)',
           odataParamName: 'PaymentMethod',
-          odataResultKey: 'paymentMethods'
+          odataResultKey: 'paymentMethods',
+          odataFunctionSearchValues: '/getPaymentMethodByName(...)',
+          odataParamSearchValues: 'PaymentMethods',
+          listSelectedProperty: 'selectedPaymentMethods'
         },
         paymentTerm: {
           fragmentName: 'com.internal.oof.fragment.PaymentTermValueHelp',
@@ -124,7 +127,10 @@ sap.ui.define([
           odataModel: 'paymentTermOData',
           odataFunction: '/loadPaymentTerms(...)',
           odataParamName: 'PaymentTerm',
-          odataResultKey: 'paymentTerms'
+          odataResultKey: 'paymentTerms',
+          odataFunctionSearchValues: '/getPaymentTermsByName(...)',
+          odataParamSearchValues: 'PaymentTerms',
+          listSelectedProperty: 'selectedPaymentTerms'
         },
         material: {
           fragmentName: 'com.internal.oof.fragment.MaterialValueHelp',
@@ -536,7 +542,7 @@ sap.ui.define([
      */
     _updateSelectedItemsText: function(sConfigKey, aItemValues, aData, oConfig, oEditModel) {
       // Handle header-level fields (soldToParty, shipToParty, incoterms)
-      if (['soldToParty', 'shipToParty', 'incoterms'].includes(sConfigKey)) {
+      if (['soldToParty', 'shipToParty', 'incoterms', 'paymentMethod', 'paymentTerm'].includes(sConfigKey)) {
         ValueHelpMixin._setHeaderFieldText.call(this, aData, oConfig, oEditModel);
 
         return;

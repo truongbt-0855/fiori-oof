@@ -491,13 +491,13 @@ sap.ui.define([
         ValueHelpMixin.loadSelectedItems.call(this, 'incoterms', [sIncoterms]);
       }
 
-      // if (sPaymentMethod) {
-      //   ValueHelpMixin.loadSelectedItems.call(this, 'paymentMethod', [sPaymentMethod]);
-      // }
+      if (sPaymentMethod) {
+        ValueHelpMixin.loadSelectedItems.call(this, 'paymentMethod', [sPaymentMethod], { SoldTo: sSoldToParty });
+      }
 
-      // if (sPaymentTerm) {
-      //   ValueHelpMixin.loadSelectedItems.call(this, 'paymentTerm', [sPaymentTerm]);
-      // }
+      if (sPaymentTerm) {
+        ValueHelpMixin.loadSelectedItems.call(this, 'paymentTerm', [sPaymentTerm]);
+      }
 
       // Initial load of master data lists for item fields
       const aLineItems = oEditModel.getProperty('/_Items') || [];
