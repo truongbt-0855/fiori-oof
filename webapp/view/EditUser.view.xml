@@ -84,6 +84,15 @@
                 liveChange="onLastNameChange"
                 required="true"/>
               
+              <!-- Is Active -->
+              <Label 
+                text="{i18n>isActiveLabel}" 
+                required="true"
+                labelFor="isActiveSwitch"/>
+              <Switch
+                id="isActiveSwitch"
+                state="{/isActive}"/>
+              
             </form:content>
           </form:SimpleForm>
           
@@ -109,18 +118,30 @@
               <CustomListItem>
                 <VBox class="sapUiSmallMarginBottom">
                   <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                    <CheckBox
+                      selected="{rolesModel>isEditEnabled}"
+                      select="onRoleEditToggle"
+                      class="sapUiTinyMarginEnd"/>
                     <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd"/>
                     <Text text="{rolesModel>role/name}" class="sapThemeHighlight-asColor"/>
                   </HBox>
                   
                   <!-- Sales Areas for SalesManager, SalesRep, FinanceOfficer -->
                   <VBox visible="{= ${rolesModel>role/name} === 'SalesManager' || ${rolesModel>role/name} === 'SalesRep' || ${rolesModel>role/name} === 'FinanceOfficer' || ${rolesModel>role/name} === 'CreditOfficer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
-                    <Label text="{i18n>salesAreasLabel}" class="sapUiTinyMarginBottom"/>
+                    <Label
+                      text="{i18n>salesAreasLabel}"
+                      class="sapUiTinyMarginBottom"
+                      required="{rolesModel>isEditEnabled}"/>
                     <Input
                       id="salesAreaInput"
                       value="{ path: 'rolesModel>userSalesAreas', formatter: '.formatSalesAreaNames' }"
                       showValueHelp="true"
-                      valueHelpRequest="onSalesAreaValueHelp"/>
+                      valueHelpRequest="onSalesAreaValueHelp"
+                      placeholder="{i18n>salesAreaPlaceholder}"
+                      enabled="{rolesModel>isEditEnabled}"
+                      required="{rolesModel>isEditEnabled}"
+                      valueState="{rolesModel>salesAreaValueState}"
+                      valueStateText="{rolesModel>salesAreaValueStateText}"/>
                     
                     <!-- Display selected sales areas -->
                     <VBox visible="{= ${rolesModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginTop">
@@ -142,13 +163,20 @@
                   
                   <!-- Sold To Party ID for Customer role -->
                   <VBox visible="{= ${rolesModel>role/name} === 'Customer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
-                    <Label text="{i18n>soldToPartyIdLabel}" class="sapUiTinyMarginBottom"/>
+                    <Label
+                      text="{i18n>soldToPartyIdLabel}"
+                      class="sapUiTinyMarginBottom"
+                      required="{rolesModel>isEditEnabled}"/>
                     <Input
                       id="soldToPartyInput"
                       value="{rolesModel>soldToPartyId}"
                       showValueHelp="true"
                       valueHelpRequest="onSoldToPartyValueHelp"
-                      placeholder="{i18n>soldToPartyIdPlaceholder}"/>
+                      placeholder="{i18n>soldToPlaceholder}"
+                      enabled="{rolesModel>isEditEnabled}"
+                      required="{rolesModel>isEditEnabled}"
+                      valueState="{rolesModel>soldToPartyValueState}"
+                      valueStateText="{rolesModel>soldToPartyValueStateText}"/>
                   </VBox>
                   
                   <!-- Dealer IDs for Customer role -->
@@ -158,7 +186,10 @@
                       id="dealerInput"
                       value="{ path: 'rolesModel>dealerIds', formatter: '.formatUserNames' }"
                       showValueHelp="true"
-                      valueHelpRequest="onDealerValueHelp"/>
+                      valueHelpRequest="onDealerValueHelp"
+                      placeholder="{i18n>dealerIdsPlaceholder}"
+                      enabled="{rolesModel>isEditEnabled}"
+                      required="false"/>
                     
                     <!-- Display selected dealers -->
                     <VBox visible="{= ${rolesModel>dealerIds} !== undefined &amp;&amp; ${rolesModel>dealerIds}.length > 0 }" class="sapUiTinyMarginTop">
@@ -175,12 +206,20 @@
                   
                   <!-- Customer IDs for Dealer role -->
                   <VBox visible="{= ${rolesModel>role/name} === 'Dealer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
-                    <Label text="{i18n>customerIdsLabel}" class="sapUiTinyMarginBottom"/>
+                    <Label
+                      text="{i18n>customerIdsLabel}"
+                      class="sapUiTinyMarginBottom"
+                      required="{rolesModel>isEditEnabled}"/>
                     <Input
                       id="customerInput"
                       value="{ path: 'rolesModel>customerIds', formatter: '.formatUserNames' }"
                       showValueHelp="true"
-                      valueHelpRequest="onCustomerValueHelp"/>
+                      valueHelpRequest="onCustomerValueHelp"
+                      placeholder="{i18n>customerIdsPlaceholder}"
+                      enabled="{rolesModel>isEditEnabled}"
+                      required="{rolesModel>isEditEnabled}"
+                      valueState="{rolesModel>customerValueState}"
+                      valueStateText="{rolesModel>customerValueStateText}"/>
                     
                     <!-- Display selected customers -->
                     <VBox visible="{= ${rolesModel>customerIds} !== undefined &amp;&amp; ${rolesModel>customerIds}.length > 0 }" class="sapUiTinyMarginTop">
