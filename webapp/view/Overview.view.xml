@@ -10,12 +10,6 @@
         <Title text="{i18n>overviewTitle}" level="H2" class="sapUiMediumMarginBottom"/>
         
         <HBox class="sapUiMediumMarginTop">
-          <Button text="{i18n>createSOButtonText}" 
-                  press="onCreateSOPress"
-                  type="Emphasized"
-                  icon="sap-icon://add"
-                  class="sapUiMediumMarginEnd"/>
-          
           <Button text="{i18n>soListButtonText}" 
                   press="onSOListPress"
                   type="Default"

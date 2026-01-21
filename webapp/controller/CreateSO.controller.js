@@ -32,6 +32,9 @@ sap.ui.define([
     },
 
     _onRouteMatched: function() {
+      // Re-initialize value help config to ensure it's available after navigation
+      ValueHelpMixin.initValueHelpConfig.call(this);
+
       // Reset form to initial state when navigating to this page
       this._resetFormToInitialState();
 
@@ -43,7 +46,7 @@ sap.ui.define([
     },
 
     _initializeModel: function() {
-      const oModel = new JSONModel({
+      const oInitialData = {
         // Header Information
         title: '',
         description: '',
@@ -154,8 +157,12 @@ sap.ui.define([
         paymentMethodStateText: '',
         paymentTermsState: ValueState.None,
         paymentTermsStateText: ''
-      });
+      };
 
+      // Store initial data for reset functionality
+      this._initialModelData = JSON.parse(JSON.stringify(oInitialData));
+
+      const oModel = new JSONModel(oInitialData);
       this.getView().setModel(oModel, 'editModel');
       this.getView().setModel(oModel);
     },
@@ -1116,7 +1123,7 @@ sap.ui.define([
         if (!bSubmit) {
           MessageBox.success(this._getText('salesOrderCreatedSuccess'));
           // Reset form
-          this._resetForm();
+          this._resetFormToInitialState();
           // Navigate back to Sales Order list
           this.navigateToSalesOrderList();
         }
@@ -1178,7 +1185,7 @@ sap.ui.define([
         if (oResult.success) {
           MessageBox.success(this._getText('successfullySubmittedForApproval'));
           // Reset form and navigate
-          this._resetForm();
+          this._resetFormToInitialState();
           this.navigateToSalesOrderList();
 
           return oResult;
@@ -1231,125 +1238,17 @@ sap.ui.define([
       });
     },
 
-    _resetForm: function() {
-      const oModel = this.getView().getModel();
-      oModel.setData({
-        title: '',
-        description: '',
-        SoldToParty: '',
-        SoldToPartyText: '',
-        PurchaseOrderByShipToParty: '',
-        ShipToPartyText: '',
-        poNumber: '',
-        requestDeliveryDate: '',
-        IncotermsClassification: '',
-        IncotermsText: '',
-        PaymentMethod: '',
-        PaymentMethodText: '',
-        PaymentTerm: '',
-        PaymentTermText: '',
-        currency: '',
-        netAmount: 0,
-        lineItems: [],
-        selectedLineItemIndex: -1,
-        attachedFiles: []
-      });
-    },
-
     _resetFormToInitialState: function() {
       const oModel = this.getView().getModel();
 
-      // Reset all form data and states
-      oModel.setProperty('/title', '');
-      oModel.setProperty('/description', '');
-      oModel.setProperty('/salesArea_ID', '');
-      oModel.setProperty('/SoldToParty', '');
-      oModel.setProperty('/SoldToPartyText', '');
-      oModel.setProperty('/PurchaseOrderByShipToParty', '');
-      oModel.setProperty('/ShipToPartyText', '');
-      oModel.setProperty('/poNumber', '');
-      oModel.setProperty('/requestDeliveryDate', '');
-      oModel.setProperty('/IncotermsClassification', '');
-      oModel.setProperty('/IncotermsText', '');
-      oModel.setProperty('/PaymentMethod', '');
-      oModel.setProperty('/PaymentMethodText', '');
-      oModel.setProperty('/PaymentTerm', '');
-      oModel.setProperty('/PaymentTermText', '');
-      oModel.setProperty('/currency', '');
-      oModel.setProperty('/netAmount', 0);
-      oModel.setProperty('/totalAmount', 0);
-      oModel.setProperty('/lineItems', []);
-      oModel.setProperty('/selectedLineItemIndex', -1);
-      oModel.setProperty('/attachedFiles', []);
+      // Deep clone the initial data to avoid reference issues
+      const oResetData = JSON.parse(JSON.stringify(this._initialModelData));
 
-      // Reset validation states
-      oModel.setProperty('/titleState', ValueState.None);
-      oModel.setProperty('/titleStateText', '');
-      oModel.setProperty('/salesAreaState', ValueState.None);
-      oModel.setProperty('/salesAreaStateText', '');
-      oModel.setProperty('/SoldToPartyState', ValueState.None);
-      oModel.setProperty('/SoldToPartyStateText', '');
-      oModel.setProperty('/PurchaseOrderByShipToPartyState', ValueState.None);
-      oModel.setProperty('/PurchaseOrderByShipToPartyStateText', '');
-      oModel.setProperty('/poNumberState', ValueState.None);
-      oModel.setProperty('/poNumberStateText', '');
-      oModel.setProperty('/requestDeliveryDateState', ValueState.None);
-      oModel.setProperty('/requestDeliveryDateStateText', '');
-      oModel.setProperty('/IncotermsClassificationState', ValueState.None);
-      oModel.setProperty('/IncotermsClassificationStateText', '');
-      oModel.setProperty('/paymentMethodState', ValueState.None);
-      oModel.setProperty('/paymentMethodStateText', '');
-      oModel.setProperty('/paymentTermsState', ValueState.None);
-      oModel.setProperty('/paymentTermsStateText', '');
+      // Update minDeliveryDate to current date
+      oResetData.minDeliveryDate = new Date();
 
-      // Reset pagination for all value help lists
-      oModel.setProperty('/soldToCurrentPage', 1);
-      oModel.setProperty('/soldToHasMore', true);
-      oModel.setProperty('/soldToLoading', false);
-      oModel.setProperty('/soldToPartyList', []);
-
-      oModel.setProperty('/shipToCurrentPage', 1);
-      oModel.setProperty('/shipToHasMore', true);
-      oModel.setProperty('/shipToLoading', false);
-      oModel.setProperty('/shipToPartyList', []);
-
-      oModel.setProperty('/incotermsCurrentPage', 1);
-      oModel.setProperty('/incotermsHasMore', true);
-      oModel.setProperty('/incotermsLoading', false);
-      oModel.setProperty('/incotermsList', []);
-
-      oModel.setProperty('/paymentMethodCurrentPage', 1);
-      oModel.setProperty('/paymentMethodHasMore', true);
-      oModel.setProperty('/paymentMethodLoading', false);
-      oModel.setProperty('/paymentMethodList', []);
-
-      oModel.setProperty('/paymentTermCurrentPage', 1);
-      oModel.setProperty('/paymentTermHasMore', true);
-      oModel.setProperty('/paymentTermLoading', false);
-      oModel.setProperty('/paymentTermList', []);
-
-      oModel.setProperty('/materialCurrentPage', 1);
-      oModel.setProperty('/materialHasMore', true);
-      oModel.setProperty('/materialLoading', false);
-      oModel.setProperty('/materialList', []);
-
-      oModel.setProperty('/uomCurrentPage', 1);
-      oModel.setProperty('/uomHasMore', true);
-      oModel.setProperty('/uomLoading', false);
-      oModel.setProperty('/uomList', []);
-
-      oModel.setProperty('/plantCurrentPage', 1);
-      oModel.setProperty('/plantHasMore', true);
-      oModel.setProperty('/plantLoading', false);
-      oModel.setProperty('/plantList', []);
-
-      oModel.setProperty('/storageLocationCurrentPage', 1);
-      oModel.setProperty('/storageLocationHasMore', true);
-      oModel.setProperty('/storageLocationLoading', false);
-      oModel.setProperty('/storageLocationList', []);
-
-      // Reset form validity
-      oModel.setProperty('/formValid', false);
+      // Reset model with initial data
+      oModel.setData(oResetData);
     },
 
     onTitleInputChange: function() {

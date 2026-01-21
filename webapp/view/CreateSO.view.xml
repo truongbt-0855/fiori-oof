@@ -7,7 +7,7 @@
   xmlns:unified="sap.ui.unified"
   displayBlock="true"
 >
-  <Page title="{i18n>createSalesOrderTitle}" showNavButton="true" navButtonPress="onPageCreateSONavButtonPress" class="sapUiContentPadding">
+  <Page title="{i18n>createSalesOrderTitle}" showNavButton="true" navButtonPress="navigateToSalesOrderList" class="sapUiContentPadding">
     <content>
         <f:SimpleForm
         id="idCreateSOSimpleForm"
