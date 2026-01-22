@@ -8,24 +8,28 @@
     <content>
       <VBox class="sapUiMediumMargin" alignItems="Center">
         <HBox class="sapUiMediumMarginTop">
-          <Button text="{i18n>soListButtonText}" 
+          <Button id="soListButton"
+                  text="{i18n>soListButtonText}" 
                   press="onSOListPress"
                   type="Default"
                   icon="sap-icon://table-view"
                   class="sapUiMediumMarginEnd"/>
           
-          <Button text="{i18n>salesAreaListButtonText}" 
+          <Button id="salesAreaButton"
+                  text="{i18n>salesAreaListButtonText}" 
                   press="onSalesAreaListPress"
                   type="Default"
                   icon="sap-icon://map-2"/>
           
-          <Button text="{i18n>userListButtonText}" 
+          <Button id="userListButton"
+                  text="{i18n>userListButtonText}" 
                   press="onUserListPress"
                   type="Default"
                   icon="sap-icon://employee-rejections"
                   class="sapUiMediumMarginBegin"/>
           
-          <Button text="{i18n>roleListButtonText}" 
+          <Button id="roleListButton"
+                  text="{i18n>roleListButtonText}" 
                   press="onRoleListPress"
                   type="Default"
                   icon="sap-icon://role"
