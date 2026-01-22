@@ -7,42 +7,33 @@ sap.ui.define([], function () {
    */
   return {
     /**
-     * Sort user roles according to predefined order and ensure all roles are present
+     * Sort user roles according to predefined order
+     * Only includes roles that are actually assigned to the user
      * @param {Array} aUserRoles - Array of user roles
-     * @returns {Array} Sorted array with all roles in predefined order
+     * @returns {Array} Sorted array with only assigned roles in predefined order
      */
     sortUserRoles: function (aUserRoles) {
-      // Define the predefined order - always display all roles
-      const aRoleOrder = ['Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'];
+      // Define the predefined order for sorting
+      const aRoleOrder = ['Admin', 'Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'];
 
-      // Create a map of existing user roles for quick lookup
-      const oUserRolesMap = {};
-      aUserRoles.forEach((oUserRole) => {
-        if (oUserRole.role && oUserRole.role.name) {
-          oUserRolesMap[oUserRole.role.name] = oUserRole;
-        }
+      // Create a map for order lookup
+      const oRoleOrderMap = {};
+      aRoleOrder.forEach((sRoleName, iIndex) => {
+        oRoleOrderMap[sRoleName] = iIndex;
       });
 
-      // Create full list with all roles in predefined order
-      const aFullRoleList = aRoleOrder.map((sRoleName) => {
-        if (oUserRolesMap[sRoleName]) {
-          // User has this role, return the actual data
-          return oUserRolesMap[sRoleName];
-        }
+      // Create a new array and sort (don't mutate original array)
+      const aSortedRoles = [...aUserRoles].sort((a, b) => {
+        const sRoleNameA = a.role && a.role.name ? a.role.name : '';
+        const sRoleNameB = b.role && b.role.name ? b.role.name : '';
 
-        // User doesn't have this role, create empty placeholder
-        return {
-          role: {
-            name: sRoleName
-          },
-          userSalesAreas: [],
-          dealerIds: [],
-          customerIds: [],
-          soldToPartyId: undefined
-        };
+        const iOrderA = oRoleOrderMap[sRoleNameA] !== undefined ? oRoleOrderMap[sRoleNameA] : 999;
+        const iOrderB = oRoleOrderMap[sRoleNameB] !== undefined ? oRoleOrderMap[sRoleNameB] : 999;
+
+        return iOrderA - iOrderB;
       });
 
-      return aFullRoleList;
+      return aSortedRoles;
     }
   };
 });

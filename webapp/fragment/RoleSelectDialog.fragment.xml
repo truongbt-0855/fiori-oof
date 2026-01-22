@@ -1,0 +1,23 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+  
+  <SelectDialog
+    id="roleSelectDialog"
+    title="{i18n>selectRoleTitle}"
+    noDataText="{i18n>noRolesAvailable}"
+    items="{rolesModel>/availableRoles}"
+    confirm="onRoleSelect"
+    cancel="onRoleSelectCancel"
+    multiSelect="true">
+    
+    <StandardListItem
+      title="{rolesModel>name}"
+      description="{rolesModel>description}"
+      info="{= ${rolesModel>isAlreadyAssigned} ? ${i18n>alreadyAssignedRole} : ''}"
+      infoState="{= ${rolesModel>isAlreadyAssigned} ? 'Warning' : 'None'}"
+      icon="sap-icon://role"
+      type="Active"
+      enabled="{= !${rolesModel>isAlreadyAssigned}}" />
+  </SelectDialog>
+</core:FragmentDefinition>

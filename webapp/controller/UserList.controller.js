@@ -139,12 +139,12 @@ sap.ui.define(
         const oContext = oUsersModel.bindContext(sPath);
 
         oContext.requestObject().then((oData) => {
-          // Sort userRoles according to predefined order and ensure all roles are present
-          if (oData.userRoles) {
+          // Sort userRoles according to predefined order (only assigned roles)
+          if (oData.userRoles && oData.userRoles.length > 0) {
             oData.userRoles = UserRolesMixin.sortUserRoles(oData.userRoles);
           } else {
-            // If no roles, create empty list with all roles
-            oData.userRoles = UserRolesMixin.sortUserRoles([]);
+            // If no roles, set to empty array
+            oData.userRoles = [];
           }
 
           const oDetailModel = oView.getModel('detailModel');

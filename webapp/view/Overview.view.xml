@@ -7,8 +7,6 @@
   <Page title="{i18n>homePageTitle}">
     <content>
       <VBox class="sapUiMediumMargin" alignItems="Center">
-        <Title text="{i18n>overviewTitle}" level="H2" class="sapUiMediumMarginBottom"/>
-        
         <HBox class="sapUiMediumMarginTop">
           <Button text="{i18n>soListButtonText}" 
                   press="onSOListPress"

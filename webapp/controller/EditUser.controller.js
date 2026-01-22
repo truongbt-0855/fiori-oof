@@ -184,22 +184,183 @@ sap.ui.define(
       },
 
       onRoleEditToggle: function (oEvent) {
-        const bSelected = oEvent.getParameter('selected');
         const oSource = oEvent.getSource();
         const oBindingContext = oSource.getBindingContext('rolesModel');
         const sPath = oBindingContext.getPath();
         const oRolesModel = this.getView().getModel('rolesModel');
+        const bSelected = oEvent.getParameter('selected');
 
+        // Set edit mode based on checkbox selection
         oRolesModel.setProperty(`${sPath}/isEditEnabled`, bSelected);
 
         // Reset validation state when toggling
-        if (bSelected) {
-          oRolesModel.setProperty(`${sPath}/salesAreaValueState`, ValueState.None);
-          oRolesModel.setProperty(`${sPath}/salesAreaValueStateText`, '');
-          oRolesModel.setProperty(`${sPath}/soldToPartyValueState`, ValueState.None);
-          oRolesModel.setProperty(`${sPath}/soldToPartyValueStateText`, '');
-          oRolesModel.setProperty(`${sPath}/customerValueState`, ValueState.None);
-          oRolesModel.setProperty(`${sPath}/customerValueStateText`, '');
+        oRolesModel.setProperty(`${sPath}/salesAreaValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/salesAreaValueStateText`, '');
+        oRolesModel.setProperty(`${sPath}/soldToPartyValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/soldToPartyValueStateText`, '');
+        oRolesModel.setProperty(`${sPath}/customerValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/customerValueStateText`, '');
+      },
+
+      /**
+       * Add a new role
+       */
+      onAddRole: async function () {
+        const that = this;
+
+        // Load available roles if not already loaded
+        if (!this._oRoleSelectDialog) {
+          this._oRoleSelectDialog = await Fragment.load({
+            id: this.getView().getId(),
+            name: 'com.internal.oof.fragment.RoleSelectDialog',
+            controller: this
+          });
+          this.getView().addDependent(this._oRoleSelectDialog);
+        }
+
+        // Clear any previous selections
+        this._oRoleSelectDialog.getItems().forEach(function(oItem) {
+          oItem.setSelected(false);
+        });
+
+        // Get all roles from backend
+        this._loadAvailableRoles().then(() => {
+          that._oRoleSelectDialog.open();
+        });
+      },
+
+      /**
+       * Load available roles from backend
+       * @private
+       */
+      _loadAvailableRoles: function () {
+        const that = this;
+        const oRolesODataModel = this.getOwnerComponent().getModel('rolesOData');
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const aCurrentUserRoles = oRolesModel.getProperty('/userRoles') || [];
+        const aCurrentRoleNames = aCurrentUserRoles.map(r => r.role && r.role.name).filter(Boolean);
+
+        return new Promise((resolve, reject) => {
+          const oBinding = oRolesODataModel.bindList('/Roles', null, null, null, {
+            $filter: 'isActive eq true'
+          });
+
+          oBinding.requestContexts().then((aContexts) => {
+            const aAllRoles = aContexts.map(oContext => oContext.getObject());
+
+            // Mark roles that are already assigned to user
+            const aAvailableRoles = aAllRoles.map(role => {
+              return {
+                ...role,
+                isAlreadyAssigned: aCurrentRoleNames.includes(role.name)
+              };
+            });
+
+            oRolesModel.setProperty('/availableRoles', aAvailableRoles);
+            resolve();
+          }).catch((oError) => {
+            MessageBox.error(that._getText('loadRolesError'));
+            reject(oError);
+          });
+        });
+      },
+
+      /**
+       * Handle role selection from dialog
+       */
+      onRoleSelect: function (oEvent) {
+        const aSelectedItems = oEvent.getParameter('selectedItems');
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const aCurrentUserRoles = oRolesModel.getProperty('/userRoles') || [];
+
+        // Get current role names to prevent duplicates
+        const aCurrentRoleNames = aCurrentUserRoles.map(r => r.role && r.role.name).filter(Boolean);
+
+        aSelectedItems.forEach((oItem) => {
+          const oContext = oItem.getBindingContext('rolesModel');
+          const oSelectedRole = oContext.getObject();
+
+          // Check if role already exists in current user roles
+          if (aCurrentRoleNames.includes(oSelectedRole.name)) {
+            return; // Skip if already exists
+          }
+
+          // Create new role entry with edit mode enabled
+          const oNewRoleEntry = {
+            role: {
+              ID: oSelectedRole.ID,
+              name: oSelectedRole.name,
+              description: oSelectedRole.description
+            },
+            isEditEnabled: true,
+            isNew: true,
+            userSalesAreas: [],
+            dealerIds: [],
+            customerIds: [],
+            soldToPartyId: null,
+            selectedSalesAreaIds: [],
+            selectedDealerIds: [],
+            selectedCustomerIds: [],
+            salesAreaValueState: ValueState.None,
+            salesAreaValueStateText: '',
+            soldToPartyValueState: ValueState.None,
+            soldToPartyValueStateText: '',
+            customerValueState: ValueState.None,
+            customerValueStateText: ''
+          };
+
+          aCurrentUserRoles.push(oNewRoleEntry);
+          aCurrentRoleNames.push(oSelectedRole.name);
+        });
+
+        oRolesModel.setProperty('/userRoles', aCurrentUserRoles);
+      },
+
+      /**
+       * Handle role select dialog cancel
+       */
+      onRoleSelectCancel: function () {
+        // Dialog auto-closes on cancel
+      },
+
+      /**
+       * Delete a role
+       */
+      onDeleteRole: function (oEvent) {
+        const that = this;
+        const oSource = oEvent.getSource();
+        const oBindingContext = oSource.getBindingContext('rolesModel');
+        const oRole = oBindingContext.getObject();
+        const sRoleName = oRole.role.name;
+
+        MessageBox.confirm(
+          this._getText('confirmDeleteRole', [sRoleName]),
+          {
+            title: this._getText('confirmDeleteTitle'),
+            onClose: function (oAction) {
+              if (oAction === MessageBox.Action.OK) {
+                that._markRoleForDeletion(oBindingContext);
+              }
+            }
+          }
+        );
+      },
+
+      /**
+       * Mark role for deletion (will be removed when Save Roles is clicked)
+       * @private
+       */
+      _markRoleForDeletion: function (oBindingContext) {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        const aUserRoles = oRolesModel.getProperty('/userRoles');
+        const oRole = oBindingContext.getObject();
+
+        // Find and remove role from array
+        const iIndex = aUserRoles.indexOf(oRole);
+        if (iIndex > -1) {
+          aUserRoles.splice(iIndex, 1);
+          oRolesModel.setProperty('/userRoles', aUserRoles);
+          MessageToast.show(this._getText('roleMarkedForDeletion'));
         }
       },
 
@@ -1009,18 +1170,24 @@ sap.ui.define(
        */
       onSaveRoles: async function () {
         const oRolesModel = this.getView().getModel('rolesModel');
-        const aUserRoles = oRolesModel.getProperty('/userRoles');
+        const aUserRoles = oRolesModel.getProperty('/userRoles') || [];
 
-        // Validate enabled roles
-        const sValidationError = this._validateEnabledRoles(aUserRoles);
-        if (sValidationError) {
-          MessageBox.error(sValidationError);
+        // Filter out roles that don't have valid data (must have role name)
+        const aValidRoles = aUserRoles.filter(role => role.role && role.role.name);
 
-          return;
+        // Allow saving even if no roles (this means user wants to remove all roles)
+        // Only validate if there are roles to validate
+        if (aValidRoles.length > 0) {
+          const sValidationError = this._validateAllRoles(aValidRoles);
+          if (sValidationError) {
+            MessageBox.error(sValidationError);
+
+            return;
+          }
         }
 
         // Prepare roles data for API
-        const aRolesPayload = this._prepareRolesPayload(aUserRoles);
+        const aRolesPayload = this._prepareRolesPayload(aValidRoles);
 
         // Prepare full payload with userID
         const oPayload = {
@@ -1061,6 +1228,44 @@ sap.ui.define(
 
           MessageBox.error(sErrorMessage);
         }
+      },
+
+      /**
+       * Validate all roles for required fields
+       * @private
+       * @param {Array} aUserRoles - User roles array
+       * @returns {string|null} Error message or null if valid
+       */
+      _validateAllRoles: function (aUserRoles) {
+        const oRolesModel = this.getView().getModel('rolesModel');
+        let bHasError = false;
+
+        // Reset all validation states first
+        this._resetValidationStates(aUserRoles, oRolesModel);
+
+        // Get fresh array from model to ensure we're working with the bound data
+        const aRolesFromModel = oRolesModel.getProperty('/userRoles');
+
+        for (let i = 0; i < aRolesFromModel.length; i++) {
+          const oRole = aRolesFromModel[i];
+          const sRoleName = oRole.role.name;
+          const sPath = `/userRoles/${i}`;
+
+          if (sRoleName === 'Customer') {
+            const bError = this._validateCustomerRole(oRole, sPath, oRolesModel);
+            bHasError = bHasError || bError;
+          }
+          if (sRoleName === 'Dealer') {
+            const bError = this._validateDealerRole(oRole, sPath, oRolesModel);
+            bHasError = bHasError || bError;
+          }
+          if (['SalesManager', 'SalesRep', 'FinanceOfficer', 'CreditOfficer'].includes(sRoleName)) {
+            const bError = this._validateSalesAreaRole(oRole, sPath, oRolesModel, sRoleName);
+            bHasError = bHasError || bError;
+          }
+        }
+
+        return bHasError ? this._getText('roleValidationError') : null;
       },
 
       /**
@@ -1106,6 +1311,49 @@ sap.ui.define(
           oRolesModel.setProperty(`${sPath}/customerValueState`, ValueState.None);
           oRolesModel.setProperty(`${sPath}/customerValueStateText`, '');
         });
+      },
+
+      /**
+       * Validate a single role
+       * @private
+       * @param {object} oRole - Role object
+       * @param {string} sPath - Path in model
+       * @param {sap.ui.model.json.JSONModel} oRolesModel - Roles model
+       * @returns {string|null} Error message or null if valid
+       */
+      _validateSingleRole: function (oRole, sPath, oRolesModel) {
+        const sRoleName = oRole.role.name;
+        let bHasError = false;
+
+        // Reset validation state first
+        oRolesModel.setProperty(`${sPath}/salesAreaValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/salesAreaValueStateText`, '');
+        oRolesModel.setProperty(`${sPath}/soldToPartyValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/soldToPartyValueStateText`, '');
+        oRolesModel.setProperty(`${sPath}/customerValueState`, ValueState.None);
+        oRolesModel.setProperty(`${sPath}/customerValueStateText`, '');
+
+        if (sRoleName === 'Customer') {
+          bHasError = this._validateCustomerRole(oRole, sPath, oRolesModel);
+        }
+        if (sRoleName === 'Dealer') {
+          bHasError = this._validateDealerRole(oRole, sPath, oRolesModel);
+        }
+        if (['SalesManager', 'SalesRep', 'FinanceOfficer', 'CreditOfficer'].includes(sRoleName)) {
+          bHasError = this._validateSalesAreaRole(oRole, sPath, oRolesModel, sRoleName);
+        }
+
+        return bHasError ? this._getText('roleValidationError') : null;
+      },
+
+      /**
+       * Prepare payload for a single role
+       * @private
+       * @param {object} oRole - Role object
+       * @returns {object} Prepared role payload
+       */
+      _prepareSingleRolePayload: function (oRole) {
+        return this._prepareRolePayload(oRole);
       },
 
       _validateCustomerRole: function (oRole, sPath, oRolesModel) {
@@ -1190,32 +1438,54 @@ sap.ui.define(
       },
 
       _addCustomerRoleData: function (oRolePayload, oRole) {
+        // Always include soldToPartyId
         if (oRole.soldToPartyId) {
           oRolePayload.soldToPartyId = oRole.soldToPartyId;
         }
+
+        // Use selectedDealerIds if available (edited), otherwise use existing dealerIds
         if (oRole.selectedDealerIds && oRole.selectedDealerIds.length > 0) {
           oRolePayload.dealerIds = oRole.selectedDealerIds;
+
+          return;
+        }
+
+        if (oRole.dealerIds && oRole.dealerIds.length > 0) {
+          // Extract IDs from existing dealer objects
+          oRolePayload.dealerIds = oRole.dealerIds.map(dealer => dealer.ID || dealer);
         }
       },
 
       _addDealerRoleData: function (oRolePayload, oRole) {
+        oRolePayload.customerIds = [];
+
+        // Use selectedCustomerIds if available (edited), otherwise use existing customerIds
         if (oRole.selectedCustomerIds && oRole.selectedCustomerIds.length > 0) {
           oRolePayload.customerIds = oRole.selectedCustomerIds;
 
           return;
         }
 
-        oRolePayload.customerIds = [];
+        if (oRole.customerIds && oRole.customerIds.length > 0) {
+          // Extract IDs from existing customer objects
+          oRolePayload.customerIds = oRole.customerIds.map(customer => customer.ID || customer);
+        }
       },
 
       _addSalesAreaRoleData: function (oRolePayload, oRole) {
+        oRolePayload.salesAreas = [];
+
+        // Use selectedSalesAreaIds if available (edited), otherwise use existing userSalesAreas
         if (oRole.selectedSalesAreaIds && oRole.selectedSalesAreaIds.length > 0) {
           oRolePayload.salesAreas = oRole.selectedSalesAreaIds;
 
           return;
         }
 
-        oRolePayload.salesAreas = [];
+        if (oRole.userSalesAreas && oRole.userSalesAreas.length > 0) {
+          // Extract IDs from existing sales area objects
+          oRolePayload.salesAreas = oRole.userSalesAreas.map(usa => usa.salesArea ? usa.salesArea.ID : usa);
+        }
       }
     });
   }
