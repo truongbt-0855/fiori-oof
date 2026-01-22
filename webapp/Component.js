@@ -54,13 +54,28 @@ sap.ui.define([
     _loadUserInfo() {
       return new Promise((resolve, reject) => {
         const userInfoModel = this.getModel('userInfo');
-        const baseUrl = '/odata/v4/users-management';
 
-        jQuery.ajax({
-          url: `${baseUrl}/getUserInfo`,
+        // Get the usersService model to get the correct service URL
+        const oUsersModel = this.getModel('usersOData');
+        const sServiceUrl = oUsersModel.getServiceUrl();
+        const sUrl = `${sServiceUrl}/getUserInfo`;
+
+        fetch(sUrl, {
           method: 'GET',
-          contentType: 'application/json',
-          success: (data) => {
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include'
+        })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Failed to load user information');
+            }
+
+            return response.json();
+          })
+          .then(data => {
             // Parse roles from userRoles array: [{role: {name: "Admin"}}]
             const roles = (data.userRoles || []).map(ur => ur.role.name);
 
@@ -74,17 +89,14 @@ sap.ui.define([
             userInfoModel.setProperty('/isActive', data.isActive);
             userInfoModel.setProperty('/userName', `${data.firstName} ${data.lastName}`);
 
-            console.log('User info loaded:', data);
-            console.log('User roles:', roles);
             resolve(data);
-          },
-          error: (error) => {
+          })
+          .catch(error => {
             console.error('Error fetching user info:', error);
             userInfoModel.setProperty('/isLoading', false);
             userInfoModel.setProperty('/isLoaded', false);
             reject(error);
-          }
-        });
+          });
       });
     },
 
