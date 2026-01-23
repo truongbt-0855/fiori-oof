@@ -259,6 +259,7 @@
                                     type="Default"
                                     icon="sap-icon://add" 
                                     class="sapUiMediumMarginEnd"
+                                    visible="{path: 'userInfo>/roles', formatter: '.canCreateSO'}"
                                 />
                                 <Button
                                     id="deleteButton"

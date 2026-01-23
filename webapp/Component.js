@@ -112,7 +112,7 @@ sap.ui.define([
 
       // Check if route requires permission using Permissions constants
       const hasPermission = Permissions.hasRoutePermission(routeName, roles);
-      
+
       if (Permissions.ROUTE_PERMISSIONS[routeName] && !hasPermission) {
         MessageBox.error(this.getModel('i18n').getProperty('noPermissionMessage'), {
           onClose: () => {

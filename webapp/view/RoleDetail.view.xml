@@ -1,0 +1,145 @@
+<mvc:View
+  controllerName="com.internal.oof.controller.RoleDetail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form"
+  height="100%">
+  
+  <Page 
+    id="roleDetailPage"
+    title="{i18n>roleDetailPageTitle}" 
+    showNavButton="true" 
+    navButtonPress="onNavBack">
+    
+    <content>
+      <VBox class="sapUiMediumMargin">
+        
+        <!-- Role Information Panel -->
+        <Panel
+          headerText="{i18n>roleInformationTitle}"
+          expandable="false"
+          expanded="true"
+          class="sapUiResponsiveMargin">
+          
+          <content>
+            <f:SimpleForm
+              editable="false"
+              layout="ResponsiveGridLayout"
+              labelSpanXL="3"
+              labelSpanL="3"
+              labelSpanM="4"
+              labelSpanS="12"
+              adjustLabelSpan="false"
+              emptySpanXL="0"
+              emptySpanL="0"
+              emptySpanM="0"
+              emptySpanS="0"
+              columnsXL="2"
+              columnsL="2"
+              columnsM="1"
+              singleContainerFullSize="false">
+              
+              <f:content>
+                <Label text="{i18n>roleNameLabel}" />
+                <Text text="{roleModel>/name}" />
+                
+                <Label text="{i18n>roleDescriptionLabel}" />
+                <Text text="{roleModel>/description}" />
+                
+                <Label text="{i18n>isActiveLabel}" />
+                <ObjectStatus
+                  text="{= ${roleModel>/isActive} ? ${i18n>activeText} : ${i18n>inactiveText}}"
+                  state="{= ${roleModel>/isActive} ? 'Success' : 'Error'}"/>
+              </f:content>
+            </f:SimpleForm>
+          </content>
+        </Panel>
+        
+        <!-- Assigned Users Panel -->
+        <Panel
+          headerText="{i18n>assignedUsersTitle}"
+          expandable="false"
+          expanded="true"
+          class="sapUiResponsiveMargin">
+          
+          <content>
+            <Table
+              id="usersTable"
+              items="{roleModel>/users}"
+              mode="None"
+              growing="true"
+              growingThreshold="20"
+              growingScrollToLoad="true">
+              
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Text text="{= ${roleModel>/users}.length || 0 } {i18n>usersCountText}"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              
+              <columns>
+                <Column width="20%">
+                  <Text text="{i18n>emailLabel}"/>
+                </Column>
+                <Column width="15%">
+                  <Text text="{i18n>firstNameLabel}"/>
+                </Column>
+                <Column width="15%">
+                  <Text text="{i18n>lastNameLabel}"/>
+                </Column>
+                <Column width="10%">
+                  <Text text="{i18n>isActiveLabel}"/>
+                </Column>
+                <Column width="40%">
+                  <Text text="{i18n>salesAreasLabel}"/>
+                </Column>
+              </columns>
+              
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <Text text="{roleModel>email}"/>
+                    <Text text="{roleModel>firstName}"/>
+                    <Text text="{roleModel>lastName}"/>
+                    <ObjectStatus
+                      text="{= ${roleModel>isActive} ? ${i18n>activeText} : ${i18n>inactiveText}}"
+                      state="{= ${roleModel>isActive} ? 'Success' : 'Error'}"/>
+                    <VBox>
+                      <List
+                        items="{roleModel>salesAreas}"
+                        showNoData="false"
+                        showSeparators="None">
+                        <CustomListItem>
+                          <VBox class="sapUiTinyMarginBottom">
+                            <HBox>
+                              <core:Icon src="sap-icon://org-chart" class="sapUiTinyMarginEnd" size="1rem"/>
+                              <Text text="{roleModel>ID}" class="sapUiSmallMarginBottom"/>
+                            </HBox>
+                            <Text text="{= ${i18n>salesOrganizationLabel} + ': ' + ${roleModel>salesOrganization}}" class="sapUiTinyText sapUiTinyMarginStart"/>
+                            <Text text="{= ${i18n>distributionChannelLabel} + ': ' + ${roleModel>distributionChannel}}" class="sapUiTinyText sapUiTinyMarginStart"/>
+                            <Text text="{= ${i18n>divisionLabel} + ': ' + ${roleModel>division}}" class="sapUiTinyText sapUiTinyMarginStart"/>
+                            <Text 
+                              text="{= ${i18n>descriptionLabel} + ': ' + (${roleModel>description} || ${i18n>noDescriptionText})}" 
+                              class="sapUiTinyText sapUiTinyMarginStart"
+                              visible="{= ${roleModel>description} !== null}"/>
+                          </VBox>
+                        </CustomListItem>
+                      </List>
+                      <Text 
+                        text="{i18n>noSalesAreasText}" 
+                        visible="{= !${roleModel>salesAreas} || ${roleModel>salesAreas}.length === 0}"
+                        class="sapUiTinyText"/>
+                    </VBox>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </content>
+        </Panel>
+        
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

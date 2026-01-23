@@ -3,6 +3,8 @@
   xmlns:mvc="sap.ui.core.mvc"
   xmlns="sap.m"
   xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout"
+  xmlns:f="sap.ui.layout.form"
   height="100%">
   
   <Page 
@@ -12,93 +14,177 @@
     navButtonPress="onNavBack">
     
     <content>
-      <VBox class="sapUiMediumMargin" height="100%">
+      <layout:Splitter 
+        id="mainSplitter" 
+        orientation="Horizontal" 
+        width="100%" 
+        height="100%">
         
-        <!-- Toolbar with Search -->
-        <Toolbar>
-          <SearchField
-            id="searchField"
-            width="40%"
-            placeholder="{i18n>roleSearchPlaceholder}"
-            search="onSearch"
-            liveChange="onSearch">
-          </SearchField>
-          <ToolbarSpacer />
-          <Label text="{i18n>filterByStatus}" class="sapUiTinyMarginEnd"/>
-          <ComboBox
-            id="statusFilter"
-            width="150px"
-            selectedKey="all"
-            selectionChange="onStatusFilterChange">
+        <!-- Left Panel - Role List -->
+        <VBox class="sapUiMediumMargin">
+          <layoutData>
+            <layout:SplitterLayoutData id="leftPanelLayoutData" size="100%" resizable="true" />
+          </layoutData>
+          
+          <!-- Toolbar with Search -->
+          <Toolbar>
+            <SearchField
+              id="searchField"
+              width="40%"
+              placeholder="{i18n>roleSearchPlaceholder}"
+              search="onSearch"
+              liveChange="onSearch">
+            </SearchField>
+            <ToolbarSpacer />
+            <Label text="{i18n>filterByStatus}" class="sapUiTinyMarginEnd"/>
+            <ComboBox
+              id="statusFilter"
+              width="150px"
+              selectedKey="all"
+              selectionChange="onStatusFilterChange">
+              <items>
+                <core:Item key="all" text="{i18n>allStatus}"/>
+                <core:Item key="active" text="{i18n>activeText}"/>
+                <core:Item key="inactive" text="{i18n>inactiveText}"/>
+              </items>
+            </ComboBox>
+            <ToolbarSpacer />
+          </Toolbar>
+          
+          <!-- Roles Table -->
+          <Table
+            id="rolesTable"
+            items="{
+              path: 'rolesOData>/Roles',
+              parameters: {
+                $count: true
+              }
+            }"
+            mode="SingleSelectMaster"
+            selectionChange="onItemPress"
+            growing="true"
+            growingThreshold="20"
+            growingScrollToLoad="true"
+            class="sapUiSmallMarginTop">
+            
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>roleTableTitle}" level="H2"/>
+                <ToolbarSpacer/>
+                <Text text="{= ${rolesOData>/Roles/$count} || 0 } {i18n>items}"/>
+                <Button
+                  text="{i18n>syncRoleButtonText}"
+                  icon="sap-icon://synchronize"
+                  press="onSyncRoles"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            
+            <columns>
+              <Column width="20%">
+                <Text text="{i18n>roleNameLabel}"/>
+              </Column>
+              <Column width="30%">
+                <Text text="{i18n>roleDescriptionLabel}"/>
+              </Column>
+              <Column width="20%">
+                <Text text="{i18n>roleTemplateNameLabel}"/>
+              </Column>
+              <Column width="15%">
+                <Text text="{i18n>isActiveLabel}"/>
+              </Column>
+              <Column width="15%">
+                <Text text="{i18n>createdAtLabel}"/>
+              </Column>
+            </columns>
+            
             <items>
-              <core:Item key="all" text="{i18n>allStatus}"/>
-              <core:Item key="active" text="{i18n>activeText}"/>
-              <core:Item key="inactive" text="{i18n>inactiveText}"/>
+              <ColumnListItem type="Navigation">
+                <cells>
+                  <Text text="{rolesOData>name}"/>
+                  <Text text="{rolesOData>description}"/>
+                  <Text text="{rolesOData>roleTemplateName}"/>
+                  <ObjectStatus
+                    text="{path: 'rolesOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveStatus'}"
+                    state="{path: 'rolesOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveState'}"/>
+                  <Text text="{ path: 'rolesOData>createdAt'}"/>
+                </cells>
+              </ColumnListItem>
             </items>
-          </ComboBox>
-          <ToolbarSpacer />
-        </Toolbar>
+          </Table>
+        </VBox>
         
-        <!-- Roles Table -->
-        <Table
-          id="rolesTable"
-          items="{
-            path: 'rolesOData>/Roles',
-            parameters: {
-              $count: true
-            }
-          }"
-          mode="None"
-          growing="true"
-          growingThreshold="20"
-          growingScrollToLoad="true"
-          class="sapUiSmallMarginTop">
+        <!-- Right Panel - Role Detail -->
+        <VBox id="detailPanel" class="sapUiMediumMargin" visible="{= ${detailModel>/name} !== undefined }">
+          <layoutData>
+            <layout:SplitterLayoutData id="rightPanelLayoutData" size="0%" resizable="true" />
+          </layoutData>
           
-          <headerToolbar>
-            <OverflowToolbar>
-              <Title text="{i18n>roleTableTitle}" level="H2"/>
-              <ToolbarSpacer/>
-              <Text text="{= ${rolesOData>/Roles/$count} || 0 } {i18n>items}"/>
-              <Button
-                text="{i18n>syncRoleButtonText}"
-                icon="sap-icon://synchronize"
-                press="onSyncRoles"/>
-            </OverflowToolbar>
-          </headerToolbar>
-          
-          <columns>
-            <Column width="20%">
-              <Text text="{i18n>roleNameLabel}"/>
-            </Column>
-            <Column width="30%">
-              <Text text="{i18n>roleDescriptionLabel}"/>
-            </Column>
-            <Column width="20%">
-              <Text text="{i18n>roleTemplateNameLabel}"/>
-            </Column>
-            <Column width="15%">
-              <Text text="{i18n>isActiveLabel}"/>
-            </Column>
-            <Column width="15%">
-              <Text text="{i18n>createdAtLabel}"/>
-            </Column>
-          </columns>
-          
-          <items>
-            <ColumnListItem>
-              <cells>
-                <Text text="{rolesOData>name}"/>
-                <Text text="{rolesOData>description}"/>
-                <Text text="{rolesOData>roleTemplateName}"/>
-                <ObjectStatus
-                  text="{path: 'rolesOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveStatus'}"
-                  state="{path: 'rolesOData>isActive', type: 'sap.ui.model.type.Boolean', formatter: '.formatActiveState'}"/>
-                <Text text="{ path: 'rolesOData>createdAt'}"/>
-              </cells>
-            </ColumnListItem>
-          </items>
-        </Table>
-      </VBox>
+          <Panel
+            headerText="{i18n>roleDetailTitle}"
+            expandable="false"
+            expanded="true">
+            
+            <headerToolbar>
+              <Toolbar>
+                <Title text="{i18n>roleDetailTitle}" />
+                <ToolbarSpacer />
+                <Button
+                  icon="sap-icon://decline"
+                  type="Transparent"
+                  press="onCloseDetailPanel"
+                  tooltip="{i18n>closeTooltip}" />
+              </Toolbar>
+            </headerToolbar>
+            
+            <content>
+              <VBox>
+                <!-- Basic Information -->
+                <f:SimpleForm
+                  editable="false"
+                  layout="ResponsiveGridLayout"
+                  labelSpanXL="4"
+                  labelSpanL="4"
+                  labelSpanM="4"
+                  labelSpanS="12"
+                  adjustLabelSpan="false"
+                  emptySpanXL="0"
+                  emptySpanL="0"
+                  emptySpanM="0"
+                  emptySpanS="0"
+                  columnsXL="1"
+                  columnsL="1"
+                  columnsM="1"
+                  singleContainerFullSize="false">
+                  
+                  <f:content>
+                    <Label text="{i18n>roleNameLabel}" />
+                    <Text text="{detailModel>/name}" />
+                    
+                    <Label text="{i18n>roleDescriptionLabel}" />
+                    <Text text="{detailModel>/description}" />
+                    
+                    <Label text="{i18n>isActiveLabel}" />
+                    <ObjectStatus
+                      text="{= ${detailModel>/isActive} ? ${i18n>activeText} : ${i18n>inactiveText}}"
+                      state="{= ${detailModel>/isActive} ? 'Success' : 'Error'}"/>
+                  </f:content>
+                </f:SimpleForm>
+                
+                <!-- Detail Button -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Button
+                    text="{i18n>viewDetailButtonText}"
+                    type="Emphasized"
+                    icon="sap-icon://detail-view"
+                    press="onViewRoleDetail"
+                    width="100%"/>
+                </VBox>
+              </VBox>
+            </content>
+          </Panel>
+        </VBox>
+        
+      </layout:Splitter>
     </content>
   </Page>
 </mvc:View>

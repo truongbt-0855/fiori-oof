@@ -6,9 +6,10 @@ sap.ui.define(
     'sap/ui/model/FilterOperator',
     'sap/ui/model/json/JSONModel',
     'sap/m/MessageToast',
-    'sap/m/MessageBox'
+    'sap/m/MessageBox',
+    '../utils/Permissions'
   ],
-  function (SalesOrderBase, Filter, FilterOperator, JSONModel, MessageToast, MessageBox,
+  function (SalesOrderBase, Filter, FilterOperator, JSONModel, MessageToast, MessageBox, Permissions
   ) {
     'use strict';
 
@@ -71,6 +72,17 @@ sap.ui.define(
         this._loadSOValueHelpData('ID');
         this._loadSOValueHelpData('SalesOrder');
         this._loadSOValueHelpData('PurchaseOrderByCustomer');
+      },
+
+      /**
+       * Check if current user can create sales order
+       * @returns {boolean} - true if user can create SO
+       */
+      canCreateSO: function () {
+        const aAllowedRoles = Permissions.ROUTE_PERMISSIONS['create_so'] || [];
+        const aUserRoles = this.getOwnerComponent().getModel('userInfo').getProperty('/roles') || [];
+
+        return aUserRoles.some(role => aAllowedRoles.includes(role));
       },
 
       _loadSoldToPartyData: async function () {

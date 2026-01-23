@@ -342,6 +342,11 @@
           "pattern": "roles",
           "name": "role_list",
           "target": "role_list"
+        },
+        {
+          "pattern": "roles/{roleId}",
+          "name": "role_detail",
+          "target": "role_detail"
         }
       ],
       "targets": {
@@ -388,6 +393,10 @@
         "role_list": {
           "id": "role_list",
           "name": "RoleList"
+        },
+        "role_detail": {
+          "id": "role_detail",
+          "name": "RoleDetail"
         }
       }
     }

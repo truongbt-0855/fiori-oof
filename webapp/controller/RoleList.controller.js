@@ -4,10 +4,11 @@ sap.ui.define(
     './BaseController',
     'sap/ui/model/Filter',
     'sap/ui/model/FilterOperator',
+    'sap/ui/model/json/JSONModel',
     'sap/m/MessageBox',
     'sap/m/MessageToast'
   ],
-  function (BaseController, Filter, FilterOperator, MessageBox, MessageToast) {
+  function (BaseController, Filter, FilterOperator, JSONModel, MessageBox, MessageToast) {
     'use strict';
 
     return BaseController.extend('com.internal.oof.controller.RoleList', {
@@ -19,9 +20,18 @@ sap.ui.define(
         // Get the rolesOData model
         const oRolesModel = this.getOwnerComponent().getModel('rolesOData');
         this.getView().setModel(oRolesModel, 'rolesOData');
+
+        // Initialize detail model with undefined name to hide detail panel initially
+        const oDetailModel = new JSONModel({
+          name: undefined
+        });
+        this.getView().setModel(oDetailModel, 'detailModel');
       },
 
       _onRouteMatched: function () {
+        // Close detail panel when returning to list
+        this._closeDetailPanel();
+
         // Refresh data when route is matched
         this._refreshTableData();
       },
@@ -103,6 +113,61 @@ sap.ui.define(
 
         if (oBinding) {
           oBinding.refresh();
+        }
+      },
+
+      onItemPress: function (oEvent) {
+        const oItem = oEvent.getParameter('listItem');
+        const oContext = oItem.getBindingContext('rolesOData');
+
+        if (!oContext) {
+          return;
+        }
+
+        // Get role data directly from context (already loaded in list)
+        const oData = oContext.getObject();
+        this._showRoleInPanel(oData);
+      },
+
+      _showRoleInPanel: function (oData) {
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData(oData);
+
+        // Resize panels to show detail
+        this._resizePanels('60%', '40%');
+      },
+
+      onCloseDetailPanel: function () {
+        this._closeDetailPanel();
+      },
+
+      _closeDetailPanel: function () {
+        const oDetailModel = this.getView().getModel('detailModel');
+        oDetailModel.setData({
+          name: undefined
+        });
+
+        // Resize panels back to default
+        this._resizePanels('100%', '0%');
+
+        // Deselect the item in the table
+        const oTable = this.byId('rolesTable');
+        oTable.removeSelections(true);
+      },
+
+      /**
+       * Navigate to role detail page
+       */
+      onViewRoleDetail: function () {
+        const oDetailModel = this.getView().getModel('detailModel');
+        // Use 'ID' as the role identifier since it's the key in OData
+        const sRoleId = oDetailModel.getProperty('/ID');
+
+        if (sRoleId) {
+          const oRouter = this.getOwnerComponent().getRouter();
+          oRouter.navTo('role_detail', {
+            roleId: encodeURIComponent(sRoleId)
+          });
         }
       },
 

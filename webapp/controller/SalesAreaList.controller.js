@@ -222,18 +222,6 @@ sap.ui.define(
         oTable.removeSelections(true);
       },
 
-      _resizePanels: function (sLeftSize, sRightSize) {
-        const oLeftLayoutData = this.byId('leftPanelLayoutData');
-        const oRightLayoutData = this.byId('rightPanelLayoutData');
-
-        if (oLeftLayoutData) {
-          oLeftLayoutData.setSize(sLeftSize);
-        }
-        if (oRightLayoutData) {
-          oRightLayoutData.setSize(sRightSize);
-        }
-      },
-
       onEditSalesArea: function () {
         const oDetailModel = this.getView().getModel('detailModel');
         const sSalesAreaId = oDetailModel.getProperty('/ID');

@@ -118,6 +118,23 @@ sap.ui.define([
       }
 
       sap.m.MessageBox.error(this._getText('noPermissionMessage'));
+    },
+
+    /**
+     * Resize splitter panels
+     * @param {string} sLeftSize - Left panel size (e.g., '60%')
+     * @param {string} sRightSize - Right panel size (e.g., '40%')
+     */
+    _resizePanels: function (sLeftSize, sRightSize) {
+      const oLeftLayoutData = this.byId('leftPanelLayoutData');
+      const oRightLayoutData = this.byId('rightPanelLayoutData');
+
+      if (oLeftLayoutData) {
+        oLeftLayoutData.setSize(sLeftSize);
+      }
+      if (oRightLayoutData) {
+        oRightLayoutData.setSize(sRightSize);
+      }
     }
 
   });

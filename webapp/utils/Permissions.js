@@ -9,7 +9,7 @@ sap.ui.define([], function () {
      */
     ROUTE_PERMISSIONS: {
       'list_so': ['Admin', 'Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'],
-      'create_so': ['Admin', 'Customer', 'Dealer', 'SalesRep', 'SalesManager', 'FinanceOfficer', 'CreditOfficer'],
+      'create_so': ['Admin', 'Customer', 'Dealer', 'SalesRep', 'SalesManager'],
       'sales_area_list': ['Admin'],
       'user_list': ['Admin'],
       'role_list': ['Admin']

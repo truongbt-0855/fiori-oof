@@ -1,6 +1,7 @@
 sap.ui.define([
-  '../BaseController'
-], function (BaseController) {
+  '../BaseController',
+  '../../utils/Permissions'
+], function (BaseController, Permissions) {
   'use strict';
 
   return BaseController.extend('com.internal.oof.controller.base.SalesOrderBase', {
@@ -64,6 +65,17 @@ sap.ui.define([
       const aAllowedStatuses = [1, 3, 4, 5];
 
       return aAllowedStatuses.includes(nStatus);
+    },
+
+    /**
+     * Check if current user can create sales order
+     * Uses ROUTE_PERMISSIONS from Permissions.js
+     * @returns {boolean} - true if user can create SO
+     */
+    canCreateSalesOrder: function () {
+      const aAllowedRoles = Permissions.ROUTE_PERMISSIONS['create_so'] || [];
+
+      return this.hasAnyRole(aAllowedRoles);
     }
   });
 });
