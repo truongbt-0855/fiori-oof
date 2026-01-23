@@ -1,41 +1,72 @@
 <mvc:View
-  controllerName="com.internal.oof.controller.Overview"
-  xmlns="sap.m"
-  xmlns:mvc="sap.ui.core.mvc"
-  displayBlock="true"
-  >
-  <Page title="{i18n>homePageTitle}">
-    <content>
-      <VBox class="sapUiMediumMargin" alignItems="Center">
-        <HBox class="sapUiMediumMarginTop">
-          <Button id="soListButton"
-                  text="{i18n>soListButtonText}" 
-                  press="onSOListPress"
-                  type="Default"
-                  icon="sap-icon://table-view"
-                  class="sapUiMediumMarginEnd"/>
-          
-          <Button id="salesAreaButton"
-                  text="{i18n>salesAreaListButtonText}" 
-                  press="onSalesAreaListPress"
-                  type="Default"
-                  icon="sap-icon://map-2"/>
-          
-          <Button id="userListButton"
-                  text="{i18n>userListButtonText}" 
-                  press="onUserListPress"
-                  type="Default"
-                  icon="sap-icon://employee-rejections"
-                  class="sapUiMediumMarginBegin"/>
-          
-          <Button id="roleListButton"
-                  text="{i18n>roleListButtonText}" 
-                  press="onRoleListPress"
-                  type="Default"
-                  icon="sap-icon://role"
-                  class="sapUiMediumMarginBegin"/>
-        </HBox>
-      </VBox>
-    </content>
-  </Page>
+    controllerName="com.internal.oof.controller.Overview"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+    <Page title="{i18n>homePageTitle}">
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <FlexBox wrap="Wrap" justifyContent="Start">                    
+                    <GenericTile 
+                        id="soListButton"
+                        header="{i18n>soListButtonText}" 
+                        press="onSOListPress"
+                        class="sapUiSmallMarginEnd" >
+                        <tileContent>
+                            <TileContent>
+                                <content>
+                                    <core:Icon src="sap-icon://table-view" size="2rem" />
+                                </content>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        id="salesAreaButton"
+                        header="{i18n>salesAreaListButtonText}" 
+                        press="onSalesAreaListPress"
+                        class="sapUiSmallMarginEnd" >
+                        <tileContent>
+                            <TileContent>
+                                <content>
+                                    <core:Icon src="sap-icon://map-2" size="2rem" />
+                                </content>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile 
+                        id="userListButton"
+                        header="{i18n>userListButtonText}" 
+                        press="onUserListPress"
+                        class="sapUiSmallMarginEnd" >
+                        <tileContent>
+                            <TileContent>
+                                <content>
+                                    <core:Icon src="sap-icon://employee" size="2rem" />
+                                </content>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+
+                    <GenericTile 
+                        id="roleListButton"
+                        header="{i18n>roleListButtonText}" 
+                        press="onRoleListPress"
+                        class="sapUiSmallMarginEnd" >
+                        <tileContent>
+                            <TileContent>
+                                <content>
+                                    <core:Icon src="sap-icon://role" size="2rem" />
+                                </content>
+                            </TileContent>
+                        </tileContent>
+                    </GenericTile>
+                    
+
+                </FlexBox>
+            </VBox>
+        </content>
+    </Page>
 </mvc:View>
