@@ -45,26 +45,54 @@ sap.ui.define([
 
     /**
      * Formatter to check if Edit button should be enabled
-     * Only allow edit for status 1, 3, 5, 9
+     * Only allow edit for status 1, 3, 5, 9 and created by current user (except Admin role)
      * @param {number} nStatus - Status of the sales order
+     * @param {string} sCreatedBy - Email of user who created the SO
      * @returns {boolean} - true if edit is allowed, false otherwise
      */
-    isEditEnabled: function (nStatus) {
+    isEditEnabled: function (nStatus, sCreatedBy) {
       const aAllowedStatuses = [1, 3, 5, 9];
 
-      return aAllowedStatuses.includes(nStatus);
+      if (!aAllowedStatuses.includes(nStatus)) {
+        return false;
+      }
+
+      // Admin can edit any SO regardless of createdBy
+      if (this.hasRole('Admin')) {
+        return true;
+      }
+
+      // Non-admin users can only edit their own SOs
+      const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+      const sCurrentUserEmail = oUserInfoModel.getProperty('/email');
+
+      return sCreatedBy === sCurrentUserEmail;
     },
 
     /**
      * Formatter to check if Delete button should be enabled
-     * Only allow delete for status 1, 3, 4, 5
+     * Only allow delete for status 1, 3, 4, 5 and created by current user (except Admin role)
      * @param {number} nStatus - Status of the sales order
+     * @param {string} sCreatedBy - Email of user who created the SO
      * @returns {boolean} - true if delete is allowed, false otherwise
      */
-    isDeleteEnabled: function (nStatus) {
+    isDeleteEnabled: function (nStatus, sCreatedBy) {
       const aAllowedStatuses = [1, 3, 4, 5];
 
-      return aAllowedStatuses.includes(nStatus);
+      if (!aAllowedStatuses.includes(nStatus)) {
+        return false;
+      }
+
+      // Admin can delete any SO regardless of createdBy
+      if (this.hasRole('Admin')) {
+        return true;
+      }
+
+      // Non-admin users can only delete their own SOs
+      const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+      const sCurrentUserEmail = oUserInfoModel.getProperty('/email');
+
+      return sCreatedBy === sCurrentUserEmail;
     },
 
     /**

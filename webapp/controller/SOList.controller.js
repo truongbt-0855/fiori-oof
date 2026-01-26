@@ -966,16 +966,39 @@ sap.ui.define(
         const oListItem = oEvent.getParameter('listItem');
         const bSelected = oEvent.getParameter('selected');
 
-        // If item was selected, check if it can be deleted based on status
+        // If item was selected, check if it can be selected based on status and createdBy
         if (bSelected && oListItem) {
           const oContext = oListItem.getBindingContext();
           const nStatus = oContext.getProperty('Status');
+          const sCreatedBy = oContext.getProperty('createdBy');
+
+          // Check if current user is Admin
+          const bIsAdmin = this.hasRole('Admin');
 
           // Check if status allows deletion (1, 3, 4, 5)
-          if (!this.isDeleteEnabled(nStatus)) {
+          const bValidStatus = this.isDeleteEnabled(nStatus);
+
+          // Check if user can select this item
+          // Admin can select any SO with valid status
+          // Non-admin can only select their own SOs with valid status
+          let bCanSelect = bValidStatus;
+
+          if (bValidStatus && !bIsAdmin) {
+            // Non-admin users must own the SO
+            const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+            const sCurrentUserEmail = oUserInfoModel.getProperty('/email');
+            bCanSelect = sCreatedBy === sCurrentUserEmail;
+          }
+
+          if (!bCanSelect) {
             // Deselect the item
             oTable.setSelectedItem(oListItem, false);
-            MessageToast.show(this._getText('soCannotBeSelectedStatus'));
+
+            if (!bValidStatus) {
+              MessageToast.show(this._getText('soCannotBeSelectedStatus'));
+            } else {
+              MessageToast.show(this._getText('soCannotBeSelectedNotOwner'));
+            }
 
             // Re-get selected items after deselection
             const aValidSelectedItems = oTable.getSelectedItems();
@@ -1000,20 +1023,53 @@ sap.ui.define(
           return;
         }
 
+        // Check if current user is Admin
+        const bIsAdmin = this.hasRole('Admin');
+
+        // Get current user email (only needed for non-admin users)
+        const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+        const sCurrentUserEmail = oUserInfoModel.getProperty('/email');
+
         // Check if all selected items are valid for submit (status = 1)
+        // Admin can submit any SO, non-admin can only submit their own
         const bAllValidForSubmit = aSelectedItems.every(function (oItem) {
           const oContext = oItem.getBindingContext();
           const nStatus = oContext.getProperty('Status');
 
-          return nStatus === 1;
+          if (nStatus !== 1) {
+            return false;
+          }
+
+          // Admin can submit any SO regardless of createdBy
+          if (bIsAdmin) {
+            return true;
+          }
+
+          // Non-admin users can only submit their own SOs
+          const sCreatedBy = oContext.getProperty('createdBy');
+
+          return sCreatedBy === sCurrentUserEmail;
         });
 
         // Check if all selected items are valid for delete (status = 1, 3, 4, 5)
+        // Admin can delete any SO, non-admin can only delete their own
         const bAllValidForDelete = aSelectedItems.every(function (oItem) {
           const oContext = oItem.getBindingContext();
           const nStatus = oContext.getProperty('Status');
 
-          return this.isDeleteEnabled(nStatus);
+          if (!this.isDeleteEnabled(nStatus)) {
+            return false;
+          }
+
+          // Admin can delete any SO regardless of createdBy
+          if (bIsAdmin) {
+            return true;
+          }
+
+          // Non-admin users can only delete their own SOs
+          const sCreatedBy = oContext.getProperty('createdBy');
+
+          return sCreatedBy === sCurrentUserEmail;
         }.bind(this));
 
         oSubmitButton.setEnabled(bAllValidForSubmit);

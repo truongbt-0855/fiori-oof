@@ -85,6 +85,7 @@
             showValueHelp="true"
             valueHelpRequest="onSoldToPartyValueHelpRequest"
             required="true"
+            enabled="{= !${/isSoldToPartyDisabled} }"
           />
           
           <!-- Ship-to Customer -->

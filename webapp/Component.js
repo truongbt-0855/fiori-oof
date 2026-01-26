@@ -79,7 +79,12 @@ sap.ui.define([
             // Parse roles from userRoles array: [{role: {name: "Admin"}}]
             const roles = (data.userRoles || []).map(ur => ur.role.name);
 
+            // Find Customer role to get soldToPartyId
+            const customerRole = (data.userRoles || []).find(ur => ur.role.name === 'Customer');
+            const soldToPartyId = customerRole ? customerRole.soldToPartyId : null;
+
             userInfoModel.setProperty('/roles', roles);
+            userInfoModel.setProperty('/soldToPartyId', soldToPartyId);
             userInfoModel.setProperty('/isLoading', false);
             userInfoModel.setProperty('/isLoaded', true);
             userInfoModel.setProperty('/userId', data.ID);

@@ -43,6 +43,9 @@ sap.ui.define([
 
       // Reload sales areas
       this._loadSalesAreas();
+
+      // Check and set Customer role restrictions
+      this._checkAndSetCustomerRestrictions();
     },
 
     _initializeModel: function() {
@@ -136,6 +139,9 @@ sap.ui.define([
         formValid: false,
         minDeliveryDate: new Date(),
 
+        // Customer role restrictions
+        isSoldToPartyDisabled: false,
+
         // Value states for validation
         titleState: ValueState.None,
         titleStateText: '',
@@ -188,6 +194,47 @@ sap.ui.define([
       }
     },
 
+    _checkAndSetCustomerRestrictions: async function() {
+      const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+      const aRoles = oUserInfoModel.getProperty('/roles') || [];
+      const sSoldToPartyId = oUserInfoModel.getProperty('/soldToPartyId');
+      const oModel = this.getView().getModel();
+
+      // Check if user has Customer role
+      const bIsCustomer = aRoles.includes('Customer');
+
+      if (bIsCustomer && sSoldToPartyId) {
+        // Set Sold-to Party to the soldToPartyId
+        oModel.setProperty('/SoldToParty', sSoldToPartyId);
+
+        // Disable only Sold-to Party field
+        oModel.setProperty('/isSoldToPartyDisabled', true);
+
+        // Load and set the party text/description
+        await this._loadSoldToPartyText(sSoldToPartyId);
+
+        // Set currency based on Sold-to Party
+        await this._setCurrencyBasedOnSoldTo(sSoldToPartyId);
+
+        // Clear validation state since value is auto-set
+        oModel.setProperty('/SoldToPartyState', ValueState.None);
+        oModel.setProperty('/SoldToPartyStateText', '');
+
+        return;
+      }
+
+      // Enable the field for non-Customer users
+      oModel.setProperty('/isSoldToPartyDisabled', false);
+    },
+
+    _loadSoldToPartyText: async function(sSoldToPartyId) {
+      try {
+        await ValueHelpMixin.loadSelectedItems.call(this, 'soldToParty', [sSoldToPartyId]);
+      } catch (oError) {
+        console.error('Error loading Sold-to Party text:', oError);
+      }
+    },
+
     onPageCreateSONavButtonPress: function() {
       const oRouter = this.getOwnerComponent().getRouter();
       oRouter.navTo('overview');
@@ -196,19 +243,6 @@ sap.ui.define([
     navigateToSalesOrderList: function() {
       const oRouter = this.getOwnerComponent().getRouter();
       oRouter.navTo('list_so');
-    },
-
-    onCustomersComboBoxSelectionChange: function(oEvent) {
-      // This method is kept for backward compatibility
-      const sSelectedKey = oEvent.getParameter('selectedItem').getKey();
-      const oModel = this.getView().getModel();
-
-      oModel.setProperty('/SoldToParty', sSelectedKey);
-      oModel.setProperty('/SoldToPartyState', ValueState.None);
-      oModel.setProperty('/SoldToPartyStateText', '');
-
-      this._validateForm();
-      MessageToast.show(`Customer selected: ${ sSelectedKey}`);
     },
 
     // Sold-to Party Value Help

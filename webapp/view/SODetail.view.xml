@@ -79,6 +79,9 @@
               <Label text="{i18n>orderDateLabel}" />
               <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}"/>
               
+              <Label text="{i18n>createdByLabel}" />
+              <Text text="{detailModel>/createdBy}"/>
+              
               <Title text="{i18n>customerInformationTitle}" />
               
               <Label text="{i18n>soldToLabel}" />
@@ -133,13 +136,25 @@
               type="Emphasized"
               icon="sap-icon://edit"
               class="sapUiMediumMarginEnd"
-              enabled="{path: 'detailModel>/Status', formatter: '.isEditEnabled'}" />
+              enabled="{
+                parts: [
+                  {path: 'detailModel>/Status'},
+                  {path: 'detailModel>/createdBy'}
+                ],
+                formatter: '.isEditEnabled'
+              }" />
             <Button
               text="{i18n>deleteButtonText}" 
               press="onDeleteDetailPress" 
               type="Reject"
               icon="sap-icon://delete"
-              enabled="{path: 'detailModel>/Status', formatter: '.isDeleteEnabled'}" />
+              enabled="{
+                parts: [
+                  {path: 'detailModel>/Status'},
+                  {path: 'detailModel>/createdBy'}
+                ],
+                formatter: '.isDeleteEnabled'
+              }" />
           </HBox>
           
         </VBox>
