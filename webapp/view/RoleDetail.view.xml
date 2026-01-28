@@ -92,7 +92,10 @@
                 <Column width="10%">
                   <Text text="{i18n>isActiveLabel}"/>
                 </Column>
-                <Column width="40%">
+                <Column width="15%" visible="{= ${roleModel>/name} === 'Customer'}">
+                  <Text text="{i18n>soldToPartyLabel}"/>
+                </Column>
+                <Column width="{= ${roleModel>/name} === 'Customer' ? '25%' : '40%'}">
                   <Text text="{i18n>salesAreasLabel}"/>
                 </Column>
               </columns>
@@ -106,6 +109,7 @@
                     <ObjectStatus
                       text="{= ${roleModel>isActive} ? ${i18n>activeText} : ${i18n>inactiveText}}"
                       state="{= ${roleModel>isActive} ? 'Success' : 'Error'}"/>
+                    <Text text="{roleModel>soldToPartyId}" visible="{= ${/roleModel/name} === 'Customer'}"/>
                     <VBox>
                       <List
                         items="{roleModel>salesAreas}"

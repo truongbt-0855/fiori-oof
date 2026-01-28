@@ -230,7 +230,7 @@
                       
                       <!-- Sold To Party ID for Customer role -->
                       <VBox visible="{= ${detailModel>soldToPartyId} !== undefined }" class="sapUiTinyMarginStart">
-                        <Label text="{i18n>soldToPartyIdLabel}" class="sapUiTinyMarginTop"/>
+                        <Label text="{i18n>soldToPartyLabel}" class="sapUiTinyMarginTop"/>
                         <Text text="{detailModel>soldToPartyId}" class="sapUiTinyMarginTop"/>
                       </VBox>
                       
@@ -259,7 +259,7 @@
                             <attributes>
                               <ObjectAttribute text="{detailModel>email}"/>
                               <ObjectAttribute 
-                                text="{= ${detailModel>soldToPartyId} ? ${i18n>soldToPartyIdLabel} + ': ' + ${detailModel>soldToPartyId} : '' }"
+                                text="{= ${detailModel>soldToPartyId} ? ${i18n>soldToPartyLabel} + ': ' + ${detailModel>soldToPartyId} : '' }"
                                 visible="{= ${detailModel>soldToPartyId} !== null &amp;&amp; ${detailModel>soldToPartyId} !== undefined }"/>
                             </attributes>
                           </ObjectListItem>

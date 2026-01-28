@@ -185,7 +185,7 @@
                   <!-- Sold To Party ID for Customer role -->
                   <VBox visible="{= ${rolesModel>role/name} === 'Customer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
                     <Label
-                      text="{i18n>soldToPartyIdLabel}"
+                      text="{i18n>soldToPartyLabel}"
                       class="sapUiTinyMarginBottom"
                       required="{rolesModel>isEditEnabled}"/>
                     <Input
@@ -253,7 +253,7 @@
                           <attributes>
                             <ObjectAttribute text="{rolesModel>email}"/>
                             <ObjectAttribute 
-                              text="{= ${rolesModel>soldToPartyId} ? ${i18n>soldToPartyIdLabel} + ': ' + ${rolesModel>soldToPartyId} : '' }"
+                              text="{= ${rolesModel>soldToPartyId} ? ${i18n>soldToPartyLabel} + ': ' + ${rolesModel>soldToPartyId} : '' }"
                               visible="{= ${rolesModel>soldToPartyId} !== null &amp;&amp; ${rolesModel>soldToPartyId} !== undefined }"/>
                           </attributes>
                         </ObjectListItem>
