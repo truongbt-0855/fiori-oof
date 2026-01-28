@@ -68,7 +68,7 @@
             <Text text="{path: 'detailModel>/SalesOrderDate', type: 'sap.ui.model.odata.type.Date'}" />
             
             <Label text="{i18n>createdByLabel}" />
-            <Text text="{detailModel>/createdBy}" />
+            <Text text="{path: 'detailModel>/createdBy', formatter: '.formatCreatedBy'}" />
             
             <core:Title text="{i18n>customerInformationTitle}" />
             

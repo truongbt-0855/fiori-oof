@@ -140,7 +140,7 @@
     "models": {
       "": {
         "dataSource": "mainService",
-        "preload": true,
+        "preload": false,
         "settings": {
           "synchronizationMode": "None",
           "operationMode": "Server",

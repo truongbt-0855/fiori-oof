@@ -135,6 +135,10 @@ sap.ui.define([
         formValid: true,
         minDeliveryDate: new Date(),
 
+        // Customer/Dealer role restrictions
+        isSoldToPartyDisabled: false,
+        allowedSoldToPartyIds: null,
+
         // Value states for validation
         titleState: ValueState.None,
         titleStateText: '',
@@ -187,6 +191,9 @@ sap.ui.define([
         // Load master data after successful data load
         this._loadAllMasterData();
 
+        // Check and set Customer/Dealer role restrictions
+        this._checkAndSetCustomerRestrictions();
+
         return;
       }
 
@@ -222,6 +229,9 @@ sap.ui.define([
         // Load master data after successful data load
         this._loadAllMasterData();
 
+        // Check and set Customer/Dealer role restrictions
+        this._checkAndSetCustomerRestrictions();
+
         this.getView().setBusy(false);
       } catch (oError) {
         this.getView().setBusy(false);
@@ -243,6 +253,46 @@ sap.ui.define([
         console.error('Error loading sales areas:', oError);
         MessageToast.show(this._getText('failedToLoadSalesAreasMsg'));
       }
+    },
+
+    _checkAndSetCustomerRestrictions: async function() {
+      const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
+      const oEditModel = this.getView().getModel('editModel');
+
+      const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
+
+      if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
+        await this._handleRestrictedAccess(oEditModel, aAllowedSoldToPartyIds);
+
+        return;
+      }
+
+      this._enableSoldToPartyField(oEditModel);
+    },
+
+    _handleRestrictedAccess: async function(oEditModel, aAllowedSoldToPartyIds) {
+      oEditModel.setProperty('/allowedSoldToPartyIds', aAllowedSoldToPartyIds);
+
+      // Check if current sold to party is in allowed list
+      const sCurrentSoldToParty = oEditModel.getProperty('/SoldToParty');
+
+      if (sCurrentSoldToParty && !aAllowedSoldToPartyIds.includes(sCurrentSoldToParty)) {
+        // Current sold to party is not allowed - show warning
+        MessageBox.warning(this._getText('currentSoldToPartyNotAllowed'));
+        oEditModel.setProperty('/isSoldToPartyDisabled', false);
+
+        return;
+      }
+
+      if (aAllowedSoldToPartyIds.length === 1) {
+        // Single allowed sold to party - disable field
+        oEditModel.setProperty('/isSoldToPartyDisabled', true);
+
+        return;
+      }
+
+      // Multiple allowed sold to parties - enable field
+      oEditModel.setProperty('/isSoldToPartyDisabled', false);
     },
 
     onNavBack: function() {
@@ -303,6 +353,18 @@ sap.ui.define([
     },
 
     onSoldToValueHelpRequest: function() {
+      const oEditModel = this.getView().getModel('editModel');
+      const aAllowedSoldToPartyIds = oEditModel.getProperty('/allowedSoldToPartyIds');
+
+      // For Customer/Dealer role, show only allowed sold to parties
+      if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
+        // Use filtered list method to load specific sold to parties by IDs
+        ValueHelpMixin.handleValueHelpRequestWithFilteredList.call(this, 'soldToParty', aAllowedSoldToPartyIds);
+
+        return;
+      }
+
+      // Normal flow: load all sold to parties with pagination
       ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
     },
 

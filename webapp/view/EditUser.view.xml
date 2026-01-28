@@ -134,8 +134,8 @@
                         selected="{rolesModel>isEditEnabled}"
                         select="onRoleEditToggle"
                         class="sapUiTinyMarginEnd"/>
-                      <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd"/>
-                      <Text text="{rolesModel>role/name}" class="sapThemeHighlight-asColor sapUiSmallMarginEnd"/>
+                      <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd" size="1.25rem"/>
+                      <Title text="{rolesModel>role/name}" level="H6" class="sapUiSmallMarginEnd"/>
                     </HBox>
                     <HBox>
                       <Button
@@ -247,10 +247,16 @@
                       <List
                         items="{rolesModel>customerIds}"
                         showNoData="false">
-                        <StandardListItem
+                        <ObjectListItem
                           title="{rolesModel>firstName} {rolesModel>lastName}"
-                          description="{rolesModel>email}"
-                          icon="sap-icon://employee" />
+                          icon="sap-icon://employee">
+                          <attributes>
+                            <ObjectAttribute text="{rolesModel>email}"/>
+                            <ObjectAttribute 
+                              text="{= ${rolesModel>soldToPartyId} ? ${i18n>soldToPartyIdLabel} + ': ' + ${rolesModel>soldToPartyId} : '' }"
+                              visible="{= ${rolesModel>soldToPartyId} !== null &amp;&amp; ${rolesModel>soldToPartyId} !== undefined }"/>
+                          </attributes>
+                        </ObjectListItem>
                       </List>
                     </VBox>
                   </VBox>

@@ -1,15 +1,15 @@
 sap.ui.define([
-  './BaseController',
+  './base/SalesOrderBase',
   'sap/m/MessageToast',
   'sap/m/MessageBox',
   'sap/ui/core/ValueState',
   'sap/ui/model/json/JSONModel',
   '../mixin/ValueHelpMixin',
   '../mixin/FileUploadMixin'
-], (BaseController, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin) => {
+], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin) => {
   'use strict';
 
-  return BaseController.extend('com.internal.oof.controller.CreateSO', {
+  return SalesOrderBase.extend('com.internal.oof.controller.CreateSO', {
 
     onInit() {
       this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
@@ -196,34 +196,37 @@ sap.ui.define([
 
     _checkAndSetCustomerRestrictions: async function() {
       const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
-      const aRoles = oUserInfoModel.getProperty('/roles') || [];
-      const sSoldToPartyId = oUserInfoModel.getProperty('/soldToPartyId');
       const oModel = this.getView().getModel();
 
-      // Check if user has Customer role
-      const bIsCustomer = aRoles.includes('Customer');
+      const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
 
-      if (bIsCustomer && sSoldToPartyId) {
-        // Set Sold-to Party to the soldToPartyId
-        oModel.setProperty('/SoldToParty', sSoldToPartyId);
+      if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
+        await this._handleRestrictedAccess(oModel, aAllowedSoldToPartyIds);
 
-        // Disable only Sold-to Party field
+        return;
+      }
+
+      this._enableSoldToPartyField(oModel);
+    },
+
+    _handleRestrictedAccess: async function(oModel, aAllowedSoldToPartyIds) {
+      oModel.setProperty('/allowedSoldToPartyIds', aAllowedSoldToPartyIds);
+
+      if (aAllowedSoldToPartyIds.length === 1) {
+        const sSingleSoldToPartyId = aAllowedSoldToPartyIds[0];
+
+        oModel.setProperty('/SoldToParty', sSingleSoldToPartyId);
         oModel.setProperty('/isSoldToPartyDisabled', true);
 
-        // Load and set the party text/description
-        await this._loadSoldToPartyText(sSoldToPartyId);
+        await this._loadSoldToPartyText(sSingleSoldToPartyId);
+        await this._setCurrencyBasedOnSoldTo(sSingleSoldToPartyId);
 
-        // Set currency based on Sold-to Party
-        await this._setCurrencyBasedOnSoldTo(sSoldToPartyId);
-
-        // Clear validation state since value is auto-set
         oModel.setProperty('/SoldToPartyState', ValueState.None);
         oModel.setProperty('/SoldToPartyStateText', '');
 
         return;
       }
 
-      // Enable the field for non-Customer users
       oModel.setProperty('/isSoldToPartyDisabled', false);
     },
 
@@ -247,6 +250,18 @@ sap.ui.define([
 
     // Sold-to Party Value Help
     onSoldToPartyValueHelpRequest: function() {
+      const oModel = this.getView().getModel();
+      const aAllowedSoldToPartyIds = oModel.getProperty('/allowedSoldToPartyIds');
+
+      // For Customer/Dealer role, show only allowed sold to parties
+      if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
+        // Use filtered list method to load specific sold to parties by IDs
+        ValueHelpMixin.handleValueHelpRequestWithFilteredList.call(this, 'soldToParty', aAllowedSoldToPartyIds);
+
+        return;
+      }
+
+      // Normal flow: load all sold to parties with pagination
       ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
     },
 

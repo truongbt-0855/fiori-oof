@@ -205,9 +205,9 @@
                   items="{detailModel>/userRoles}">
                   <CustomListItem>
                     <VBox class="sapUiSmallMarginBottom">
-                      <HBox>
-                        <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd"/>
-                        <Text text="{detailModel>role/name}" class="sapUiSmallMarginBottom"/>
+                      <HBox alignItems="Center">
+                        <core:Icon src="sap-icon://role" class="sapUiTinyMarginEnd" size="1.25rem"/>
+                        <Title text="{detailModel>role/name}" level="H6" class="sapUiSmallMarginBottom"/>
                       </HBox>
                       
                       <!-- Sales Areas for roles with userSalesAreas -->
@@ -253,10 +253,16 @@
                         <List
                           items="{detailModel>customerIds}"
                           showNoData="false">
-                          <StandardListItem
+                          <ObjectListItem
                             title="{detailModel>firstName} {detailModel>lastName}"
-                            description="{detailModel>email}"
-                            icon="sap-icon://employee" />
+                            icon="sap-icon://employee">
+                            <attributes>
+                              <ObjectAttribute text="{detailModel>email}"/>
+                              <ObjectAttribute 
+                                text="{= ${detailModel>soldToPartyId} ? ${i18n>soldToPartyIdLabel} + ': ' + ${detailModel>soldToPartyId} : '' }"
+                                visible="{= ${detailModel>soldToPartyId} !== null &amp;&amp; ${detailModel>soldToPartyId} !== undefined }"/>
+                            </attributes>
+                          </ObjectListItem>
                         </List>
                       </VBox>
                     </VBox>

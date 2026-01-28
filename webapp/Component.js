@@ -83,8 +83,10 @@ sap.ui.define([
             const customerRole = (data.userRoles || []).find(ur => ur.role.name === 'Customer');
             const soldToPartyId = customerRole ? customerRole.soldToPartyId : null;
 
+            // Set all user information including full userRoles array
             userInfoModel.setProperty('/roles', roles);
             userInfoModel.setProperty('/soldToPartyId', soldToPartyId);
+            userInfoModel.setProperty('/userRoles', data.userRoles || []);
             userInfoModel.setProperty('/isLoading', false);
             userInfoModel.setProperty('/isLoaded', true);
             userInfoModel.setProperty('/userId', data.ID);

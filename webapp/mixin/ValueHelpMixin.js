@@ -366,7 +366,8 @@ sap.ui.define([
       const iTotalCount = oEditModel.getProperty(`/${oConfig.listProperty}`).length;
       const bLoading = oEditModel.getProperty(`/${oConfig.loadingProperty}`);
 
-      if (bLoading) {
+      // Skip lazy loading if we're in filtered list mode
+      if (bLoading || this[`_${sConfigKey}IsFilteredMode`]) {
         return;
       }
 
@@ -406,6 +407,9 @@ sap.ui.define([
       oEditModel.setProperty(`/${oConfig.hasMoreProperty}`, true);
 
       this[oConfig.searchKeywordRef] = sValue;
+
+      // Clear filtered mode flag when user searches
+      this[`_${sConfigKey}IsFilteredMode`] = false;
 
       if (this[oConfig.dialogRef]) {
         this[oConfig.dialogRef].setBusy(true);
@@ -461,6 +465,8 @@ sap.ui.define([
       }
 
       this[oConfig.searchKeywordRef] = null;
+      // Clear filtered mode flag
+      this[`_${sConfigKey}IsFilteredMode`] = false;
 
       if (this._validateForm) {
         this._validateForm();
@@ -474,6 +480,56 @@ sap.ui.define([
     handleValueHelpCancel: function(sConfigKey) {
       const oConfig = this._valueHelpConfig[sConfigKey];
       this[oConfig.searchKeywordRef] = null;
+      // Clear filtered mode flag
+      this[`_${sConfigKey}IsFilteredMode`] = false;
+    },
+
+    /**
+     * Handle value help request with pre-filtered list of allowed values
+     * Instead of loading all data with filter parameter, load specific items by IDs
+     * @param {string} sConfigKey - Key from _valueHelpConfig
+     * @param {array} aAllowedValues - Array of allowed values to display
+     */
+    handleValueHelpRequestWithFilteredList: async function(sConfigKey, aAllowedValues) {
+      if (!aAllowedValues || aAllowedValues.length === 0) {
+        return;
+      }
+
+      const oConfig = this._valueHelpConfig[sConfigKey];
+      const oEditModel = this.getView().getModel('editModel');
+
+      // Set flag to indicate we're using filtered list mode (no pagination needed)
+      this[`_${sConfigKey}IsFilteredMode`] = true;
+
+      // Open dialog first
+      await ValueHelpMixin.openValueHelpDialog.call(this, sConfigKey);
+
+      // Set dialog busy while loading
+      if (this[oConfig.dialogRef]) {
+        this[oConfig.dialogRef].setBusy(true);
+      }
+
+      try {
+        // Fetch filtered data using the search by name/ID function
+        const aData = await ValueHelpMixin._fetchSelectedItemsData.call(this, sConfigKey, aAllowedValues);
+
+        // Set the filtered list to model
+        oEditModel.setProperty(`/${oConfig.listProperty}`, aData || []);
+        oEditModel.setProperty(`/${oConfig.hasMoreProperty}`, false);
+        oEditModel.setProperty(`/${oConfig.currentPageProperty}`, 1);
+
+        // Update dialog model
+        if (this[oConfig.dialogRef]) {
+          const oModel = new JSONModel(aData || []);
+          this[oConfig.dialogRef].setModel(oModel, oConfig.modelName);
+          this[oConfig.dialogRef].setBusy(false);
+        }
+      } catch (oError) {
+        console.error(`Error loading filtered data for ${sConfigKey}:`, oError);
+        if (this[oConfig.dialogRef]) {
+          this[oConfig.dialogRef].setBusy(false);
+        }
+      }
     },
 
     /**

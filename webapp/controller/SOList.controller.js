@@ -970,7 +970,7 @@ sap.ui.define(
         if (bSelected && oListItem) {
           const oContext = oListItem.getBindingContext();
           const nStatus = oContext.getProperty('Status');
-          const sCreatedBy = oContext.getProperty('createdBy');
+          const oCreatedBy = oContext.getProperty('createdBy');
 
           // Check if current user is Admin
           const bIsAdmin = this.hasRole('Admin');
@@ -987,7 +987,7 @@ sap.ui.define(
             // Non-admin users must own the SO
             const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
             const sCurrentUserEmail = oUserInfoModel.getProperty('/email');
-            bCanSelect = sCreatedBy === sCurrentUserEmail;
+            bCanSelect = oCreatedBy?.email === sCurrentUserEmail;
           }
 
           if (!bCanSelect) {
@@ -1046,9 +1046,9 @@ sap.ui.define(
           }
 
           // Non-admin users can only submit their own SOs
-          const sCreatedBy = oContext.getProperty('createdBy');
+          const oCreatedBy = oContext.getProperty('createdBy');
 
-          return sCreatedBy === sCurrentUserEmail;
+          return oCreatedBy?.email === sCurrentUserEmail;
         });
 
         // Check if all selected items are valid for delete (status = 1, 3, 4, 5)
@@ -1067,9 +1067,9 @@ sap.ui.define(
           }
 
           // Non-admin users can only delete their own SOs
-          const sCreatedBy = oContext.getProperty('createdBy');
+          const oCreatedBy = oContext.getProperty('createdBy');
 
-          return sCreatedBy === sCurrentUserEmail;
+          return oCreatedBy?.email === sCurrentUserEmail;
         }.bind(this));
 
         oSubmitButton.setEnabled(bAllValidForSubmit);
