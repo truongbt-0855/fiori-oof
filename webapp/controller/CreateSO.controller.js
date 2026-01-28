@@ -1,5 +1,5 @@
 sap.ui.define([
-  './base/SalesOrderBase',
+  'com/internal/oof/controller/base/SalesOrderBase.controller',
   'sap/m/MessageToast',
   'sap/m/MessageBox',
   'sap/ui/core/ValueState',

@@ -969,8 +969,9 @@ sap.ui.define(
         // If item was selected, check if it can be selected based on status and createdBy
         if (bSelected && oListItem) {
           const oContext = oListItem.getBindingContext();
-          const nStatus = oContext.getProperty('Status');
-          const oCreatedBy = oContext.getProperty('createdBy');
+          const oData = oContext.getObject();
+          const nStatus = oData.Status;
+          const oCreatedBy = oData.createdBy;
 
           // Check if current user is Admin
           const bIsAdmin = this.hasRole('Admin');
@@ -1034,7 +1035,8 @@ sap.ui.define(
         // Admin can submit any SO, non-admin can only submit their own
         const bAllValidForSubmit = aSelectedItems.every(function (oItem) {
           const oContext = oItem.getBindingContext();
-          const nStatus = oContext.getProperty('Status');
+          const oData = oContext.getObject();
+          const nStatus = oData.Status;
 
           if (nStatus !== 1) {
             return false;
@@ -1046,7 +1048,7 @@ sap.ui.define(
           }
 
           // Non-admin users can only submit their own SOs
-          const oCreatedBy = oContext.getProperty('createdBy');
+          const oCreatedBy = oData.createdBy;
 
           return oCreatedBy?.email === sCurrentUserEmail;
         });
@@ -1055,7 +1057,8 @@ sap.ui.define(
         // Admin can delete any SO, non-admin can only delete their own
         const bAllValidForDelete = aSelectedItems.every(function (oItem) {
           const oContext = oItem.getBindingContext();
-          const nStatus = oContext.getProperty('Status');
+          const oData = oContext.getObject();
+          const nStatus = oData.Status;
 
           if (!this.isDeleteEnabled(nStatus)) {
             return false;
@@ -1067,7 +1070,7 @@ sap.ui.define(
           }
 
           // Non-admin users can only delete their own SOs
-          const oCreatedBy = oContext.getProperty('createdBy');
+          const oCreatedBy = oData.createdBy;
 
           return oCreatedBy?.email === sCurrentUserEmail;
         }.bind(this));
