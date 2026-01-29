@@ -115,21 +115,15 @@
                         items="{roleModel>salesAreas}"
                         showNoData="false"
                         showSeparators="None">
-                        <CustomListItem>
-                          <VBox class="sapUiTinyMarginBottom">
-                            <HBox>
-                              <core:Icon src="sap-icon://org-chart" class="sapUiTinyMarginEnd" size="1rem"/>
-                              <Text text="{roleModel>ID}" class="sapUiSmallMarginBottom"/>
-                            </HBox>
-                            <Text text="{= ${i18n>salesOrganizationLabel} + ': ' + ${roleModel>salesOrganization}}" class="sapUiTinyText sapUiTinyMarginStart"/>
-                            <Text text="{= ${i18n>distributionChannelLabel} + ': ' + ${roleModel>distributionChannel}}" class="sapUiTinyText sapUiTinyMarginStart"/>
-                            <Text text="{= ${i18n>divisionLabel} + ': ' + ${roleModel>division}}" class="sapUiTinyText sapUiTinyMarginStart"/>
-                            <Text 
-                              text="{= ${i18n>descriptionLabel} + ': ' + (${roleModel>description} || ${i18n>noDescriptionText})}" 
-                              class="sapUiTinyText sapUiTinyMarginStart"
-                              visible="{= ${roleModel>description} !== null}"/>
-                          </VBox>
-                        </CustomListItem>
+                        <ObjectListItem
+                          title="{roleModel>ID}"
+                          icon="sap-icon://org-chart">
+                          <attributes>
+                            <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${roleModel>salesOrganization}}"/>
+                            <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${roleModel>distributionChannel}}"/>
+                            <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${roleModel>division}}"/>
+                          </attributes>
+                        </ObjectListItem>
                       </List>
                       <Text 
                         text="{i18n>noSalesAreasText}" 

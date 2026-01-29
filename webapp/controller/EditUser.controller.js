@@ -1357,15 +1357,25 @@ sap.ui.define(
       },
 
       _validateCustomerRole: function (oRole, sPath, oRolesModel) {
+        let bHasError = false;
+
+        // Validate Sold To Party (required)
         if (!oRole.soldToPartyId) {
           oRolesModel.setProperty(`${sPath}/soldToPartyValueState`, ValueState.Error);
           oRolesModel.setProperty(`${sPath}/soldToPartyValueStateText`,
             this._getText('soldToPartyRequired'));
-
-          return true;
+          bHasError = true;
         }
 
-        return false;
+        // Validate Sales Area (required for Customer role)
+        if (!oRole.selectedSalesAreaIds || oRole.selectedSalesAreaIds.length === 0) {
+          oRolesModel.setProperty(`${sPath}/salesAreaValueState`, ValueState.Error);
+          oRolesModel.setProperty(`${sPath}/salesAreaValueStateText`,
+            this._getText('salesAreasRequired', ['Customer']));
+          bHasError = true;
+        }
+
+        return bHasError;
       },
 
       _validateDealerRole: function (oRole, sPath, oRolesModel) {
@@ -1424,6 +1434,7 @@ sap.ui.define(
         // Handle Customer role
         if (sRoleName === 'Customer') {
           this._addCustomerRoleData(oRolePayload, oRole);
+          this._addSalesAreaRoleData(oRolePayload, oRole);
         }
         // Handle Dealer role
         if (sRoleName === 'Dealer') {

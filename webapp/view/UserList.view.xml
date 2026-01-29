@@ -210,24 +210,6 @@
                         <Title text="{detailModel>role/name}" level="H6" class="sapUiSmallMarginBottom"/>
                       </HBox>
                       
-                      <!-- Sales Areas for roles with userSalesAreas -->
-                      <VBox visible="{= ${detailModel>userSalesAreas} !== undefined &amp;&amp;  ${detailModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginStart">
-                        <Label text="{i18n>salesAreasLabel}" class="sapUiTinyMarginTop"/>
-                        <List
-                          items="{detailModel>userSalesAreas}"
-                          showNoData="false">
-                          <ObjectListItem
-                            title="{detailModel>salesArea/ID}"
-                            icon="sap-icon://org-chart">
-                            <attributes>
-                              <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${detailModel>salesArea/salesOrganization}}"/>
-                              <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${detailModel>salesArea/distributionChannel}}"/>
-                              <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${detailModel>salesArea/division}}"/>
-                            </attributes>
-                          </ObjectListItem>
-                        </List>
-                      </VBox>
-                      
                       <!-- Sold To Party ID for Customer role -->
                       <VBox visible="{= ${detailModel>soldToPartyId} !== undefined }" class="sapUiTinyMarginStart">
                         <Label text="{i18n>soldToPartyLabel}" class="sapUiTinyMarginTop"/>
@@ -265,6 +247,24 @@
                           </ObjectListItem>
                         </List>
                       </VBox>
+                        
+                        <!-- Sales Areas for roles with userSalesAreas -->
+                        <VBox visible="{= ${detailModel>userSalesAreas} !== undefined &amp;&amp;  ${detailModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginStart">
+                          <Label text="{i18n>salesAreasLabel}" class="sapUiTinyMarginTop"/>
+                          <List
+                            items="{detailModel>userSalesAreas}"
+                            showNoData="false">
+                            <ObjectListItem
+                              title="{detailModel>salesArea/ID}"
+                              icon="sap-icon://org-chart">
+                              <attributes>
+                                <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${detailModel>salesArea/salesOrganization}}"/>
+                                <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${detailModel>salesArea/distributionChannel}}"/>
+                                <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${detailModel>salesArea/division}}"/>
+                              </attributes>
+                            </ObjectListItem>
+                          </List>
+                        </VBox>
                     </VBox>
                   </CustomListItem>
                 </List>

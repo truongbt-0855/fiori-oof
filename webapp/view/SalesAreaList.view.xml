@@ -164,6 +164,18 @@
                   </f:content>
                 </f:SimpleForm>
                 
+                <!-- Customer -->
+                <VBox class="sapUiSmallMarginTop">
+                  <Title text="{i18n>customerTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <List
+                    items="{detailModel>/customer}">
+                    <StandardListItem
+                      title="{detailModel>firstName} {detailModel>lastName}"
+                      description="{detailModel>email}"
+                      icon="sap-icon://employee" />
+                  </List>
+                </VBox>
+                
                 <!-- Sales Representatives -->
                 <VBox class="sapUiSmallMarginTop">
                   <Title text="{i18n>salesRepTitle}" level="H5" class="sapUiTinyMarginBottom" />

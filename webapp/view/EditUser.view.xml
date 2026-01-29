@@ -147,41 +147,6 @@
                     </HBox>
                   </HBox>
                   
-                  <!-- Sales Areas for SalesManager, SalesRep, FinanceOfficer -->
-                  <VBox visible="{= ${rolesModel>role/name} === 'SalesManager' || ${rolesModel>role/name} === 'SalesRep' || ${rolesModel>role/name} === 'FinanceOfficer' || ${rolesModel>role/name} === 'CreditOfficer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
-                    <Label
-                      text="{i18n>salesAreasLabel}"
-                      class="sapUiTinyMarginBottom"
-                      required="{rolesModel>isEditEnabled}"/>
-                    <Input
-                      id="salesAreaInput"
-                      value="{ path: 'rolesModel>userSalesAreas', formatter: '.formatSalesAreaNames' }"
-                      showValueHelp="true"
-                      valueHelpRequest="onSalesAreaValueHelp"
-                      placeholder="{i18n>salesAreaPlaceholder}"
-                      enabled="{rolesModel>isEditEnabled}"
-                      required="{rolesModel>isEditEnabled}"
-                      valueState="{rolesModel>salesAreaValueState}"
-                      valueStateText="{rolesModel>salesAreaValueStateText}"/>
-                    
-                    <!-- Display selected sales areas -->
-                    <VBox visible="{= ${rolesModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginTop">
-                      <List
-                        items="{rolesModel>userSalesAreas}"
-                        showNoData="false">
-                        <ObjectListItem
-                          title="{rolesModel>salesArea/ID}"
-                          icon="sap-icon://org-chart">
-                          <attributes>
-                            <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${rolesModel>salesArea/salesOrganization}}"/>
-                            <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${rolesModel>salesArea/distributionChannel}}"/>
-                            <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${rolesModel>salesArea/division}}"/>
-                          </attributes>
-                        </ObjectListItem>
-                      </List>
-                    </VBox>
-                  </VBox>
-                  
                   <!-- Sold To Party ID for Customer role -->
                   <VBox visible="{= ${rolesModel>role/name} === 'Customer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
                     <Label
@@ -260,6 +225,42 @@
                       </List>
                     </VBox>
                   </VBox>
+                  
+                  <!-- Sales Areas for Customer, SalesManager, SalesRep, FinanceOfficer -->
+                  <VBox visible="{= ${rolesModel>role/name} === 'Customer' || ${rolesModel>role/name} === 'SalesManager' || ${rolesModel>role/name} === 'SalesRep' || ${rolesModel>role/name} === 'FinanceOfficer' || ${rolesModel>role/name} === 'CreditOfficer' }" class="sapUiTinyMarginStart sapUiSmallMarginTop">
+                    <Label
+                      text="{i18n>salesAreasLabel}"
+                      class="sapUiTinyMarginBottom"
+                      required="{rolesModel>isEditEnabled}"/>
+                    <Input
+                      id="salesAreaInput"
+                      value="{ path: 'rolesModel>userSalesAreas', formatter: '.formatSalesAreaNames' }"
+                      showValueHelp="true"
+                      valueHelpRequest="onSalesAreaValueHelp"
+                      placeholder="{i18n>salesAreaPlaceholder}"
+                      enabled="{rolesModel>isEditEnabled}"
+                      required="{rolesModel>isEditEnabled}"
+                      valueState="{rolesModel>salesAreaValueState}"
+                      valueStateText="{rolesModel>salesAreaValueStateText}"/>
+                    
+                    <!-- Display selected sales areas -->
+                    <VBox visible="{= ${rolesModel>userSalesAreas}.length > 0 }" class="sapUiTinyMarginTop">
+                      <List
+                        items="{rolesModel>userSalesAreas}"
+                        showNoData="false">
+                        <ObjectListItem
+                          title="{rolesModel>salesArea/ID}"
+                          icon="sap-icon://org-chart">
+                          <attributes>
+                            <ObjectAttribute text="{= ${i18n>salesOrganizationLabel} + ': ' + ${rolesModel>salesArea/salesOrganization}}"/>
+                            <ObjectAttribute text="{= ${i18n>distributionChannelLabel} + ': ' + ${rolesModel>salesArea/distributionChannel}}"/>
+                            <ObjectAttribute text="{= ${i18n>divisionLabel} + ': ' + ${rolesModel>salesArea/division}}"/>
+                          </attributes>
+                        </ObjectListItem>
+                      </List>
+                    </VBox>
+                  </VBox>
+                  
                 </VBox>
               </CustomListItem>
             </List>
