@@ -198,6 +198,15 @@ sap.ui.define([
       const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
       const oModel = this.getView().getModel();
 
+      // Check if user has Admin role - Admin can select any sold-to party
+      const bIsAdmin = this.hasRole('Admin');
+
+      if (bIsAdmin) {
+        this._enableSoldToPartyField(oModel);
+
+        return;
+      }
+
       const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
 
       if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
@@ -250,12 +259,20 @@ sap.ui.define([
 
     // Sold-to Party Value Help
     onSoldToPartyValueHelpRequest: function() {
+      const bIsAdmin = this.hasRole('Admin');
+
+      // Admin can see all sold-to parties without restriction
+      if (bIsAdmin) {
+        ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
+
+        return;
+      }
+
       const oModel = this.getView().getModel();
       const aAllowedSoldToPartyIds = oModel.getProperty('/allowedSoldToPartyIds');
 
       // For Customer/Dealer role, show only allowed sold to parties
       if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
-        // Use filtered list method to load specific sold to parties by IDs
         ValueHelpMixin.handleValueHelpRequestWithFilteredList.call(this, 'soldToParty', aAllowedSoldToPartyIds);
 
         return;
@@ -477,33 +494,33 @@ sap.ui.define([
 
       this._validateSalesArea();
 
-      const salesAreaSelected = oData.salesAreaList.find((item) => item.ID === oData.salesArea_ID)
+      const salesAreaSelected = oData.salesAreaList.find((item) => item.ID === oData.salesArea_ID);
 
-      if (!salesAreaSelected) return;
+      if (!salesAreaSelected) {return;}
 
-      const { salesOrganization, distributionChannel, division: organizationDivision } = salesAreaSelected
+      const { salesOrganization, distributionChannel, division: organizationDivision } = salesAreaSelected;
 
       const itemSimulation = [];
-      const paths = []
+      const paths = [];
 
       aLineItems.forEach((item, index) => {
         if (item.materialID && Number(item.quantity) && item.unitPrice) {
-          paths.push(`/lineItems/${index}/`)
+          paths.push(`/lineItems/${index}/`);
           itemSimulation.push({
-              "Material": item.materialID,
-              "RequestedQuantity": Number(item.quantity),
-              "to_PricingElement": {
-                  "A_SalesOrderItmPrcgElmntSimlnType": [
-                      {
-                          "ConditionRateValue": item.unitPrice
-                      }
-                  ]
-              }
-          })
+            'Material': item.materialID,
+            'RequestedQuantity': Number(item.quantity),
+            'to_PricingElement': {
+              'A_SalesOrderItmPrcgElmntSimlnType': [
+                {
+                  'ConditionRateValue': item.unitPrice
+                }
+              ]
+            }
+          });
         }
-      })
+      });
 
-      if (!itemSimulation) return;
+      if (!itemSimulation) {return;}
 
       const body = {
         SoldToParty: oData.SoldToParty,
@@ -511,11 +528,11 @@ sap.ui.define([
         SalesOrganization: salesOrganization,
         OrganizationDivision: organizationDivision,
         to_Item: {
-            A_SalesOrderItemSimulationType: itemSimulation
+          A_SalesOrderItemSimulationType: itemSimulation
         }
       };
 
-      const simunationDialog = this.byId("idSimunationDialog");
+      const simunationDialog = this.byId('idSimunationDialog');
 
       simunationDialog.open();
 
@@ -528,26 +545,26 @@ sap.ui.define([
         await oOperation.execute();
 
         const oResult = oOperation.getBoundContext().getObject();
-        
+
         if (!oResult.success) {
           MessageToast.show(this._getText('failToToGetSimunationPrice'));
 
-          return
+          return;
         }
-        
+
         const lineItemsRep = oResult.data?.simulation?.to_Item || [];
-           
+
         lineItemsRep.forEach((item, index) => {
           if (paths?.[index]) {
-            const sPath = paths?.[index]
+            const sPath = paths?.[index];
 
-            const netPrice = Number(item.NetAmount) / Number(item.RequestedQuantity)
+            const netPrice = Number(item.NetAmount) / Number(item.RequestedQuantity);
             oModel.setProperty(`${sPath}/netPrice`, netPrice ? netPrice : '');
             oModel.setProperty(`${sPath}/netValue`, item.NetAmount);
           }
-        })
+        });
       } catch (error) {
-        console.error(error)
+        console.error(error);
       } finally {
         simunationDialog.setBusy(false);
       }
@@ -555,7 +572,7 @@ sap.ui.define([
     },
 
     onClickCloseSimunationPriceDialog: function() {
-      this.byId("idSimunationDialog").close()
+      this.byId('idSimunationDialog').close();
     },
 
     onColumnListItemPress: function(oEvent) {

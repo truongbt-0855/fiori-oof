@@ -259,6 +259,15 @@ sap.ui.define([
       const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
       const oEditModel = this.getView().getModel('editModel');
 
+      // Check if user has Admin role - Admin can select any sold-to party
+      const bIsAdmin = this.hasRole('Admin');
+
+      if (bIsAdmin) {
+        this._enableSoldToPartyField(oEditModel);
+
+        return;
+      }
+
       const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
 
       if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
@@ -353,12 +362,20 @@ sap.ui.define([
     },
 
     onSoldToValueHelpRequest: function() {
+      const bIsAdmin = this.hasRole('Admin');
+
+      // Admin can see all sold-to parties without restriction
+      if (bIsAdmin) {
+        ValueHelpMixin.handleValueHelpRequest.call(this, 'soldToParty');
+
+        return;
+      }
+
       const oEditModel = this.getView().getModel('editModel');
       const aAllowedSoldToPartyIds = oEditModel.getProperty('/allowedSoldToPartyIds');
 
       // For Customer/Dealer role, show only allowed sold to parties
       if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
-        // Use filtered list method to load specific sold to parties by IDs
         ValueHelpMixin.handleValueHelpRequestWithFilteredList.call(this, 'soldToParty', aAllowedSoldToPartyIds);
 
         return;
