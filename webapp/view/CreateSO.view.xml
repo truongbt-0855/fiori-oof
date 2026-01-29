@@ -189,6 +189,11 @@
               icon="sap-icon://add"
             />
             <Button
+              text="{i18n>simulatePriceButtonText}"
+              press="onButtonSimulatePricePress"
+              enabled="{= ${/lineItems}.length > 0 }"
+            />
+            <Button
               id="idDeleteLineItemButton"
               text="{i18n>deleteLineItemButtonText}"
               press="onButtonDeleteLineItemPress"
@@ -217,6 +222,7 @@
           <Column>
             <Text text="{i18n>storageLocationColumnTitle}" />
           </Column>
+
           <Column>
             <Text text="{i18n>totalColumnTitle}" />
           </Column>
@@ -290,7 +296,7 @@
                 enabled="{= !!${PlantText} }"
                 busy="{storageLocationLoading}"
               />
-              
+
               <!-- Total -->
               <ObjectNumber
                 number="{totalPrice}"
@@ -302,6 +308,8 @@
           </ColumnListItem>
         </items>
       </Table>
+
+      <core:Fragment fragmentName="com.internal.oof.view.PriceSimunationDialog" type="XML"/>
 
       <!-- Attachments Section -->
       <Panel

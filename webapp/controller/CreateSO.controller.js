@@ -391,6 +391,8 @@ sap.ui.define([
         uomLoading: false,
         UnitPrice: 0,
         unitPrice: 0,
+        netPrice: '',
+        netValue: '',
         totalPrice: 0,
         Plant: '',
         PlantText: '',
@@ -465,6 +467,95 @@ sap.ui.define([
         this._calculateTotals();
         MessageToast.show('Line item deleted');
       }
+    },
+
+    onButtonSimulatePricePress: async function () {
+      const oModel = this.getView().getModel();
+      const oData = oModel.getData();
+      const oODataModel = this.getOwnerComponent().getModel();
+      const aLineItems = oModel.getProperty('/lineItems');
+
+      this._validateSalesArea();
+
+      const salesAreaSelected = oData.salesAreaList.find((item) => item.ID === oData.salesArea_ID)
+
+      if (!salesAreaSelected) return;
+
+      const { salesOrganization, distributionChannel, division: organizationDivision } = salesAreaSelected
+
+      const itemSimulation = [];
+      const paths = []
+
+      aLineItems.forEach((item, index) => {
+        if (item.materialID && Number(item.quantity) && item.unitPrice) {
+          paths.push(`/lineItems/${index}/`)
+          itemSimulation.push({
+              "Material": item.materialID,
+              "RequestedQuantity": Number(item.quantity),
+              "to_PricingElement": {
+                  "A_SalesOrderItmPrcgElmntSimlnType": [
+                      {
+                          "ConditionRateValue": item.unitPrice
+                      }
+                  ]
+              }
+          })
+        }
+      })
+
+      if (!itemSimulation) return;
+
+      const body = {
+        SoldToParty: oData.SoldToParty,
+        DistributionChannel: distributionChannel,
+        SalesOrganization: salesOrganization,
+        OrganizationDivision: organizationDivision,
+        to_Item: {
+            A_SalesOrderItemSimulationType: itemSimulation
+        }
+      };
+
+      const simunationDialog = this.byId("idSimunationDialog");
+
+      simunationDialog.open();
+
+      simunationDialog.setBusy(true);
+
+      try {
+        const oOperation = oODataModel.bindContext('/simulateSOPricing(...)');
+        oOperation.setParameter('A_SalesOrderSimulationType', body);
+
+        await oOperation.execute();
+
+        const oResult = oOperation.getBoundContext().getObject();
+        
+        if (!oResult.success) {
+          MessageToast.show(this._getText('failToToGetSimunationPrice'));
+
+          return
+        }
+        
+        const lineItemsRep = oResult.data?.simulation?.to_Item || [];
+           
+        lineItemsRep.forEach((item, index) => {
+          if (paths?.[index]) {
+            const sPath = paths?.[index]
+
+            const netPrice = Number(item.NetAmount) / Number(item.RequestedQuantity)
+            oModel.setProperty(`${sPath}/netPrice`, netPrice ? netPrice : '');
+            oModel.setProperty(`${sPath}/netValue`, item.NetAmount);
+          }
+        })
+      } catch (error) {
+        console.error(error)
+      } finally {
+        simunationDialog.setBusy(false);
+      }
+
+    },
+
+    onClickCloseSimunationPriceDialog: function() {
+      this.byId("idSimunationDialog").close()
     },
 
     onColumnListItemPress: function(oEvent) {

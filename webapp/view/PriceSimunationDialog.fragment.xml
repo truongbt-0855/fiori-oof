@@ -1,0 +1,84 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:unified="sap.ui.unified"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+    <Dialog id="idSimunationDialog" title="Price Simunation" contentWidth="800px" class="sapUiContentPadding">
+        <HBox class="sapUiSmallMarginBottom">
+            <core:Icon
+                src="sap-icon://alert"
+                class="sapUiTinyMarginEnd"
+                color="#E69A17">
+            </core:Icon>
+            <Text text="{i18n>simulatePriceWarning}" />
+        </HBox>
+        <content>
+            <Table
+                id="idPriceSimunationTable"
+                items="{/lineItems}"
+                growing="true"
+                growingThreshold="20"
+            >
+                <columns>
+                    <Column>
+                        <Text text="{i18n>materialColumnTitle}" />
+                    </Column>
+                    <Column>
+                        <Text text="{i18n>quantityColumnTitle}" />
+                    </Column>
+                    <Column>
+                        <Text text="{i18n>uomColumnTitle}" />
+                    </Column>
+                    <Column>
+                        <Text text="{i18n>priceColumnTitle}" />
+                    </Column>
+
+                    <Column>
+                        <Text text="{i18n>netPrice}" />
+                    </Column>
+
+                    <Column>
+                        <Text text="{i18n>netValue}" />
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                        <!-- Material -->
+                        <Text text="{ProductText}" />
+                        
+                        <!-- Quantity -->
+                        <Text text="{quantity}" />
+                        
+                        <!-- UoM -->
+                        <Text text="{RequestedQuantityUnitText}" />
+                        
+                        <!-- Price -->
+                        <Text text="{unitPrice}" />
+
+                        <!-- Net Price From Simulate -->
+                        <ObjectNumber
+                            number="{netPrice}"
+                            unit="{currency}"
+                            state="Success"
+                            emphasized="true"
+                        />
+
+
+                        <!-- Net Value From Simulate -->
+                        <ObjectNumber
+                            number="{netValue}"
+                            unit="{currency}"
+                            state="Success"
+                            emphasized="true"
+                        />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+        <endButton>
+            <Button text="{i18n>cancelButtonText}" press="onClickCloseSimunationPriceDialog"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
