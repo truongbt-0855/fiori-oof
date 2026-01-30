@@ -5,8 +5,9 @@ sap.ui.define([
   'sap/ui/core/ValueState',
   'sap/ui/model/json/JSONModel',
   '../mixin/ValueHelpMixin',
-  '../mixin/FileUploadMixin'
-], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin) => {
+  '../mixin/FileUploadMixin',
+  '../mixin/CsrfMixin'
+], (SalesOrderBase, MessageToast, MessageBox, ValueState, JSONModel, ValueHelpMixin, FileUploadMixin, CsrfMixin) => {
   'use strict';
 
   return SalesOrderBase.extend('com.internal.oof.controller.CreateSO', {
@@ -1205,33 +1206,31 @@ sap.ui.define([
         return;
       }
 
+      // Show loading
+      this.getView().setBusyIndicatorDelay(0);
+      this.getView().setBusy(true);
+
       try {
-        // Show loading
-        this.getView().setBusyIndicatorDelay(0);
-        this.getView().setBusy(true);
-
         await this._saveSalesOrder();
-
-        // Hide loading
-        this.getView().setBusy(false);
       } catch (error) {
-        // Hide loading
-        this.getView().setBusy(false);
-
         // Parse error message
         let sErrorMessage = 'Failed to save Sales Order';
         if (error.message) {
           sErrorMessage = error.message;
         }
 
+        console.error('Displaying error message:', sErrorMessage);
+
         MessageBox.error(sErrorMessage);
+      } finally {
+        // Always hide loading indicator
+        this.getView().setBusy(false);
       }
     },
 
     _saveSalesOrder: async function(bSubmit = false) {
       const oModel = this.getView().getModel();
       const oData = oModel.getData();
-      const oODataModel = this.getOwnerComponent().getModel();
 
       // Convert attachments to _Files format with base64
       const aFiles = await this._convertAttachmentsToFiles(oData.attachedFiles);
@@ -1269,26 +1268,35 @@ sap.ui.define([
       MessageToast.show(this._getText('creatingSalesOrder'));
 
       try {
-        const oListBinding = oODataModel.bindList('/SalesOrders');
-        const oContext = oListBinding.create(oSalesOrderData);
+        // Get base URL from OData model
+        const oODataModel = this.getOwnerComponent().getModel();
+        const sServiceUrl = oODataModel.getServiceUrl();
+        const sPostUrl = `${sServiceUrl}SalesOrders`;
 
-        await oContext.created();
-
-        const oCreatedData = oContext.getObject();
+        // Make authenticated POST request with CSRF token
+        const responseData = await CsrfMixin.makeAuthenticatedRequest(sPostUrl, 'POST', sServiceUrl, oSalesOrderData);
 
         // If not submitting (Save only), show success and navigate
         if (!bSubmit) {
-          MessageBox.success(this._getText('salesOrderCreatedSuccess'));
           // Reset form
           this._resetFormToInitialState();
           // Navigate back to Sales Order list
           this.navigateToSalesOrderList();
         }
 
-        return oCreatedData;
+        return responseData;
       } catch (oError) {
         console.error('Error creating sales order:', oError);
-        throw new Error(`Failed to create Sales Order: ${oError.message}`);
+
+        // Parse error message
+        let sErrorMessage = 'Failed to create Sales Order';
+
+        // Error message from CsrfMixin or server
+        if (oError.message) {
+          sErrorMessage = oError.message;
+        }
+
+        throw new Error(sErrorMessage);
       }
     },
 
@@ -1299,11 +1307,11 @@ sap.ui.define([
         return;
       }
 
-      try {
-        // Show loading
-        this.getView().setBusyIndicatorDelay(0);
-        this.getView().setBusy(true);
+      // Show loading
+      this.getView().setBusyIndicatorDelay(0);
+      this.getView().setBusy(true);
 
+      try {
         // Step 1: Save sales order first
         const oSavedSalesOrder = await this._saveSalesOrder(true);
 
@@ -1314,16 +1322,20 @@ sap.ui.define([
         // Step 2: Submit sales order after save successful
         await this._submitSalesOrder(oSavedSalesOrder);
 
-        // Hide loading
-        this.getView().setBusy(false);
-
         // Navigate back to list
         this.navigateToSalesOrderList();
 
       } catch (error) {
-        // Hide loading
+        // Parse error message
+        let sErrorMessage = 'Failed to submit sales order';
+        if (error.message) {
+          sErrorMessage = error.message;
+        }
+
+        MessageBox.error(sErrorMessage);
+      } finally {
+        // Always hide loading indicator
         this.getView().setBusy(false);
-        MessageBox.error(`Failed to submit sales order: ${error.message}`);
       }
     },
 
