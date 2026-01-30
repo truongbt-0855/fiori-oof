@@ -189,6 +189,255 @@ sap.ui.define([
     _enableSoldToPartyField: function(oModel) {
       oModel.setProperty('/isSoldToPartyDisabled', false);
       oModel.setProperty('/allowedSoldToPartyIds', null);
+    },
+
+    /**
+     * Get allowed soldToPartyIds from Customer role based on user's sales areas
+     * This is for SalesRep and SalesManager roles
+     * @param {sap.ui.model.json.JSONModel} oUserInfoModel - User info model
+     * @returns {Promise<array>} Array of allowed sold-to party IDs
+     */
+    _getSoldToPartiesFromCustomerRole: async function(oUserInfoModel) {
+      const aCurrentUserSalesAreas = this._extractUserSalesAreas(oUserInfoModel);
+
+      if (aCurrentUserSalesAreas.length === 0) {
+        return [];
+      }
+
+      try {
+        const oCustomerRole = await this._loadCustomerRoleDetails();
+
+        if (!oCustomerRole) {
+          return [];
+        }
+
+        return this._filterSoldToPartiesBySalesAreas(
+          oCustomerRole.users || [],
+          aCurrentUserSalesAreas
+        );
+      } catch (oError) {
+        console.error('Error loading Customer role details:', oError);
+
+        return [];
+      }
+    },
+
+    /**
+     * Extract sales areas from user's SalesRep or SalesManager role
+     * @param {sap.ui.model.json.JSONModel} oUserInfoModel - User info model
+     * @returns {array} Array of sales area IDs
+     * @private
+     */
+    _extractUserSalesAreas: function(oUserInfoModel) {
+      const aUserRoles = oUserInfoModel.getProperty('/userRoles') || [];
+      const oSalesRole = aUserRoles.find(oRole =>
+        oRole.role && (oRole.role.name === 'SalesRep' || oRole.role.name === 'SalesManager')
+      );
+
+      if (!oSalesRole || !oSalesRole.userSalesAreas) {
+        return [];
+      }
+
+      return oSalesRole.userSalesAreas
+        .map(oUserSalesArea => oUserSalesArea.salesArea)
+        .map(oSalesArea => oSalesArea.ID)
+        .filter(sId => sId); // Remove null/undefined
+    },
+
+    /**
+     * Load Customer role details from backend
+     * @returns {Promise<object|null>} Customer role object or null if not found
+     * @private
+     */
+    _loadCustomerRoleDetails: async function() {
+      const oODataModel = this.getOwnerComponent().getModel('rolesOData');
+
+      // Step 1: Find Customer role ID
+      const sRoleId = await this._findCustomerRoleId(oODataModel);
+
+      if (!sRoleId) {
+        console.warn('Customer role not found');
+
+        return null;
+      }
+
+      // Step 2: Load full role details
+      const sPath = `/Roles('${sRoleId}')`;
+      const oContextBinding = oODataModel.bindContext(sPath);
+      const oCustomerRole = await oContextBinding.requestObject();
+
+      if (!oCustomerRole) {
+        console.warn('Customer role detail not found');
+
+        return null;
+      }
+
+      return oCustomerRole;
+    },
+
+    /**
+     * Find Customer role ID by name
+     * @param {sap.ui.model.odata.v4.ODataModel} oODataModel - OData model
+     * @returns {Promise<string|null>} Role ID or null if not found
+     * @private
+     */
+    _findCustomerRoleId: async function(oODataModel) {
+      const oBinding = oODataModel.bindList('/Roles', undefined, undefined, undefined, {
+        $filter: 'name eq \'Customer\''
+      });
+
+      await oBinding.requestContexts(0, 1);
+      const aContexts = oBinding.getContexts();
+
+      if (!aContexts || aContexts.length === 0) {
+        return null;
+      }
+
+      return aContexts[0].getObject().ID;
+    },
+
+    /**
+     * Filter sold-to party IDs based on matching sales areas
+     * @param {array} aCustomerUsers - Array of customer users
+     * @param {array} aCurrentUserSalesAreas - Array of current user's sales area IDs
+     * @returns {array} Array of allowed sold-to party IDs
+     * @private
+     */
+    _filterSoldToPartiesBySalesAreas: function(aCustomerUsers, aCurrentUserSalesAreas) {
+      const aAllowedSoldToPartyIds = [];
+
+      aCustomerUsers.forEach(oUser => {
+        if (!this._isValidCustomerUser(oUser)) {
+          return;
+        }
+
+        const aUserSalesAreaIds = (oUser.salesAreas || []).map(oArea => oArea.ID);
+        const bHasMatchingSalesArea = this._hasMatchingSalesArea(
+          aUserSalesAreaIds,
+          aCurrentUserSalesAreas
+        );
+
+        if (bHasMatchingSalesArea && !aAllowedSoldToPartyIds.includes(oUser.soldToPartyId)) {
+          aAllowedSoldToPartyIds.push(oUser.soldToPartyId);
+        }
+      });
+
+      return aAllowedSoldToPartyIds;
+    },
+
+    /**
+     * Check if user is valid customer user
+     * @param {object} oUser - User object
+     * @returns {boolean} True if valid
+     * @private
+     */
+    _isValidCustomerUser: function(oUser) {
+      return oUser && oUser.isActive && oUser.soldToPartyId;
+    },
+
+    /**
+     * Check if any sales area matches
+     * @param {array} aUserSalesAreaIds - User's sales area IDs
+     * @param {array} aCurrentUserSalesAreas - Current user's sales area IDs
+     * @returns {boolean} True if has matching sales area
+     * @private
+     */
+    _hasMatchingSalesArea: function(aUserSalesAreaIds, aCurrentUserSalesAreas) {
+      return aUserSalesAreaIds.some(sSalesAreaId =>
+        aCurrentUserSalesAreas.includes(sSalesAreaId)
+      );
+    },
+
+    /**
+     * Check and set customer restrictions based on user roles
+     * Handles Admin, SalesRep, SalesManager, Customer, and Dealer roles
+     * @param {sap.ui.model.json.JSONModel} oUserInfoModel - User info model
+     * @param {sap.ui.model.json.JSONModel} oModel - Model to update (editModel or main model)
+     * @returns {Promise<void>}
+     */
+    checkAndSetCustomerRestrictions: async function(oUserInfoModel, oModel) {
+      // Admin has no restrictions
+      if (this.hasRole('Admin')) {
+        this._enableSoldToPartyField(oModel);
+
+        return;
+      }
+
+      let aAllAllowedSoldToPartyIds = [];
+
+      // Check SalesRep or SalesManager roles
+      const bIsSalesRep = this.hasRole('SalesRep');
+      const bIsSalesManager = this.hasRole('SalesManager');
+
+      if (bIsSalesRep || bIsSalesManager) {
+        const aSalesRepAllowedIds = await this._getSoldToPartiesFromCustomerRole(oUserInfoModel);
+        aAllAllowedSoldToPartyIds = aAllAllowedSoldToPartyIds.concat(aSalesRepAllowedIds);
+      }
+
+      // Check Customer or Dealer roles
+      const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
+
+      if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
+        aAllAllowedSoldToPartyIds = aAllAllowedSoldToPartyIds.concat(aAllowedSoldToPartyIds);
+      }
+
+      // Remove duplicates and apply restrictions
+      aAllAllowedSoldToPartyIds = [...new Set(aAllAllowedSoldToPartyIds)];
+
+      if (aAllAllowedSoldToPartyIds.length > 0) {
+        oModel.setProperty('/allowedSoldToPartyIds', aAllAllowedSoldToPartyIds);
+
+        return;
+      }
+
+      // No restrictions
+      this._enableSoldToPartyField(oModel);
+    },
+
+    /**
+     * Handle sold-to party search with local filtering for restricted users
+     * @param {sap.ui.base.Event} oEvent - Search event
+     * @param {sap.ui.model.json.JSONModel} oModel - Model containing allowedSoldToPartyIds
+     * @param {object} oValueHelpConfig - Value help configuration
+     * @param {object} ValueHelpMixin - Value help mixin reference
+     */
+    handleSoldToPartySearch: function(oEvent, oModel, oValueHelpConfig, ValueHelpMixin) {
+      const aAllowedSoldToPartyIds = oModel.getProperty('/allowedSoldToPartyIds');
+
+      // If restricted, filter locally instead of calling API
+      if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
+        const sValue = oEvent.getParameter('value');
+        const oDialog = oValueHelpConfig.soldToParty.dialogRef ?
+          this[oValueHelpConfig.soldToParty.dialogRef] : null;
+
+        if (oDialog) {
+          const oBinding = oDialog.getBinding('items');
+          if (oBinding) {
+            if (sValue) {
+              const Filter = sap.ui.require('sap/ui/model/Filter');
+              const FilterOperator = sap.ui.require('sap/ui/model/FilterOperator');
+
+              const aFilters = [
+                new Filter({
+                  filters: [
+                    new Filter('name', FilterOperator.Contains, sValue),
+                    new Filter('description', FilterOperator.Contains, sValue)
+                  ],
+                  and: false
+                })
+              ];
+              oBinding.filter(aFilters);
+            } else {
+              oBinding.filter([]);
+            }
+          }
+        }
+
+        return;
+      }
+
+      // Normal flow: call API search
+      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
     }
   });
 });

@@ -46,7 +46,7 @@ sap.ui.define([
       this._loadSalesAreas();
 
       // Check and set Customer role restrictions
-      this._checkAndSetCustomerRestrictions();
+      this._setAllowedSoldToPartyByRole();
     },
 
     _initializeModel: function() {
@@ -195,28 +195,31 @@ sap.ui.define([
       }
     },
 
-    _checkAndSetCustomerRestrictions: async function() {
+    _setAllowedSoldToPartyByRole: async function() {
       const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
       const oModel = this.getView().getModel();
 
-      // Check if user has Admin role - Admin can select any sold-to party
-      const bIsAdmin = this.hasRole('Admin');
+      // Disable Sold to party input while checking role restrictions
+      oModel.setProperty('/isSoldToPartyDisabled', true);
 
-      if (bIsAdmin) {
-        this._enableSoldToPartyField(oModel);
+      try {
+        await this.checkAndSetCustomerRestrictions(oUserInfoModel, oModel);
 
-        return;
+        // Handle single soldToPartyId case
+        const aAllowedSoldToPartyIds = oModel.getProperty('/allowedSoldToPartyIds');
+        if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
+          await this._handleRestrictedAccess(oModel, aAllowedSoldToPartyIds);
+
+          return;
+        }
+
+        // No restrictions, enable the field
+        oModel.setProperty('/isSoldToPartyDisabled', false);
+      } catch (error) {
+        console.error('Error checking role restrictions:', error);
+        // Enable the field in case of error
+        oModel.setProperty('/isSoldToPartyDisabled', false);
       }
-
-      const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
-
-      if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
-        await this._handleRestrictedAccess(oModel, aAllowedSoldToPartyIds);
-
-        return;
-      }
-
-      this._enableSoldToPartyField(oModel);
     },
 
     _handleRestrictedAccess: async function(oModel, aAllowedSoldToPartyIds) {
@@ -284,7 +287,8 @@ sap.ui.define([
     },
 
     onSoldToPartySearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
+      const oModel = this.getView().getModel();
+      this.handleSoldToPartySearch(oEvent, oModel, this._valueHelpConfig, ValueHelpMixin);
     },
 
     onSoldToDialogUpdateFinished: function(oEvent) {

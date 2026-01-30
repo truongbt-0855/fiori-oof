@@ -166,7 +166,7 @@
                 
                 <!-- Customer -->
                 <VBox class="sapUiSmallMarginTop">
-                  <Title text="{i18n>customerTitle}" level="H5" class="sapUiTinyMarginBottom" />
+                  <Title text="{i18n>customersTitle}" level="H5" class="sapUiTinyMarginBottom" />
                   <List
                     items="{detailModel>/customer}">
                     <StandardListItem

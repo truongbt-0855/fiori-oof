@@ -192,7 +192,7 @@ sap.ui.define([
         this._loadAllMasterData();
 
         // Check and set Customer/Dealer role restrictions
-        this._checkAndSetCustomerRestrictions();
+        this._setAllowedSoldToPartyByRole();
 
         return;
       }
@@ -230,7 +230,7 @@ sap.ui.define([
         this._loadAllMasterData();
 
         // Check and set Customer/Dealer role restrictions
-        this._checkAndSetCustomerRestrictions();
+        this._setAllowedSoldToPartyByRole();
 
         this.getView().setBusy(false);
       } catch (oError) {
@@ -255,28 +255,31 @@ sap.ui.define([
       }
     },
 
-    _checkAndSetCustomerRestrictions: async function() {
+    _setAllowedSoldToPartyByRole: async function() {
       const oUserInfoModel = this.getOwnerComponent().getModel('userInfo');
       const oEditModel = this.getView().getModel('editModel');
 
-      // Check if user has Admin role - Admin can select any sold-to party
-      const bIsAdmin = this.hasRole('Admin');
+      // Disable Sold to party input while checking role restrictions
+      oEditModel.setProperty('/isSoldToPartyDisabled', true);
 
-      if (bIsAdmin) {
-        this._enableSoldToPartyField(oEditModel);
+      try {
+        await this.checkAndSetCustomerRestrictions(oUserInfoModel, oEditModel);
 
-        return;
+        // Handle restricted access for edit mode
+        const aAllowedSoldToPartyIds = oEditModel.getProperty('/allowedSoldToPartyIds');
+        if (aAllowedSoldToPartyIds && aAllowedSoldToPartyIds.length > 0) {
+          await this._handleRestrictedAccess(oEditModel, aAllowedSoldToPartyIds);
+
+          return;
+        }
+
+        // No restrictions, enable the field
+        oEditModel.setProperty('/isSoldToPartyDisabled', false);
+      } catch (error) {
+        console.error('Error checking role restrictions:', error);
+        // Enable the field in case of error
+        oEditModel.setProperty('/isSoldToPartyDisabled', false);
       }
-
-      const { bIsCustomer, bIsDealer, aAllowedSoldToPartyIds } = this._getCustomerAndDealerRestrictions(oUserInfoModel);
-
-      if ((bIsCustomer || bIsDealer) && aAllowedSoldToPartyIds.length > 0) {
-        await this._handleRestrictedAccess(oEditModel, aAllowedSoldToPartyIds);
-
-        return;
-      }
-
-      this._enableSoldToPartyField(oEditModel);
     },
 
     _handleRestrictedAccess: async function(oEditModel, aAllowedSoldToPartyIds) {
@@ -390,7 +393,8 @@ sap.ui.define([
     },
 
     onSoldToPartySearch: function(oEvent) {
-      ValueHelpMixin.handleValueHelpSearch.call(this, oEvent, 'soldToParty');
+      const oEditModel = this.getView().getModel('editModel');
+      this.handleSoldToPartySearch(oEvent, oEditModel, this._valueHelpConfig, ValueHelpMixin);
     },
 
     onShipToInputChange: function(oEvent) {
