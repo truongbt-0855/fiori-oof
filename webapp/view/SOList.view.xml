@@ -234,7 +234,7 @@
                     
                     <!-- Results Table -->
                     <Table id="soTable" 
-                           items="{/SalesOrders}"
+                           items="{/SalesOrderList}"
                            mode="MultiSelect"
                            class="sapUiMediumMarginTop"
                            growing="true"
@@ -286,7 +286,7 @@
                             <Column><Text text="{i18n>shipToPartyColumnTitle}" /></Column>
                             <Column><Text text="{i18n>customerPOColumnTitle}" /></Column>
                             <Column><Text text="{i18n>statusColumnTitle}" /></Column>
-                            <!-- <Column><Text text="{i18n>createdByColumnTitle}" /></Column> -->
+                            <Column><Text text="{i18n>createdByColumnTitle}" /></Column>
                             <Column><Text text="{i18n>totalAmountColumnTitle}" /></Column>
                         </columns>
                         
@@ -303,7 +303,10 @@
                                         text="{path: 'Status', formatter: '.formatStatus'}" 
                                         state="{path: 'Status', formatter: '.formatStatusState'}"
                                     />
-                                    <!-- <Text text="{path: 'createdBy', formatter: '.formatCreatedBy'}" /> -->
+                                    <Text text="{
+                                        parts: ['creatorFirstName', 'creatorLastName', 'createdBy'],
+                                        formatter: '.formatCreatorName'
+                                    }" />
                                     <HBox justifyContent="End" width="100%">
                                         <ObjectNumber
                                             number="{TotalNetAmount}" 

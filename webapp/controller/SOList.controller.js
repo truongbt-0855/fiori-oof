@@ -1303,6 +1303,11 @@ sap.ui.define(
           failedIds: aFailedIds
         };
       },
+
+      formatCreatorName: function (sCreatorFirstName, sCreatorLastName, sCreatedBy) {
+        // Return creatorFirstName and creatorLastName if available, otherwise createdBy, or 'N/A' if both are empty
+        return `${sCreatorFirstName} ${sCreatorLastName}`.trim() || sCreatedBy || 'N/A';
+      }
     });
   }
 );
